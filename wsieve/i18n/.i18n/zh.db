@@ -1,0 +1,106 @@
+$4aB8_AWGEZ2Whv_k1Nj0_g
+itTDzXA39gNDS3B24T_dcg # wsieve
+xlDVqjFJI6V-PhtTVE_Lqg 基于 SIEVE 淘汰算法（NSDI 2024）的紧凑双限额（条目数与总权重）缓存库，支持 `no_std` 与 `alloc`。
+THleJgcqfUpgoeOaeLINDA 内部使用单一槽位数组存放键、值、权重、访问标记与队列链接，配合 [hashbrown](https://crates.io/crates/hashbrown) 的 `HashTable<u32>` 与 [ihash](https://crates.io/crates/ihash) 的 `IHasher` 索引槽位。每个键仅存储一份，读取命中只置位 `visited`，不移动链表节点；淘汰游标 `hand` 从最旧端向最新端扫描，为被访问过的条目提供二次机会。
+hSPAURM6WzjoR7hZLeSyMA # 性能评测
+ayidoc3wwwS_b8HMpSe3RA 评测环境为 Apple M2 Max，使用 `bench` 配置文件（开启全量链接时优化），在 Zipf 分布（键空间为容量八倍、操作数二十万）下对比同底层哈希表的双向链表 LRU。
+7LD1I5qFJ2g31h_JEGvsug 容量 4096、权重上限 16384：
+KutcKRlJf2_WSvWyuE3jiA `wsieve`：11.84 ns/op（84.45 Mops/s），未命中率 23.39%
+f4kaZ8nUCqpLTmnoRJ1ZxQ LRU：11.84 ns/op（84.44 Mops/s），未命中率 26.88%
+X6JDZ6lhFonYYUryZsNTSg 耗时比值：1.00 倍，未命中率降低 3.49 个百分点
+TRnzN2uiFFj_sshL9KvUfw 容量 16384、权重上限 65536：
+YLtQqs1nzUJd9FP2WIxLig `wsieve`：11.68 ns/op（85.62 Mops/s），未命中率 24.42%
+8l0nY4qq5ZZhCzDpEGVYdQ LRU：12.36 ns/op（80.90 Mops/s），未命中率 25.40%
+wXhe8QQt-C-g3GxW4nt-4g 加速比：1.06 倍，未命中率降低 0.98 个百分点
+_GojbSemJblchqyzfyB9cg # 特性
+hXm8jjy0VKCVrphR3ovDlw 严格维护 `len() <= max_entry()` 与 `weight() <= max_weight()` 双重不变量
+QaavnZg9JfbrHEXcxsAm0Q 构造拒绝零限额与超出 `u32::MAX` 的条目上限；写入或更新拒绝超出 `max_weight` 的权重，且失败时不修改既有缓存状态
+p_YqPuDrMaImPAETc7yL6g 命中路径零链表重排、零额外堆分配；支持借用键查询
+zLPp8MHzbERUfee4wIAnNQ 提供回调写入接口 `insert_on_evict`，在高频淘汰路径避免分配 `Vec`
+U90sWkgDf0aFSFrLnNJeOg 支持零权重条目，仍受条目上限约束
+-I3cWMxAlddkpWRpWJ8hNg 通过空闲槽位链表复用内存，`shrink_to_fit` 可回收尾部空槽并压缩索引
+pc0WrRvWj5JjS4oDHwtCtg 纯安全 Rust 实现，零 `unsafe`
+d43qQInY_dId-WEfcYtS-g # 使用演示
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+GFUQcmuAbI6pNP7u2P4T9g use wsieve::{Error, WSieve};
+Hq9mIoCrZ-Mwb0NYJM-fCQ fn main() -> Result<(), Error> {
+A53mERpgz_bfwc0DLFYnDg let mut cache = WSieve::try_new(4, 1024)?;
+q909GDKrpoUtajfV1e2PrA cache.insert("page:1", "alpha", 300)?;
+YAik25q5RIIu2Jutkt6JSw cache.insert("page:2", "beta", 300)?;
+VB2EqVS0-aSzqcqmm59-zg cache.insert("page:3", "gamma", 300)?;
+WpVsfgO3zxBpayf19sN86w // 标记 page:1 为已访问，淘汰扫描时为其保留二次机会。
+NUaxIS585TS1l9i2QVZqlQ assert_eq!(cache.get("page:1"), Some(&"alpha"));
+Gc93Fro5XNtc9xViHLdPlg // 插入 page:4 后总权重超出上限（1200 > 1024），淘汰未访问的 page:2。
+XonEMd9AFyJwPREtdlrSyQ let out = cache.insert("page:4", "delta", 300)?;
+ZNeIQ-TGnhP5cPVmFpcA5Q assert_eq!(out.evicted_li, vec![("page:2", "beta", 300)]);
+hyOSbE4x8SpBWDViGvrY_g assert_eq!(cache.len(), 3);
+FA4k7CRfUEpi6yMAyULpcA assert_eq!(cache.weight(), 900);
+bxX6_79Br4oI0xCVBqvbuQ // 超出权重上限的写入会被拒绝，且不改变既有条目。
+4K_oaX-1tBHoJvvuYQSzDg assert_eq!(cache.insert("page:5", "huge", 2048), Err(Error::WeightExceedsMax));
+hyOSbE4x8SpBWDViGvrY_g assert_eq!(cache.len(), 3);
+UFrhVMCSI2sfgn84euQuYg println!("len={} weight={}", cache.len(), cache.weight());
+o7SS0ma9vbMhTkThNtRgLg for (key, val, weight) in cache.iter() {
+6NhSqYL74M7fCDqZ5pbftg println!("{key} => {val} (weight={weight})");
+IiaUsE3iirBwE11e74ZaEA Ok(())
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # 接口说明
+SvyRfcRAOtJWfWfjIWqLsg `WSieve`：缓存主体
+tTkEBdSwcVObdot-BOv7Sg 构造与状态：`try_new`、`max_entry`、`max_weight`、`len`、`is_empty`、`weight`
+6yxc2nr2pmCwDwZTzCRXQw 查询：`get`、`get_mut`、`peek`、`contains`、`iter`
+PrY6pd_B6NFEy-0Th-y8Jg 写入与删除：`insert`、`insert_on_evict`、`remove`、`evict_one`、`trim_to_weight`、`trim_to_len`、`clear`、`shrink_to_fit`
+Ii6tdoYJTy_r_IS3KDGIZg `InsertOut`：`insert` 的返回结果，包含 `replaced` 与 `evicted_li`
+bc_Ofz2rt_Xl4yTzfJ8qRg `Iter`：按从新到旧顺序遍历驻留条目的迭代器，不修改访问标记
+h_ejxap0f5ab9X5cXflQKA `Error`：错误枚举（`ZeroLimit`、`WeightExceedsMax`、`WeightOverflow`、`CapacityOverflow`），实现 `Display` 与 `core::error::Error`
+@README.md/en/4aB8_AWGEZ2Whv_k1Nj0_g
+itTDzXA39gNDS3B24T_dcg # wsieve
+xlDVqjFJI6V-PhtTVE_Lqg A compact dual-limit (entry count and total weight) cache library based on the SIEVE eviction algorithm (NSDI 2024), supporting `no_std` and `alloc`.
+THleJgcqfUpgoeOaeLINDA Internally uses a single slot array to store keys, values, weights, visited flags, and queue links, with [hashbrown](https://crates.io/crates/hashbrown)'s `HashTable<u32>` and [ihash](https://crates.io/crates/ihash)'s `IHasher` indexing the slots. Each key is stored only once; a read hit only sets `visited` without moving list nodes; the eviction cursor `hand` scans from the oldest end to the newest, giving visited entries a second chance.
+hSPAURM6WzjoR7hZLeSyMA # Performance Benchmarks
+ayidoc3wwwS_b8HMpSe3RA Benchmark environment: Apple M2 Max, using the `bench` profile (with full link-time optimization enabled), comparing against a doubly linked list LRU on the same underlying hash table under a Zipf distribution (key space eight times the capacity, 200,000 operations).
+7LD1I5qFJ2g31h_JEGvsug Capacity 4096, weight limit 16384:
+KutcKRlJf2_WSvWyuE3jiA `wsieve`: 11.84 ns/op (84.45 Mops/s), miss rate 23.39%
+f4kaZ8nUCqpLTmnoRJ1ZxQ LRU: 11.84 ns/op (84.44 Mops/s), miss rate 26.88%
+X6JDZ6lhFonYYUryZsNTSg Time ratio: 1.00x, miss rate reduced by 3.49 percentage points
+TRnzN2uiFFj_sshL9KvUfw Capacity 16384, weight limit 65536:
+YLtQqs1nzUJd9FP2WIxLig `wsieve`: 11.68 ns/op (85.62 Mops/s), miss rate 24.42%
+8l0nY4qq5ZZhCzDpEGVYdQ LRU: 12.36 ns/op (80.90 Mops/s), miss rate 25.40%
+wXhe8QQt-C-g3GxW4nt-4g Speedup: 1.06x, miss rate reduced by 0.98 percentage points
+_GojbSemJblchqyzfyB9cg # Features
+hXm8jjy0VKCVrphR3ovDlw Strictly maintains the dual invariants `len() <= max_entry()` and `weight() <= max_weight()`
+QaavnZg9JfbrHEXcxsAm0Q Construction rejects zero limits and entry limits above `u32::MAX`; insertion or update rejects weights above `max_weight`, and on failure does not modify existing cache state
+p_YqPuDrMaImPAETc7yL6g The hit path performs zero list reordering and zero extra heap allocation; supports borrowed-key lookup
+zLPp8MHzbERUfee4wIAnNQ Provides a callback insertion API `insert_on_evict` to avoid allocating a `Vec` on the hot eviction path
+U90sWkgDf0aFSFrLnNJeOg Supports zero-weight entries, which are still subject to the entry limit
+-I3cWMxAlddkpWRpWJ8hNg Reuses memory via a free-slot linked list; `shrink_to_fit` reclaims trailing empty slots and compacts the index
+pc0WrRvWj5JjS4oDHwtCtg Pure safe Rust implementation with zero `unsafe`
+d43qQInY_dId-WEfcYtS-g # Usage Demo
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+GFUQcmuAbI6pNP7u2P4T9g use wsieve::{Error, WSieve};
+Hq9mIoCrZ-Mwb0NYJM-fCQ fn main() -> Result<(), Error> {
+A53mERpgz_bfwc0DLFYnDg let mut cache = WSieve::try_new(4, 1024)?;
+q909GDKrpoUtajfV1e2PrA cache.insert("page:1", "alpha", 300)?;
+YAik25q5RIIu2Jutkt6JSw cache.insert("page:2", "beta", 300)?;
+VB2EqVS0-aSzqcqmm59-zg cache.insert("page:3", "gamma", 300)?;
+WpVsfgO3zxBpayf19sN86w // Mark page:1 as visited so eviction scanning gives it a second chance.
+NUaxIS585TS1l9i2QVZqlQ assert_eq!(cache.get("page:1"), Some(&"alpha"));
+Gc93Fro5XNtc9xViHLdPlg // After inserting page:4, total weight exceeds the limit (1200 > 1024), evicting unvisited page:2.
+XonEMd9AFyJwPREtdlrSyQ let out = cache.insert("page:4", "delta", 300)?;
+ZNeIQ-TGnhP5cPVmFpcA5Q assert_eq!(out.evicted_li, vec![("page:2", "beta", 300)]);
+hyOSbE4x8SpBWDViGvrY_g assert_eq!(cache.len(), 3);
+FA4k7CRfUEpi6yMAyULpcA assert_eq!(cache.weight(), 900);
+bxX6_79Br4oI0xCVBqvbuQ // A write exceeding the weight limit is rejected without changing existing entries.
+4K_oaX-1tBHoJvvuYQSzDg assert_eq!(cache.insert("page:5", "huge", 2048), Err(Error::WeightExceedsMax));
+hyOSbE4x8SpBWDViGvrY_g assert_eq!(cache.len(), 3);
+UFrhVMCSI2sfgn84euQuYg println!("len={} weight={}", cache.len(), cache.weight());
+o7SS0ma9vbMhTkThNtRgLg for (key, val, weight) in cache.iter() {
+6NhSqYL74M7fCDqZ5pbftg println!("{key} => {val} (weight={weight})");
+IiaUsE3iirBwE11e74ZaEA Ok(())
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # API Reference
+SvyRfcRAOtJWfWfjIWqLsg `WSieve`: the cache type
+tTkEBdSwcVObdot-BOv7Sg Construction and state: `try_new`, `max_entry`, `max_weight`, `len`, `is_empty`, `weight`
+6yxc2nr2pmCwDwZTzCRXQw Lookup: `get`, `get_mut`, `peek`, `contains`, `iter`
+PrY6pd_B6NFEy-0Th-y8Jg Insertion and removal: `insert`, `insert_on_evict`, `remove`, `evict_one`, `trim_to_weight`, `trim_to_len`, `clear`, `shrink_to_fit`
+Ii6tdoYJTy_r_IS3KDGIZg `InsertOut`: the return result of `insert`, containing `replaced` and `evicted_li`
+bc_Ofz2rt_Xl4yTzfJ8qRg `Iter`: an iterator over resident entries in newest-to-oldest order that does not modify visited flags
+h_ejxap0f5ab9X5cXflQKA `Error`: error enum (`ZeroLimit`, `WeightExceedsMax`, `WeightOverflow`, `CapacityOverflow`) implementing `Display` and `core::error::Error`

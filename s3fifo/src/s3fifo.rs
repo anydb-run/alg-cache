@@ -1,0 +1,488 @@
+//! S3-FIFO eviction cache with explicit byte-weight accounting.
+//!
+//! Layout follows Yang et al. (SOSP 2023):
+//! - `small` queue (~10% of capacity) absorbs one-hit scans;
+//! - `main` queue (~90% of capacity) retains frequently accessed entries;
+//! - `ghost` queue remembers hashes recently evicted from `small` so re-hits
+//!   promote directly into `main`.
+
+use core::{
+  hash::Hash,
+  mem::{ManuallyDrop, needs_drop},
+};
+
+use crate::{ghost::Ghost, index::Index};
+
+const MAX_FREQ: u8 = 3;
+const EMPTY: u32 = u32::MAX;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+enum QueueKind {
+  Small = 0,
+  Main = 1,
+  Free = 2,
+}
+
+#[derive(Clone, Copy)]
+struct QueueHead {
+  head: u32,
+  tail: u32,
+}
+
+impl QueueHead {
+  const EMPTY: Self = Self {
+    head: EMPTY,
+    tail: EMPTY,
+  };
+
+  #[inline(always)]
+  const fn is_empty(self) -> bool {
+    self.head == EMPTY
+  }
+
+  #[inline(always)]
+  fn push_back<K, V>(&mut self, slot_li: &mut [Slot<K, V>], idx: u32) {
+    let tail = self.tail;
+    // SAFETY: `idx` and `tail` (when != `EMPTY`) are valid indices in `slot_li`.
+    unsafe {
+      let slot = slot_li.get_unchecked_mut(idx as usize);
+      slot.prev = tail;
+      slot.next = EMPTY;
+      if tail != EMPTY {
+        slot_li.get_unchecked_mut(tail as usize).next = idx;
+      } else {
+        self.head = idx;
+      }
+    }
+    self.tail = idx;
+  }
+
+  #[inline(always)]
+  fn pop_front<K, V>(&mut self, slot_li: &mut [Slot<K, V>]) -> Option<u32> {
+    let idx = self.head;
+    if idx == EMPTY {
+      return None;
+    }
+    // SAFETY: `idx` and `next` (when != `EMPTY`) are valid indices in `slot_li`.
+    unsafe {
+      let slot = slot_li.get_unchecked_mut(idx as usize);
+      let next = slot.next;
+      slot.prev = EMPTY;
+      slot.next = EMPTY;
+      self.head = next;
+      if next != EMPTY {
+        slot_li.get_unchecked_mut(next as usize).prev = EMPTY;
+      } else {
+        self.tail = EMPTY;
+      }
+    }
+    Some(idx)
+  }
+
+  #[inline(always)]
+  fn unlink<K, V>(&mut self, slot_li: &mut [Slot<K, V>], idx: u32) {
+    // SAFETY: `idx`, `prev`, and `next` (when != `EMPTY`) are valid indices in `slot_li`.
+    unsafe {
+      let slot = slot_li.get_unchecked_mut(idx as usize);
+      let prev = slot.prev;
+      let next = slot.next;
+      slot.prev = EMPTY;
+      slot.next = EMPTY;
+      if prev != EMPTY {
+        slot_li.get_unchecked_mut(prev as usize).next = next;
+      } else {
+        self.head = next;
+      }
+      if next != EMPTY {
+        slot_li.get_unchecked_mut(next as usize).prev = prev;
+      } else {
+        self.tail = prev;
+      }
+    }
+  }
+}
+
+struct Slot<K, V> {
+  hash: u64,
+  weight: usize,
+  prev: u32,
+  next: u32,
+  freq: u8,
+  queue: QueueKind,
+  kv: ManuallyDrop<(K, V)>,
+}
+
+/// Single-threaded byte-bounded S3-FIFO cache.
+pub struct S3Fifo<K, V> {
+  max_byte: usize,
+  small_max: usize,
+  used_byte: usize,
+  small_byte: usize,
+  main_byte: usize,
+  len: usize,
+  small_q: QueueHead,
+  main_q: QueueHead,
+  free_head: u32,
+  index: Index,
+  slot_li: Vec<Slot<K, V>>,
+  ghost: Ghost,
+}
+
+impl<K, V> Drop for S3Fifo<K, V> {
+  fn drop(&mut self) {
+    self.drop_live_kv();
+  }
+}
+
+impl<K, V> S3Fifo<K, V> {
+  fn drop_live_kv(&mut self) {
+    if !needs_drop::<(K, V)>() || self.len == 0 {
+      return;
+    }
+    for slot in &mut self.slot_li {
+      if slot.queue != QueueKind::Free {
+        slot.queue = QueueKind::Free;
+        // SAFETY: `slot.queue != QueueKind::Free` guarantees `slot.kv` is initialized.
+        unsafe {
+          ManuallyDrop::drop(&mut slot.kv);
+        }
+      }
+    }
+  }
+}
+
+impl<K: Hash + Eq, V> S3Fifo<K, V> {
+  /// Creates a cache bounded to `max_byte` bytes (minimum 1).
+  #[must_use]
+  pub fn new(max_byte: usize) -> Self {
+    let max_byte = max_byte.max(1);
+    let small_max = (max_byte / 10).max(1);
+    Self {
+      max_byte,
+      small_max,
+      used_byte: 0,
+      small_byte: 0,
+      main_byte: 0,
+      len: 0,
+      small_q: QueueHead::EMPTY,
+      main_q: QueueHead::EMPTY,
+      free_head: EMPTY,
+      index: Index::new(),
+      slot_li: Vec::new(),
+      ghost: Ghost::new(),
+    }
+  }
+
+  /// Maximum configured byte budget.
+  #[must_use]
+  #[inline]
+  pub fn max_byte(&self) -> usize {
+    self.max_byte
+  }
+
+  /// Total bytes currently held by cached entries.
+  #[must_use]
+  #[inline]
+  pub fn used_byte(&self) -> usize {
+    self.used_byte
+  }
+
+  /// Number of live entries in the cache.
+  #[must_use]
+  #[inline]
+  pub fn len(&self) -> usize {
+    self.len
+  }
+
+  /// Returns `true` when the cache holds no entries.
+  #[must_use]
+  #[inline]
+  pub fn is_empty(&self) -> bool {
+    self.len == 0
+  }
+
+  /// Updates the byte budget and immediately evicts until `used_byte <= max_byte`.
+  pub fn set_max_byte(&mut self, max_byte: usize) {
+    let max_byte = max_byte.max(1);
+    self.max_byte = max_byte;
+    self.small_max = (max_byte / 10).max(1);
+    self.evict_to_fit(0);
+  }
+
+  /// Looks up `key`, bumping its access counter up to `MAX_FREQ`.
+  #[inline]
+  pub fn get(&mut self, key: &K) -> Option<&V> {
+    let hash = self.index.hash_one(key);
+    let slot_li = &mut self.slot_li;
+    let idx = self.index.get(hash, |i| {
+      // SAFETY: `Index` only holds valid live slot indices in `slot_li`.
+      unsafe { slot_li.get_unchecked(i as usize) }.kv.0 == *key
+    })?;
+    // SAFETY: `idx` returned from `Index::get` is a live slot in `slot_li`.
+    let slot = unsafe { slot_li.get_unchecked_mut(idx as usize) };
+    slot.freq = slot.freq.saturating_add(1).min(MAX_FREQ);
+    Some(&slot.kv.1)
+  }
+
+  /// Looks up `key` without modifying access frequency.
+  #[must_use]
+  #[inline]
+  pub fn peek(&self, key: &K) -> Option<&V> {
+    let hash = self.index.hash_one(key);
+    let idx = self.index.get(hash, |i| {
+      // SAFETY: `Index` only holds valid live slot indices in `slot_li`.
+      unsafe { self.slot_li.get_unchecked(i as usize) }.kv.0 == *key
+    })?;
+    // SAFETY: `idx` returned from `Index::get` is a live slot in `slot_li`.
+    Some(&unsafe { self.slot_li.get_unchecked(idx as usize) }.kv.1)
+  }
+
+  /// Inserts or replaces `key` with explicit `weight_byte` accounting.
+  ///
+  /// Zero-weight entries contribute 0 bytes to `used_byte` and are not evicted
+  /// by byte pressure alone, while still participating in the FIFO queues when
+  /// positive-weight pressure triggers eviction.
+  ///
+  /// Returns `false` when `weight_byte` alone exceeds `max_byte` (not inserted).
+  pub fn insert(&mut self, key: K, val: V, weight_byte: usize) -> bool {
+    if weight_byte > self.max_byte {
+      let _ = self.remove(&key);
+      return false;
+    }
+
+    let hash = self.index.hash_one(&key);
+    let existing = self.index.get(hash, |i| {
+      // SAFETY: `Index` only holds valid live slot indices in `slot_li`.
+      unsafe { self.slot_li.get_unchecked(i as usize) }.kv.0 == key
+    });
+
+    if let Some(idx) = existing {
+      // SAFETY: `idx` returned from `Index::get` is a live slot in `slot_li`.
+      let (old_w, queue) = {
+        let slot = unsafe { self.slot_li.get_unchecked_mut(idx as usize) };
+        slot.kv.1 = val;
+        slot.freq = slot.freq.saturating_add(1).min(MAX_FREQ);
+        let old_w = slot.weight;
+        let queue = slot.queue;
+        slot.weight = 0;
+        (old_w, queue)
+      };
+      self.used_byte = self.used_byte.saturating_sub(old_w);
+      match queue {
+        QueueKind::Small => {
+          self.small_byte = self.small_byte.saturating_sub(old_w);
+          self.small_q.unlink(&mut self.slot_li, idx);
+        }
+        QueueKind::Main => {
+          self.main_byte = self.main_byte.saturating_sub(old_w);
+          self.main_q.unlink(&mut self.slot_li, idx);
+        }
+        QueueKind::Free => {}
+      }
+      self.evict_to_fit(weight_byte);
+      // SAFETY: `idx` remained live while unlinked, so it cannot have been evicted.
+      unsafe {
+        self.slot_li.get_unchecked_mut(idx as usize).weight = weight_byte;
+      }
+      self.used_byte += weight_byte;
+      match queue {
+        QueueKind::Small => {
+          self.small_byte += weight_byte;
+          self.small_q.push_back(&mut self.slot_li, idx);
+        }
+        QueueKind::Main => {
+          self.main_byte += weight_byte;
+          self.main_q.push_back(&mut self.slot_li, idx);
+        }
+        QueueKind::Free => {}
+      }
+      return true;
+    }
+
+    self.evict_to_fit(weight_byte);
+
+    let queue = if self.ghost.take(hash) {
+      QueueKind::Main
+    } else {
+      QueueKind::Small
+    };
+
+    let idx = if self.free_head != EMPTY {
+      let idx = self.free_head;
+      // SAFETY: `free_head` points to a free slot in `slot_li` whose `kv` is uninitialized.
+      let slot = unsafe { self.slot_li.get_unchecked_mut(idx as usize) };
+      self.free_head = slot.next;
+      slot.hash = hash;
+      slot.weight = weight_byte;
+      slot.prev = EMPTY;
+      slot.next = EMPTY;
+      slot.freq = 0;
+      slot.queue = queue;
+      slot.kv = ManuallyDrop::new((key, val));
+      idx
+    } else {
+      let Ok(idx) = u32::try_from(self.slot_li.len()) else {
+        return false;
+      };
+      if idx == EMPTY {
+        return false;
+      }
+      self.slot_li.push(Slot {
+        hash,
+        weight: weight_byte,
+        prev: EMPTY,
+        next: EMPTY,
+        freq: 0,
+        queue,
+        kv: ManuallyDrop::new((key, val)),
+      });
+      idx
+    };
+
+    let slot_li = &self.slot_li;
+    // SAFETY: every live `i` in `Index` is in bounds of `slot_li`.
+    self.index.insert(
+      hash,
+      idx,
+      |i| unsafe { slot_li.get_unchecked(i as usize) }.hash,
+    );
+    self.len += 1;
+    self.used_byte += weight_byte;
+    match queue {
+      QueueKind::Small => {
+        self.small_byte += weight_byte;
+        self.small_q.push_back(&mut self.slot_li, idx);
+      }
+      QueueKind::Main => {
+        self.main_byte += weight_byte;
+        self.main_q.push_back(&mut self.slot_li, idx);
+      }
+      QueueKind::Free => {}
+    }
+    true
+  }
+
+  /// Removes `key` from the cache and releases its accounted bytes.
+  pub fn remove(&mut self, key: &K) -> Option<V> {
+    if self.len == 0 {
+      return None;
+    }
+    let hash = self.index.hash_one(key);
+    let slot_li = &mut self.slot_li;
+    let idx = self.index.remove_by_key(hash, |i| {
+      // SAFETY: `Index` only holds valid live slot indices in `slot_li`.
+      unsafe { slot_li.get_unchecked(i as usize) }.kv.0 == *key
+    })?;
+    // SAFETY: `idx` returned from `Index::remove_by_key` is a live slot in `slot_li`.
+    let slot = unsafe { slot_li.get_unchecked_mut(idx as usize) };
+    let weight = slot.weight;
+    let queue = slot.queue;
+    slot.queue = QueueKind::Free;
+    // SAFETY: `slot` was live before marking `QueueKind::Free`; `kv` is moved out once.
+    let (_, val) = unsafe { ManuallyDrop::take(&mut slot.kv) };
+    self.used_byte = self.used_byte.saturating_sub(weight);
+    match queue {
+      QueueKind::Small => {
+        self.small_byte = self.small_byte.saturating_sub(weight);
+        self.small_q.unlink(&mut self.slot_li, idx);
+      }
+      QueueKind::Main => {
+        self.main_byte = self.main_byte.saturating_sub(weight);
+        self.main_q.unlink(&mut self.slot_li, idx);
+      }
+      QueueKind::Free => {}
+    }
+    // SAFETY: `idx` is a valid slot in `slot_li`.
+    unsafe { self.slot_li.get_unchecked_mut(idx as usize) }.next = self.free_head;
+    self.free_head = idx;
+    self.len -= 1;
+    Some(val)
+  }
+
+  /// Clears all live entries and ghost history.
+  pub fn clear(&mut self) {
+    self.drop_live_kv();
+    self.index.clear();
+    self.slot_li.clear();
+    self.ghost.clear();
+    self.small_q = QueueHead::EMPTY;
+    self.main_q = QueueHead::EMPTY;
+    self.free_head = EMPTY;
+    self.len = 0;
+    self.used_byte = 0;
+    self.small_byte = 0;
+    self.main_byte = 0;
+  }
+
+  #[inline]
+  fn evict_to_fit(&mut self, incoming: usize) {
+    let max = self.max_byte as u128;
+    while (self.used_byte as u128) + (incoming as u128) > max {
+      let prefer_small = self.small_byte >= self.small_max || self.main_q.is_empty();
+      let evicted = (prefer_small && self.evict_small()) || self.evict_main() || self.evict_small();
+      if !evicted {
+        break;
+      }
+    }
+  }
+
+  fn evict_small(&mut self) -> bool {
+    while let Some(idx) = self.small_q.pop_front(&mut self.slot_li) {
+      // SAFETY: `idx` came from `small_q` which only holds valid indices into `slot_li`.
+      let slot = unsafe { self.slot_li.get_unchecked_mut(idx as usize) };
+      if slot.freq > 0 {
+        // Promote accessed item into main queue with reset frequency.
+        let weight = slot.weight;
+        slot.freq = 0;
+        slot.queue = QueueKind::Main;
+        self.small_byte = self.small_byte.saturating_sub(weight);
+        self.main_byte += weight;
+        self.main_q.push_back(&mut self.slot_li, idx);
+        continue;
+      }
+      self.evict_slot(idx, true);
+      return true;
+    }
+    false
+  }
+
+  fn evict_main(&mut self) -> bool {
+    while let Some(idx) = self.main_q.pop_front(&mut self.slot_li) {
+      // SAFETY: `idx` came from `main_q` which only holds valid indices into `slot_li`.
+      let slot = unsafe { self.slot_li.get_unchecked_mut(idx as usize) };
+      if slot.freq > 0 {
+        slot.freq -= 1;
+        self.main_q.push_back(&mut self.slot_li, idx);
+        continue;
+      }
+      self.evict_slot(idx, false);
+      return true;
+    }
+    false
+  }
+
+  #[inline]
+  fn evict_slot(&mut self, idx: u32, from_small: bool) {
+    // SAFETY: `idx` came from `small_q` or `main_q`, so it is a live slot in `slot_li`.
+    let slot = unsafe { self.slot_li.get_unchecked_mut(idx as usize) };
+    let hash = slot.hash;
+    let weight = slot.weight;
+    slot.queue = QueueKind::Free;
+    // SAFETY: `slot` was live before marking `QueueKind::Free`; `kv` is dropped once.
+    unsafe {
+      ManuallyDrop::drop(&mut slot.kv);
+    }
+    slot.next = self.free_head;
+    self.free_head = idx;
+    self.len -= 1;
+    self.used_byte = self.used_byte.saturating_sub(weight);
+    if from_small {
+      self.small_byte = self.small_byte.saturating_sub(weight);
+      self.ghost.push(hash);
+    } else {
+      self.main_byte = self.main_byte.saturating_sub(weight);
+    }
+    self.index.remove_idx(hash, idx);
+  }
+}

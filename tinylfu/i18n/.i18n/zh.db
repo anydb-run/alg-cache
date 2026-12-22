@@ -1,0 +1,128 @@
+$fNbchD4tlO1QcW9VruYh_A
+6uspN0YuNiwG7VX5WCxJQQ # tinylfu
+FXQwzej2Cyj96pYCwf5-_A 恒定内存的 TinyLFU 频率准入过滤器，基于计数最小草图、看门人布隆过滤器与周期性折半衰减，在极低内存开销下拦截单次扫描流量，提升缓存命中率。
+fGGjRktVmeO5qrrtTf0jdA 支持无标准库环境运行，折半衰减与清零通过 [fearless_simd](https://crates.io/crates/fearless_simd) 向量指令加速，原始键哈希由 [ihash](https://crates.io/crates/ihash) 提供，全程零不安全代码。
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+d43qQInY_dId-WEfcYtS-g # 使用演示
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+3mx7wx_h7iYUrLH2kAEWqg use tinylfu::TinyLfu;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+kRt5I0j4EjpGIjZkf53bhQ // 按约 1024 个活跃项初始化过滤器。
+1xlq0Mnuc2ekEUoFqHpfLg let mut filter = TinyLfu::new(1024);
+elZXBeFhD8LnMkNFLS0tfA // 多次记录热键，单次记录冷键。
+PqUjOZ-L6MUSu8fERFzrTA for _ in 0..8 {
+75oXLsJfuRYjbrrypJKCDA filter.record_key(b"hot:profile");
+CLZZ34wYr1kApwE4TD6Hxg filter.record_key(b"cold:scan");
+Mz0y8YO0rkK6GXJ_JnkqSQ // 查询单项频率估计。
+-VY1K1VjJpD9pfmUxs_o9w let hot_est = filter.estimate_key(b"hot:profile");
+rwhOyaTLzh1bS-JwDcn4RA let cold_est = filter.estimate_key(b"cold:scan");
+mxy9jerdoup1RQBRWz2n_Q println!("hot={hot_est} cold={cold_est}");
+WkUj2erBhGjKE2DHyLA7IA // 仅当候选频率严格高于被淘汰项时准入。
+w6GTIAScVXgOIf5wn_ui1Q println!(
+1pJsvdVbEqONoxz6X84i-w "admit hot over cold = {}",
+CJ9ELyYNBOY3guFYVK9aqw filter.admit_key(b"hot:profile", b"cold:scan")
+w6GTIAScVXgOIf5wn_ui1Q println!(
+SVf4un5kMkh9JEI3ZEG1Xw "admit cold over hot = {}",
+eZEByOUV-BQidHqmwASzNQ filter.admit_key(b"cold:scan", b"hot:profile")
+KZoiv_t5pFIqsqR7YDXkYw // 批量记录与批量查询预哈希键。
+edMVvzU2c1sUDJfu-QZXsA let hash_li = [11u64, 22, 33, 44, 11, 11];
+NSTpDV8B3Mco8MJr62pRog filter.record_batch(&hash_li);
+3AuF92ROXi_S50vnPYvoVQ let mut out = [0u8; 4];
+auAUNVdeCIVjod1f-2gl7A filter.estimate_batch(&hash_li[..4], &mut out);
+akt1IuTlrut_FNt44__qGQ println!("batch={out:?}");
+sX2ULi785yDEnq_OuEEZpg // 通过向量指令折半草图并清空看门人过滤器。
+v8rOVDeGUoX4yirJbwQDxA filter.reset();
+-5MZxcf5o-UYB1MymR38mg println!("hot after reset = {}", filter.estimate_key(b"hot:profile"));
+VDUJU3lCnmtc_YK5WAxLpA println!("cold after reset = {}", filter.estimate_key(b"cold:scan"));
+ie8wSBr56Wk9Q216L6vprA println!("memory_bytes = {}", filter.memory_bytes());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # 接口说明
+Hp1tA5MJhvYL-NONLrhAOw `TinyLfu::new`：按预期热键规模自动推导草图宽度、看门人位宽与折半阈值。
+9QQoU80Pxaf6zYMqvGCmYg `TinyLfu::with_params`：显式指定草图宽度、看门人位宽与衰减阈值，自动向上取整为二的幂并安全处理零值或极小参数；看门人位宽为零时跳过看门人过滤，阈值为零时关闭自动折半。
+cAZ0uxRJ3YA7QI_VFqsMRQ `record_hash`、`record_key`：记录单次访问并返回饱和后的当前频率估计。
+dKkh4SlTobqjsS1R6zFHxA `record_batch`：批量记录预哈希键，在未触发衰减窗口的区间内走交错快路径。
+z9xo9S9oBio2nfUIUPnbIA `estimate_hash`、`estimate_key`：查询单项当前频率估计。
+PQwbN6wpR08s8IFYboV6ew `estimate_batch`：按交错方式批量查询两切片重叠前缀的频率估计。
+Zzt_kVtcl-TSMF7qQMGIag `admit_hash`、`admit_key`：当候选频率严格高于淘汰项时返回真。
+SX-BmV6_zZQmxgMArhAvhQ `reset`：使用向量指令将草图计数器统一折半，清零看门人过滤器并将采样计数折半。
+JBTgRqp3wnouUj4lYO_CFg `clear`：清零草图、看门人过滤器与采样计数。
+qjp1GAHLFdGlupZeRPg1Zg `memory_bytes`：返回草图与看门人缓冲区占用的堆内存字节数。
+8150OYis0ov3R2e6fBT3Yg # 设计要点
+MiggDt1F2DTrl-GCk0oVMw 频率计数采用四位饱和计数器，上限固定为十五，防止热点键长期垄断并保持极小内存占用。
+RDAu8ENcEIxZu2HytDxFNA 每个八字节块内打包四行计数器，单次查询与更新落在同一缓存行内，同时对外呈现连续字节数组以配合向量折半。
+ovXBdRS7HlDHWNdmwX4Hhw 看门人过滤器拦截首次出现的键，避免一次性扫描数据污染主草图，折半时同步清零。
+rVKTUw3OYhB-wiZiFifqgA 默认开启 `std` 特性以动态探测向量指令集，关闭默认特性后回退到纯安全标量路径，完整兼容无标准库环境。
+@README.md/en/fNbchD4tlO1QcW9VruYh_A
+6uspN0YuNiwG7VX5WCxJQQ # tinylfu
+FXQwzej2Cyj96pYCwf5-_A A fixed-memory TinyLFU frequency admission filter built on a Count-Min Sketch, a gatekeeper Bloom filter, and periodic halving decay. Intercepts single-scan traffic at negligible memory overhead to improve cache hit rate.
+fGGjRktVmeO5qrrtTf0jdA Supports no_std environments. Halving decay and clearing are accelerated by [fearless_simd](https://crates.io/crates/fearless_simd) vector instructions; raw key hashing is provided by [ihash](https://crates.io/crates/ihash). Entirely free of unsafe code.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+d43qQInY_dId-WEfcYtS-g # Usage
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+3mx7wx_h7iYUrLH2kAEWqg use tinylfu::TinyLfu;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+kRt5I0j4EjpGIjZkf53bhQ // Initialize the filter for approximately 1024 active items.
+1xlq0Mnuc2ekEUoFqHpfLg let mut filter = TinyLfu::new(1024);
+elZXBeFhD8LnMkNFLS0tfA // Record hot keys multiple times; record cold keys once.
+PqUjOZ-L6MUSu8fERFzrTA for _ in 0..8 {
+75oXLsJfuRYjbrrypJKCDA filter.record_key(b"hot:profile");
+CLZZ34wYr1kApwE4TD6Hxg filter.record_key(b"cold:scan");
+Mz0y8YO0rkK6GXJ_JnkqSQ // Query the frequency estimate for a single item.
+-VY1K1VjJpD9pfmUxs_o9w let hot_est = filter.estimate_key(b"hot:profile");
+rwhOyaTLzh1bS-JwDcn4RA let cold_est = filter.estimate_key(b"cold:scan");
+mxy9jerdoup1RQBRWz2n_Q println!("hot={hot_est} cold={cold_est}");
+WkUj2erBhGjKE2DHyLA7IA // Admit only when the candidate frequency is strictly higher than the evicted item.
+w6GTIAScVXgOIf5wn_ui1Q println!(
+1pJsvdVbEqONoxz6X84i-w "admit hot over cold = {}",
+CJ9ELyYNBOY3guFYVK9aqw filter.admit_key(b"hot:profile", b"cold:scan")
+w6GTIAScVXgOIf5wn_ui1Q println!(
+SVf4un5kMkh9JEI3ZEG1Xw "admit cold over hot = {}",
+eZEByOUV-BQidHqmwASzNQ filter.admit_key(b"cold:scan", b"hot:profile")
+KZoiv_t5pFIqsqR7YDXkYw // Batch-record and batch-query pre-hashed keys.
+edMVvzU2c1sUDJfu-QZXsA let hash_li = [11u64, 22, 33, 44, 11, 11];
+NSTpDV8B3Mco8MJr62pRog filter.record_batch(&hash_li);
+3AuF92ROXi_S50vnPYvoVQ let mut out = [0u8; 4];
+auAUNVdeCIVjod1f-2gl7A filter.estimate_batch(&hash_li[..4], &mut out);
+akt1IuTlrut_FNt44__qGQ println!("batch={out:?}");
+sX2ULi785yDEnq_OuEEZpg // Halve the sketch and clear the gatekeeper filter via vector instructions.
+v8rOVDeGUoX4yirJbwQDxA filter.reset();
+-5MZxcf5o-UYB1MymR38mg println!("hot after reset = {}", filter.estimate_key(b"hot:profile"));
+VDUJU3lCnmtc_YK5WAxLpA println!("cold after reset = {}", filter.estimate_key(b"cold:scan"));
+ie8wSBr56Wk9Q216L6vprA println!("memory_bytes = {}", filter.memory_bytes());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # API
+Hp1tA5MJhvYL-NONLrhAOw `TinyLfu::new`: Automatically derives the sketch width, gatekeeper bit width, and halving threshold from the expected hot-key scale.
+9QQoU80Pxaf6zYMqvGCmYg `TinyLfu::with_params`: Explicitly specifies the sketch width, gatekeeper bit width, and decay threshold. Values are automatically rounded up to the next power of two, with zero and extremely small parameters handled safely. A zero gatekeeper bit width skips the gatekeeper filter; a zero threshold disables automatic halving.
+cAZ0uxRJ3YA7QI_VFqsMRQ `record_hash`, `record_key`: Record a single access and return the current frequency estimate after saturation.
+dKkh4SlTobqjsS1R6zFHxA `record_batch`: Batch-record pre-hashed keys, taking the interleaved fast path within ranges that do not trigger a decay window.
+z9xo9S9oBio2nfUIUPnbIA `estimate_hash`, `estimate_key`: Query the current frequency estimate for a single item.
+PQwbN6wpR08s8IFYboV6ew `estimate_batch`: Batch-query frequency estimates for the overlapping prefix of two slices in an interleaved manner.
+Zzt_kVtcl-TSMF7qQMGIag `admit_hash`, `admit_key`: Return true when the candidate frequency is strictly higher than the evicted item.
+SX-BmV6_zZQmxgMArhAvhQ `reset`: Halves all sketch counters uniformly using vector instructions, clears the gatekeeper filter, and halves the sampling counter.
+JBTgRqp3wnouUj4lYO_CFg `clear`: Zeros out the sketch, gatekeeper filter, and sampling counter.
+qjp1GAHLFdGlupZeRPg1Zg `memory_bytes`: Returns the number of heap-allocated bytes occupied by the sketch and gatekeeper buffers.
+8150OYis0ov3R2e6fBT3Yg # Design Notes
+MiggDt1F2DTrl-GCk0oVMw Frequency counts use 4-bit saturating counters with a fixed upper bound of fifteen, preventing hot keys from monopolizing the sketch indefinitely while keeping memory footprint minimal.
+RDAu8ENcEIxZu2HytDxFNA Each 8-byte block packs four counter lanes so that a single query or update stays within one cache line, while exposing a contiguous byte array externally to facilitate vectorized halving.
+ovXBdRS7HlDHWNdmwX4Hhw The gatekeeper filter intercepts first-seen keys, preventing one-pass scan data from polluting the main sketch. It is cleared in sync with each halving.
+rVKTUw3OYhB-wiZiFifqgA The `std` feature is enabled by default to dynamically probe the available vector instruction set. Disabling default features falls back to a pure safe scalar path, maintaining full no_std compatibility.
+$YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # 性能评测
+e_1dsQEp9exnUdqLSAN-EA 评测环境为 Apple M2 Max，使用 `bench` 配置文件（开启全量链接时优化）实测，所有路径均通过确定性结果校验指纹一致。
+g-GdtxXHwP4RaWskHp-C2A `record_hash`：8.24 ns/op，吞吐 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`：4.75 ns/op，吞吐 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`：8.46 ns/op，吞吐 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`：3.08 ns/op，吞吐 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` 向量路径：3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` 标量路径：3366.95 ns/op（提升约 1.02 倍，主要受限于内存写带宽）
+W3jOohdhcjUlj-iT6stTyg 恒定内存占用：196608 B
+@bench.md/en/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Performance Evaluation
+e_1dsQEp9exnUdqLSAN-EA The evaluation environment is Apple M2 Max, measured using the `bench` configuration file (with full link-time optimization enabled); all paths passed deterministic result verification with matching fingerprints.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, throughput 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, throughput 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, throughput 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, throughput 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` vector path: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` scalar path: 3366.95 ns/op (about 1.02x improvement, mainly limited by memory write bandwidth)
+W3jOohdhcjUlj-iT6stTyg Constant memory usage: 196608 B

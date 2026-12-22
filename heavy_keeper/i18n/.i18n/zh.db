@@ -1,0 +1,140 @@
+$PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw 面向 `no_std` 环境的常驻内存热点键追踪器，实现 HeavyKeeper 指数衰减算法。
+Ef9-0XmFtgBJn229DH99Mw 以固定大小的 SoA 桶表存储指纹与计数，配合有界最小堆维护 Top-K，冷键写入零堆分配。
+qbuDbHndIx7s5FmWlhoFaA 支持通过 [fearless_simd](https://crates.io/crates/fearless_simd) 加速批量衰减与批量估算，哈希计算使用 [ihash](https://crates.io/crates/ihash)。
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # 特性
+124f-9z7Wz-hRfnVGx4cyA 固定内存占用：桶表按 `fp_li` 与 `count_li` 分离存储，表容量与 Top-K 槽位在创建时确定
+3O_iMJ86Ov4IsP7SiV91tQ 指数衰减：编译期定点查表计算衰减概率，内置确定性 `xorshift64*` 伪随机源，运行时无浮点运算
+y7imxlPzu-JiGE9uE6TJoA 冷键零分配：仅在键进入或替换有界最小堆时分配键字节副本
+Mq-tHg0yE2YI1-taZmIUag 可移植向量化：通过 `fearless_simd` 执行批量半衰衰减与批量频率估算，关闭 `std` 时自动回退标量实现
+3xkZ1VWd2lOTZxPHjOUiHg 零不安全代码：纯安全 Rust 编写，异常边界参数自动钳位，不触发恐慌
+d43qQInY_dId-WEfcYtS-g # 使用演示
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // 输出固定表容量、堆门槛与单键估算值
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // 批量估算一组预计算哈希
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // 按计数值降序输出热点键
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // 整体半衰并清空复用
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # 接口说明
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`：创建指定 Top-K 上限、桶宽与行数的追踪器；宽度与行数自动钳位，宽度向上取整为二的幂
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`：使用默认 L1 驻留配置创建追踪器
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`：计算哈希并记录一次键出现，返回当前估算频率
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`：使用预计算哈希记录键出现，仅在可能进入 Top-K 时访问最小堆
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`：仅更新桶表计数，不触碰 Top-K 堆
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`：返回键的当前估算频率
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`：按预计算哈希返回估算频率
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`：向量化批量估算公共前缀范围内的哈希频率
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`：使用 `fearless_simd` 将桶计数与 Top-K 计数整体右移减半，并移除归零条目
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`：标量参考实现的整体半衰，用于对照验证
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`：返回按估算频率降序排列的热点键切片与计数
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`：返回已满最小堆的最小计数，未满或上限为零时返回零
+V_ubmReschXuWZVe1qKMBw `clear()`：清空桶表、Top-K 与随机源状态
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`：返回桶表与 Top-K 槽位的固定字节容量，不含已保留热点键的可变长字节内容
+@README.md/en/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw An in-memory hot key tracker for `no_std` environments, implementing the HeavyKeeper exponential decay algorithm.
+Ef9-0XmFtgBJn229DH99Mw Stores fingerprints and counts in a fixed-size SoA bucket table, with a bounded min-heap maintaining Top-K; cold-key writes incur zero heap allocation.
+qbuDbHndIx7s5FmWlhoFaA Supports batch decay and batch estimation accelerated via [fearless_simd](https://crates.io/crates/fearless_simd); hash computation uses [ihash](https://crates.io/crates/ihash).
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Features
+124f-9z7Wz-hRfnVGx4cyA Fixed memory footprint: the bucket table stores `fp_li` and `count_li` separately, and table capacity and Top-K slots are determined at creation
+3O_iMJ86Ov4IsP7SiV91tQ Exponential decay: compile-time fixed-point lookup table computes decay probability, with a built-in deterministic `xorshift64*` pseudorandom source and no floating-point operations at runtime
+y7imxlPzu-JiGE9uE6TJoA Cold-key zero allocation: key byte copies are allocated only when a key enters or replaces an entry in the bounded min-heap
+Mq-tHg0yE2YI1-taZmIUag Portable vectorization: performs batch half-life decay and batch frequency estimation via `fearless_simd`, automatically falling back to the scalar implementation when `std` is disabled
+3xkZ1VWd2lOTZxPHjOUiHg No unsafe code: written in pure safe Rust, out-of-range boundary parameters are automatically clamped, and no panics are triggered
+d43qQInY_dId-WEfcYtS-g # Usage Example
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Output fixed table capacity, heap threshold, and single-key estimate
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Batch estimate a set of precomputed hashes
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Output hot keys in descending order of count
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Halve everything and clear for reuse
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # API Description
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: creates a tracker with the specified Top-K limit, bucket width, and row count; width and row count are automatically clamped, and width is rounded up to a power of two
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: creates a tracker using the default L1-resident configuration
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: computes the hash and records one key occurrence, returning the current estimated frequency
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: records key occurrence using a precomputed hash, accessing the min-heap only when it may enter Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: updates only bucket table counts and does not touch the Top-K heap
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: returns the key's current estimated frequency
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: returns the estimated frequency by precomputed hash
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: vectorized batch estimation of hash frequencies within the common prefix range
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: uses `fearless_simd` to shift all bucket counts and Top-K counts right by one to halve them, and removes entries that become zero
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: overall half-decay of the scalar reference implementation, used for cross-validation
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: returns a slice of hot keys and counts sorted by estimated frequency in descending order
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: returns the minimum count of a full min-heap; returns zero when not full or when the limit is zero
+V_ubmReschXuWZVe1qKMBw `clear()`: clears the bucket table, Top-K, and random source state
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: returns the fixed byte capacity of the bucket table and Top-K slots, excluding the variable-length byte contents of retained hot keys
+$MjzpQxVGDH7RNJDsi2XOPQ
+hSPAURM6WzjoR7hZLeSyMA # 性能评测
+e_1dsQEp9exnUdqLSAN-EA 评测环境为 Apple M2 Max，使用 `bench` 配置文件（开启全量链接时优化）实测，所有路径均通过确定性结果校验指纹一致。
+PYYh2E6a_hb0KtIxyuxGyA `record_hash`：8.24 ns/op，p99 9.58 ns，吞吐 121.35 M op/s
+DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`：4.70 ns/op，p99 4.77 ns，吞吐 212.62 M op/s
+5rvtTBzHCUJTo0FnxRBMxw `estimate_batch`：2.47 ns/op，p99 2.60 ns，吞吐 404.99 M op/s
+n0Aml40LFP6EkSmNnh1OdQ `decay_all` 向量路径：0.05 ns/slot，吞吐 19786.60 M op/s
+KedxQtPCj_Mssv9r7zbA3g `decay_all` 标量路径：0.05 ns/slot，吞吐 20125.91 M op/s（编译器自动向量化，两者均受限于一级缓存带宽）
+bC5wZNTdybfRtFZaISIppA 恒定内存占用：34816 B
+@bench.md/en/MjzpQxVGDH7RNJDsi2XOPQ
+hSPAURM6WzjoR7hZLeSyMA # Performance Evaluation
+e_1dsQEp9exnUdqLSAN-EA Evaluated on an Apple M2 Max using the `bench` profile (full link-time optimization enabled). All paths were verified to produce identical deterministic result fingerprints.
+PYYh2E6a_hb0KtIxyuxGyA `record_hash`: 8.24 ns/op, p99 9.58 ns, throughput 121.35 M op/s
+DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`: 4.70 ns/op, p99 4.77 ns, throughput 212.62 M op/s
+5rvtTBzHCUJTo0FnxRBMxw `estimate_batch`: 2.47 ns/op, p99 2.60 ns, throughput 404.99 M op/s
+n0Aml40LFP6EkSmNnh1OdQ `decay_all` vector path: 0.05 ns/slot, throughput 19786.60 M op/s
+KedxQtPCj_Mssv9r7zbA3g `decay_all` scalar path: 0.05 ns/slot, throughput 20125.91 M op/s (auto-vectorized by the compiler; both are limited by L1 cache bandwidth)
+bC5wZNTdybfRtFZaISIppA Constant memory usage: 34816 B
