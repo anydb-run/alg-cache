@@ -504,3 +504,57 @@ fn hash_collisions_and_swap_remove_preserve_all_keys() -> Void {
   assert_eq!(cache.peek(&SameHash(123)), Some(&1230));
   OK
 }
+
+#[test]
+fn high_freq_swap_remove_shrink_and_replace_preserve_invariants() -> Void {
+  let cap = 64 * total(32);
+  let mut cache: Lhd<u32, u32> = Lhd::new(cap);
+  let mut expected_bytes = 0_usize;
+
+  for k in 0_u32..64 {
+    let payload = 16 + (k % 4) * 4;
+    cache.set(k, k * 100, payload);
+    expected_bytes += total(payload);
+  }
+  assert_eq!(cache.len(), 64);
+  assert_eq!(cache.size(), expected_bytes);
+
+  // Access a subset to raise hit weights, then swap_remove across head/middle/tail.
+  for k in (0_u32..64).step_by(3) {
+    assert_eq!(cache.get(&k), Some(&(k * 100)));
+  }
+  for k in (0_u32..64).step_by(2) {
+    let payload = 16 + (k % 4) * 4;
+    cache.rm(&k);
+    expected_bytes -= total(payload);
+  }
+  assert_eq!(cache.len(), 32);
+  assert_eq!(cache.size(), expected_bytes);
+
+  for k in 0_u32..64 {
+    if k % 2 == 0 {
+      assert_eq!(cache.peek(&k), None);
+    } else {
+      assert_eq!(cache.peek(&k), Some(&(k * 100)));
+    }
+  }
+
+  // Replace existing entries with larger payloads to force remove_at + eviction.
+  for k in (1_u32..64).step_by(4) {
+    cache.set(k, k * 1000, 128);
+    assert!(cache.size() <= cap);
+  }
+  assert!(cache.len() <= 32);
+  assert_eq!(cache.peek(&61), Some(&61_000));
+
+  // Shrink budget sharply and down to zero; accounting must converge to zero cleanly.
+  let small_cap = 2 * total(128);
+  cache.set_max(small_cap);
+  assert!(cache.size() <= small_cap);
+  assert!(cache.len() <= 2);
+
+  cache.set_max(0);
+  assert_eq!(cache.len(), 0);
+  assert_eq!(cache.size(), 0);
+  OK
+}

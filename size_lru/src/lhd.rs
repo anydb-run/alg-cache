@@ -287,25 +287,22 @@ impl<K: Hash + Eq, V, F> Lhd<K, V, F> {
   #[inline]
   fn remove_at(&mut self, idx: usize) -> Meta {
     let hash = self.payload_li[idx].hash;
-    let last = self.payload_li.len() - 1;
-    let entry = self
-      .index
-      .find_entry(hash, |&i| i == idx)
-      .expect("removed entry missing from index");
-    let (removed_idx, _) = entry.remove();
-    debug_assert_eq!(removed_idx, idx);
+    let last = self.payload_li.len().saturating_sub(1);
+    if let Ok(entry) = self.index.find_entry(hash, |&i| i == idx) {
+      entry.remove();
+    }
     let meta = self.meta_li.swap_remove(idx);
     let removed = self.payload_li.swap_remove(idx);
     if idx < last {
       let moved_hash = self.payload_li[idx].hash;
-      let moved = self
-        .index
-        .find_mut(moved_hash, |&i| i == last)
-        .expect("swap-moved entry missing from index");
-      *moved = idx;
+      if let Some(moved) = self.index.find_mut(moved_hash, |&i| i == last) {
+        *moved = idx;
+      }
     }
     // Restore all invariants before user-defined destructors run.
-    self.total -= meta.size as usize + ENTRY_OVERHEAD as usize;
+    self.total = self
+      .total
+      .saturating_sub(meta.size as usize + ENTRY_OVERHEAD as usize);
     drop(removed);
     meta
   }

@@ -8,7 +8,7 @@
 
 use core::{
   hash::{BuildHasher, Hash},
-  mem::{ManuallyDrop, needs_drop},
+  mem::{ManuallyDrop, needs_drop, replace},
 };
 
 use hashbrown::HashTable;
@@ -207,6 +207,13 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
     self.len == 0
   }
 
+  /// Number of evicted-from-small hashes currently tracked in the ghost queue.
+  #[must_use]
+  #[inline]
+  pub fn ghost_len(&self) -> usize {
+    self.ghost.len()
+  }
+
   /// Updates the byte budget and immediately evicts until `used_byte <= max_byte`.
   pub fn set_max_byte(&mut self, max_byte: usize) {
     let max_byte = max_byte.max(1);
@@ -268,14 +275,14 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
 
     if let Some(idx) = existing {
       // SAFETY: `idx` returned from `Index::get` is a live slot in `slot_li`.
-      let (old_w, queue) = {
+      let (old_v, old_w, queue) = {
         let slot = unsafe { self.slot_li.get_unchecked_mut(idx as usize) };
-        slot.kv.1 = val;
+        let old_v = replace(&mut slot.kv.1, val);
         slot.freq = slot.freq.saturating_add(1).min(MAX_FREQ);
         let old_w = slot.weight;
         let queue = slot.queue;
         slot.weight = 0;
-        (old_w, queue)
+        (old_v, old_w, queue)
       };
       self.used_byte = self.used_byte.saturating_sub(old_w);
       match queue {
@@ -306,9 +313,13 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
         }
         QueueKind::Free => {}
       }
+      drop(old_v);
       return true;
     }
 
+    if self.free_head == EMPTY && self.slot_li.len() >= EMPTY as usize {
+      return false;
+    }
     let in_ghost = self.ghost.take(hash);
     self.evict_to_fit(weight_byte);
 
@@ -393,7 +404,7 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
     let queue = slot.queue;
     slot.queue = QueueKind::Free;
     // SAFETY: `slot` was live before marking `QueueKind::Free`; `kv` is moved out once.
-    let (_, val) = unsafe { ManuallyDrop::take(&mut slot.kv) };
+    let (old_k, val) = unsafe { ManuallyDrop::take(&mut slot.kv) };
     self.used_byte = self.used_byte.saturating_sub(weight);
     match queue {
       QueueKind::Small => {
@@ -410,6 +421,8 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
     unsafe { self.slot_li.get_unchecked_mut(idx as usize) }.next = self.free_head;
     self.free_head = idx;
     self.len -= 1;
+    self.ghost.set_cap(self.len);
+    drop(old_k);
     Some(val)
   }
 
@@ -482,15 +495,21 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
   #[inline]
   fn evict_slot(&mut self, idx: u32, from_small: bool) {
     // SAFETY: `idx` came from `small_q` or `main_q`, so it is a live slot in `slot_li`.
-    let slot = unsafe { self.slot_li.get_unchecked_mut(idx as usize) };
-    let hash = slot.hash;
-    let weight = slot.weight;
-    slot.queue = QueueKind::Free;
-    // SAFETY: `slot` was live before marking `QueueKind::Free`; `kv` is dropped once.
-    unsafe {
-      ManuallyDrop::drop(&mut slot.kv);
+    let (hash, weight) = unsafe {
+      let slot = self.slot_li.get_unchecked(idx as usize);
+      (slot.hash, slot.weight)
+    };
+    if let Ok(entry) = self.index.find_entry(hash, |&i| i == idx) {
+      entry.remove();
     }
-    slot.next = self.free_head;
+    // SAFETY: `slot` was live before marking `QueueKind::Free`; invariants are restored
+    // before dropping `kv` so a panicking destructor never leaves a dangling index entry.
+    let kv = unsafe {
+      let slot = self.slot_li.get_unchecked_mut(idx as usize);
+      slot.queue = QueueKind::Free;
+      slot.next = self.free_head;
+      ManuallyDrop::take(&mut slot.kv)
+    };
     self.free_head = idx;
     self.len -= 1;
     self.used_byte = self.used_byte.saturating_sub(weight);
@@ -500,12 +519,8 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
       self.ghost.push(hash);
     } else {
       self.main_byte = self.main_byte.saturating_sub(weight);
+      self.ghost.set_cap(self.len);
     }
-    let entry = self
-      .index
-      .find_entry(hash, |&i| i == idx)
-      .expect("evicted slot missing from index");
-    let (removed_idx, _) = entry.remove();
-    debug_assert_eq!(removed_idx, idx);
+    drop(kv);
   }
 }

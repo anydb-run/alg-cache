@@ -4,12 +4,12 @@ use std::collections::VecDeque;
 
 use ihash::{Entry, HashMap, HashMapExt};
 
-const MIN_GHOST_CAP: usize = 1024;
+const INITIAL_GHOST_RESERVE: usize = 1024;
 const MAX_GHOST_CAP: usize = 1 << 20;
 
 #[inline]
 fn clamp_ghost_cap(target: usize) -> usize {
-  target.clamp(MIN_GHOST_CAP, MAX_GHOST_CAP)
+  target.min(MAX_GHOST_CAP)
 }
 
 pub struct Ghost {
@@ -28,6 +28,11 @@ impl Ghost {
       cap: clamp_ghost_cap(cap),
       seq: 0,
     }
+  }
+
+  #[inline]
+  pub fn len(&self) -> usize {
+    self.map.len()
   }
 
   #[inline]
@@ -51,8 +56,11 @@ impl Ghost {
   }
 
   pub fn push(&mut self, hash: u64) {
+    if self.cap == 0 {
+      return;
+    }
     if self.queue.is_empty() && self.map.capacity() < self.cap {
-      let initial = self.cap.min(MIN_GHOST_CAP);
+      let initial = self.cap.min(INITIAL_GHOST_RESERVE);
       self.map.reserve(initial);
       self.queue.reserve_exact(initial);
     }

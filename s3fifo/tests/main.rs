@@ -461,3 +461,144 @@ fn bounded_eviction_when_small_and_main_at_max_freq() -> Void {
   assert_eq!(cache.len(), cache.used_byte());
   OK
 }
+
+#[test]
+fn drop_panic_in_evict_slot_maintains_index_and_prevents_uaf_or_double_drop() -> Void {
+  struct DropGuard {
+    id: u32,
+    panic_id: Option<u32>,
+    drops: Rc<AtomicUsize>,
+  }
+
+  impl Drop for DropGuard {
+    fn drop(&mut self) {
+      self.drops.fetch_add(1, Ordering::Relaxed);
+      if self.panic_id == Some(self.id) && !std::thread::panicking() {
+        panic!("simulated drop panic for {}", self.id);
+      }
+    }
+  }
+
+  let drops = Rc::new(AtomicUsize::new(0));
+  let mut cache = S3Fifo::new(2);
+  assert!(cache.insert(
+    0_u32,
+    DropGuard {
+      id: 0,
+      panic_id: Some(0),
+      drops: Rc::clone(&drops),
+    },
+    1,
+  ));
+  assert!(cache.insert(
+    1_u32,
+    DropGuard {
+      id: 1,
+      panic_id: None,
+      drops: Rc::clone(&drops),
+    },
+    1,
+  ));
+
+  // Inserting key 2 forces eviction of key 0, whose Drop panics.
+  let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+    cache.insert(
+      2_u32,
+      DropGuard {
+        id: 2,
+        panic_id: None,
+        drops: Rc::clone(&drops),
+      },
+      1,
+    )
+  }));
+  assert!(matches!(res, Err(_)), "expected panic from DropGuard(0)");
+
+  // Key 0 must already be unindexed, freed, and accounted for once.
+  assert!(cache.peek(&0).is_none());
+  assert!(cache.get(&0).is_none());
+  assert_eq!(cache.len(), 1);
+  assert_eq!(cache.used_byte(), 1);
+  assert_eq!(drops.load(Ordering::Relaxed), 1);
+
+  // Free slot reuse and normal operations must continue cleanly.
+  assert!(cache.insert(
+    3_u32,
+    DropGuard {
+      id: 3,
+      panic_id: None,
+      drops: Rc::clone(&drops),
+    },
+    1,
+  ));
+  assert_eq!(cache.len(), 2);
+  assert_eq!(cache.used_byte(), 2);
+  assert_eq!(cache.peek(&1).map(|v| v.id), Some(1));
+  assert_eq!(cache.peek(&3).map(|v| v.id), Some(3));
+
+  drop(cache);
+  // Constructed items: 0, 1, 2 (dropped on unwind), 3 => exactly 4 drops, zero double drops.
+  assert_eq!(drops.load(Ordering::Relaxed), 4);
+  OK
+}
+
+#[test]
+fn small_cache_ghost_stays_proportional_and_blocks_scan_promotion() -> Void {
+  let cap = 64_usize;
+  let mut cache = S3Fifo::new(cap);
+
+  // Seed hot keys and promote them to main with positive frequency.
+  for k in 1000_u32..1004 {
+    assert!(cache.insert(k, k, 1));
+    assert_eq!(cache.get(&k), Some(&k));
+    assert_eq!(cache.get(&k), Some(&k));
+  }
+
+  // Feed 300 one-hit scan keys into a 64-entry cache; ghost must never bloat to 1024.
+  for k in 0_u32..300 {
+    assert!(cache.insert(k, k, 1));
+    assert!(
+      cache.ghost_len() <= cap,
+      "ghost_len={} exceeded cap={cap} at key {k}",
+      cache.ghost_len()
+    );
+  }
+  assert_eq!(cache.len(), cap);
+  assert_eq!(cache.used_byte(), cap);
+
+  // Refresh hot keys once, then replay older scan keys 0..200; since ghost <= 64,
+  // replayed keys miss ghost and stay in small instead of flooding main.
+  for k in 1000_u32..1004 {
+    assert_eq!(cache.get(&k), Some(&k));
+  }
+  for k in 0_u32..200 {
+    assert!(cache.insert(k, k, 1));
+    assert!(cache.ghost_len() <= cap);
+  }
+  for k in 1000_u32..1004 {
+    assert_eq!(cache.peek(&k), Some(&k), "hot key {k} evicted by replay");
+  }
+
+  // Explicit removals must shrink ghost cap proportionally with live len.
+  for k in 152_u32..200 {
+    assert_eq!(cache.remove(&k), Some(k));
+  }
+  assert_eq!(cache.len(), 16);
+  assert!(
+    cache.ghost_len() <= cache.len(),
+    "ghost_len={} exceeded live len={} after remove",
+    cache.ghost_len(),
+    cache.len()
+  );
+
+  // Shrinking max_byte must also shrink ghost proportionally.
+  cache.set_max_byte(8);
+  assert_eq!(cache.len(), 8);
+  assert!(
+    cache.ghost_len() <= cache.len(),
+    "ghost_len={} exceeded live len={} after shrink",
+    cache.ghost_len(),
+    cache.len()
+  );
+  OK
+}
