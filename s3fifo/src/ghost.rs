@@ -1,25 +1,44 @@
-//! Bounded FIFO ghost history backed by an `ihash::HashMap` and circular ring.
+//! Dynamic-capacity FIFO ghost history backed by an `ihash::HashMap` and `VecDeque`.
+
+use std::collections::VecDeque;
 
 use ihash::{Entry, HashMap, HashMapExt};
 
-const GHOST_CAP: usize = 1024;
-const GHOST_MASK: usize = GHOST_CAP - 1;
+const MIN_GHOST_CAP: usize = 1024;
+const MAX_GHOST_CAP: usize = 1 << 20;
+
+#[inline]
+fn clamp_ghost_cap(target: usize) -> usize {
+  target.clamp(MIN_GHOST_CAP, MAX_GHOST_CAP)
+}
 
 pub struct Ghost {
   map: HashMap<u64, u32>,
-  ring: Vec<(u64, u32)>,
-  head: usize,
+  queue: VecDeque<(u64, u32)>,
+  cap: usize,
   seq: u32,
 }
 
 impl Ghost {
   #[inline]
-  pub fn new() -> Self {
+  pub fn new(cap: usize) -> Self {
     Self {
       map: HashMap::new(),
-      ring: Vec::new(),
-      head: 0,
+      queue: VecDeque::new(),
+      cap: clamp_ghost_cap(cap),
       seq: 0,
+    }
+  }
+
+  #[inline]
+  pub fn set_cap(&mut self, cap: usize) {
+    self.cap = clamp_ghost_cap(cap);
+    self.evict_excess();
+    if self.queue.len() > self.cap.saturating_mul(2) {
+      self.compact();
+    }
+    if self.queue.capacity() > self.cap.saturating_mul(4) {
+      self.queue.shrink_to(self.cap.saturating_mul(2));
     }
   }
 
@@ -32,9 +51,10 @@ impl Ghost {
   }
 
   pub fn push(&mut self, hash: u64) {
-    if self.ring.is_empty() && self.map.capacity() < GHOST_CAP {
-      self.map.reserve(GHOST_CAP);
-      self.ring.reserve_exact(GHOST_CAP);
+    if self.queue.is_empty() && self.map.capacity() < self.cap {
+      let initial = self.cap.min(MIN_GHOST_CAP);
+      self.map.reserve(initial);
+      self.queue.reserve_exact(initial);
     }
     let seq = match self.map.entry(hash) {
       Entry::Occupied(_) => return,
@@ -45,27 +65,37 @@ impl Ghost {
         seq
       }
     };
-
-    if self.ring.len() < GHOST_CAP {
-      self.ring.push((hash, seq));
-      return;
+    self.queue.push_back((hash, seq));
+    self.evict_excess();
+    if self.queue.len() > self.cap.saturating_mul(2) {
+      self.compact();
     }
+  }
 
-    let (old_hash, old_seq) = self.ring[self.head];
-    self.ring[self.head] = (hash, seq);
-    self.head = (self.head + 1) & GHOST_MASK;
-    if let Entry::Occupied(entry) = self.map.entry(old_hash)
-      && *entry.get() == old_seq
-    {
-      entry.remove();
+  fn evict_excess(&mut self) {
+    while self.map.len() > self.cap {
+      let Some((old_hash, old_seq)) = self.queue.pop_front() else {
+        break;
+      };
+      if let Entry::Occupied(entry) = self.map.entry(old_hash)
+        && *entry.get() == old_seq
+      {
+        entry.remove();
+      }
     }
+  }
+
+  fn compact(&mut self) {
+    self
+      .queue
+      .retain(|&(hash, seq)| self.map.get(&hash).copied() == Some(seq));
   }
 
   #[inline]
   pub fn clear(&mut self) {
     self.map.clear();
-    self.ring.clear();
-    self.head = 0;
+    self.queue.clear();
     self.seq = 0;
+    self.set_cap(0);
   }
 }

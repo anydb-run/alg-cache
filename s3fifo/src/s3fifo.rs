@@ -175,7 +175,7 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
       index: HashTable::new(),
       build: IBuildHasher::new(),
       slot_li: Vec::new(),
-      ghost: Ghost::new(),
+      ghost: Ghost::new(0),
     }
   }
 
@@ -213,6 +213,7 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
     self.max_byte = max_byte;
     self.small_max = (max_byte / 10).max(1);
     self.evict_to_fit(0);
+    self.ghost.set_cap(self.len);
   }
 
   /// Looks up `key`, bumping its access counter up to `MAX_FREQ`.
@@ -308,9 +309,10 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
       return true;
     }
 
+    let in_ghost = self.ghost.take(hash);
     self.evict_to_fit(weight_byte);
 
-    let queue = if self.ghost.take(hash) {
+    let queue = if in_ghost {
       QueueKind::Main
     } else {
       QueueKind::Small
@@ -431,7 +433,11 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
     let max = self.max_byte as u128;
     while (self.used_byte as u128) + (incoming as u128) > max {
       let prefer_small = self.small_byte >= self.small_max || self.main_q.is_empty();
-      let evicted = (prefer_small && self.evict_small()) || self.evict_main() || self.evict_small();
+      let evicted = if prefer_small {
+        self.evict_small() || self.evict_main()
+      } else {
+        self.evict_main()
+      };
       if !evicted {
         break;
       }
@@ -490,12 +496,16 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
     self.used_byte = self.used_byte.saturating_sub(weight);
     if from_small {
       self.small_byte = self.small_byte.saturating_sub(weight);
+      self.ghost.set_cap(self.len.saturating_add(1));
       self.ghost.push(hash);
     } else {
       self.main_byte = self.main_byte.saturating_sub(weight);
     }
-    if let Ok(entry) = self.index.find_entry(hash, |&i| i == idx) {
-      let _ = entry.remove();
-    }
+    let entry = self
+      .index
+      .find_entry(hash, |&i| i == idx)
+      .expect("evicted slot missing from index");
+    let (removed_idx, _) = entry.remove();
+    debug_assert_eq!(removed_idx, idx);
   }
 }

@@ -356,3 +356,108 @@ fn hash_collisions_disambiguate_get_remove_and_evict() -> Void {
   assert_eq!(cache.peek(&SameHashKey(99)), Some(&990));
   OK
 }
+
+#[test]
+fn large_cache_ghost_scales_beyond_fixed_1024_for_scan_resistance() -> Void {
+  let n = 50_000_u32;
+  let mut cache = S3Fifo::new(n as usize);
+
+  for k in 0..n {
+    assert!(cache.insert(k, k, 1));
+  }
+  for k in 100_000..(100_000 + n) {
+    assert!(cache.insert(k, k, 1));
+  }
+  for k in 0..n {
+    assert!(cache.insert(k, k, 1));
+  }
+  for k in 200_000..(200_000 + n) {
+    assert!(cache.insert(k, k, 1));
+  }
+
+  let survived = (0..n).filter(|k| cache.peek(k).is_some()).count();
+  assert!(
+    survived >= 40_000,
+    "expected dynamic ghost (>= 16_384) to promote working set into main, got {survived} survivors"
+  );
+
+  cache.set_max_byte(2048);
+  assert!(cache.used_byte() <= 2048);
+  OK
+}
+
+#[test]
+fn ghost_take_followed_by_push_does_not_shrink_effective_window() -> Void {
+  for cap in [1024_u32, 4096_u32] {
+    let mut cache = S3Fifo::new(cap as usize);
+    let half = cap / 2;
+    let quarter = cap / 4;
+    let window_end = cap / 2;
+
+    for k in 0..cap {
+      assert!(cache.insert(k, k, 1));
+    }
+    for k in 10_000..(10_000 + cap) {
+      assert!(cache.insert(k, k, 1));
+    }
+
+    // Trigger ghost `take` on the middle quarter while small evicts an equal batch into ghost.
+    for k in half..(half + quarter) {
+      assert!(cache.insert(k, k, 1));
+    }
+    // Push another quarter of small evictions; live keys at `quarter..window_end` must not be evicted.
+    for k in 20_000..(20_000 + quarter) {
+      assert!(cache.insert(k, k, 1));
+    }
+
+    // Reinsert `quarter..window_end` (should still hit ghost -> main) and flush small with a full scan.
+    for k in quarter..window_end {
+      assert!(cache.insert(k, k, 1));
+    }
+    for k in 30_000..(30_000 + cap) {
+      assert!(cache.insert(k, k, 1));
+    }
+
+    let survived = (quarter..window_end)
+      .filter(|k| cache.peek(k).is_some())
+      .count();
+    assert!(
+      survived >= (quarter as usize).saturating_sub(4),
+      "cap={cap}: ghost window shrank after take+push; only {survived}/{quarter} promoted to main"
+    );
+  }
+  OK
+}
+
+#[test]
+fn bounded_eviction_when_small_and_main_at_max_freq() -> Void {
+  let cap = 2000_usize;
+  let mut cache = S3Fifo::new(cap);
+
+  for k in 0_u32..1800 {
+    assert!(cache.insert(k, k, 1));
+    assert!(cache.get(&k).is_some());
+  }
+  // Overflow small once so 0..1800 enter main, then bump main entries to MAX_FREQ.
+  for k in 1800_u32..2500 {
+    assert!(cache.insert(k, k, 1));
+    assert!(cache.get(&k).is_some());
+  }
+  for k in 0_u32..1800 {
+    if cache.get(&k).is_some() {
+      let _ = cache.get(&k);
+      let _ = cache.get(&k);
+      let _ = cache.get(&k);
+    }
+  }
+
+  // Insert one entry while both small and main have positive frequencies; verify single-eviction bound.
+  assert!(cache.insert(99_999, 99_999, 1));
+  assert_eq!(cache.used_byte(), cap);
+  assert_eq!(cache.peek(&99_999), Some(&99_999));
+
+  cache.set_max_byte(500);
+  assert!(cache.used_byte() <= 500);
+  assert_eq!(cache.len(), cache.used_byte());
+  OK
+}
