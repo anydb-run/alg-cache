@@ -25,6 +25,9 @@ rustdoc-args = ["--cfg", "docsrs"]
 rustc-args = ["-C", "target-feature=+aes"]
 
 [dependencies]
+hashbrown = { version = "0.17.2", default-features = false, features = [
+  "inline-more"
+] }
 ihash = { version = "0.3.1", path = "../../hash/ihash" }
 
 [dev-dependencies]

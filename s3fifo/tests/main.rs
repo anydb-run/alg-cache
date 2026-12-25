@@ -326,3 +326,33 @@ fn usize_max_budget_evicts_without_overflow() -> Void {
   assert!(cache.used_byte() <= 100);
   OK
 }
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+struct SameHashKey(u32);
+
+impl core::hash::Hash for SameHashKey {
+  fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
+    0xDEAD_BEEF_u64.hash(state);
+  }
+}
+
+#[test]
+fn hash_collisions_disambiguate_get_remove_and_evict() -> Void {
+  let mut cache = S3Fifo::new(256);
+  for i in 0..8_u32 {
+    assert!(cache.insert(SameHashKey(i), i * 10, 32));
+  }
+  assert_eq!(cache.len(), 8);
+  for i in 0..8_u32 {
+    assert_eq!(cache.get(&SameHashKey(i)), Some(&(i * 10)));
+  }
+  assert_eq!(cache.remove(&SameHashKey(3)), Some(30));
+  assert_eq!(cache.peek(&SameHashKey(3)), None);
+  assert_eq!(cache.peek(&SameHashKey(4)), Some(&40));
+
+  // Force eviction among remaining colliding keys; surviving entries stay intact.
+  assert!(cache.insert(SameHashKey(99), 990, 128));
+  assert!(cache.used_byte() <= 256);
+  assert_eq!(cache.peek(&SameHashKey(99)), Some(&990));
+  OK
+}

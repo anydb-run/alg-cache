@@ -3,7 +3,6 @@
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
 mod ghost;
-mod index;
 mod s3fifo;
 
 pub use s3fifo::S3Fifo;

@@ -7,11 +7,14 @@
 //!   promote directly into `main`.
 
 use core::{
-  hash::Hash,
+  hash::{BuildHasher, Hash},
   mem::{ManuallyDrop, needs_drop},
 };
 
-use crate::{ghost::Ghost, index::Index};
+use hashbrown::HashTable;
+use ihash::IBuildHasher;
+
+use crate::ghost::Ghost;
 
 const MAX_FREQ: u8 = 3;
 const EMPTY: u32 = u32::MAX;
@@ -124,7 +127,8 @@ pub struct S3Fifo<K, V> {
   small_q: QueueHead,
   main_q: QueueHead,
   free_head: u32,
-  index: Index,
+  index: HashTable<u32>,
+  build: IBuildHasher,
   slot_li: Vec<Slot<K, V>>,
   ghost: Ghost,
 }
@@ -168,7 +172,8 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
       small_q: QueueHead::EMPTY,
       main_q: QueueHead::EMPTY,
       free_head: EMPTY,
-      index: Index::new(),
+      index: HashTable::new(),
+      build: IBuildHasher::new(),
       slot_li: Vec::new(),
       ghost: Ghost::new(),
     }
@@ -213,13 +218,13 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
   /// Looks up `key`, bumping its access counter up to `MAX_FREQ`.
   #[inline]
   pub fn get(&mut self, key: &K) -> Option<&V> {
-    let hash = self.index.hash_one(key);
+    let hash = self.build.hash_one(key);
     let slot_li = &mut self.slot_li;
-    let idx = self.index.get(hash, |i| {
-      // SAFETY: `Index` only holds valid live slot indices in `slot_li`.
+    let idx = *self.index.find(hash, |&i| {
+      // SAFETY: `index` only holds valid live slot indices in `slot_li`.
       unsafe { slot_li.get_unchecked(i as usize) }.kv.0 == *key
     })?;
-    // SAFETY: `idx` returned from `Index::get` is a live slot in `slot_li`.
+    // SAFETY: `idx` returned from `index.find` is a live slot in `slot_li`.
     let slot = unsafe { slot_li.get_unchecked_mut(idx as usize) };
     slot.freq = slot.freq.saturating_add(1).min(MAX_FREQ);
     Some(&slot.kv.1)
@@ -229,12 +234,12 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
   #[must_use]
   #[inline]
   pub fn peek(&self, key: &K) -> Option<&V> {
-    let hash = self.index.hash_one(key);
-    let idx = self.index.get(hash, |i| {
-      // SAFETY: `Index` only holds valid live slot indices in `slot_li`.
+    let hash = self.build.hash_one(key);
+    let idx = *self.index.find(hash, |&i| {
+      // SAFETY: `index` only holds valid live slot indices in `slot_li`.
       unsafe { self.slot_li.get_unchecked(i as usize) }.kv.0 == *key
     })?;
-    // SAFETY: `idx` returned from `Index::get` is a live slot in `slot_li`.
+    // SAFETY: `idx` returned from `index.find` is a live slot in `slot_li`.
     Some(&unsafe { self.slot_li.get_unchecked(idx as usize) }.kv.1)
   }
 
@@ -251,11 +256,14 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
       return false;
     }
 
-    let hash = self.index.hash_one(&key);
-    let existing = self.index.get(hash, |i| {
-      // SAFETY: `Index` only holds valid live slot indices in `slot_li`.
-      unsafe { self.slot_li.get_unchecked(i as usize) }.kv.0 == key
-    });
+    let hash = self.build.hash_one(&key);
+    let existing = self
+      .index
+      .find(hash, |&i| {
+        // SAFETY: `index` only holds valid live slot indices in `slot_li`.
+        unsafe { self.slot_li.get_unchecked(i as usize) }.kv.0 == key
+      })
+      .copied();
 
     if let Some(idx) = existing {
       // SAFETY: `idx` returned from `Index::get` is a live slot in `slot_li`.
@@ -341,11 +349,11 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
     };
 
     let slot_li = &self.slot_li;
-    // SAFETY: every live `i` in `Index` is in bounds of `slot_li`.
-    self.index.insert(
+    // SAFETY: every live `i` in `index` is in bounds of `slot_li`.
+    self.index.insert_unique(
       hash,
       idx,
-      |i| unsafe { slot_li.get_unchecked(i as usize) }.hash,
+      |&i| unsafe { slot_li.get_unchecked(i as usize) }.hash,
     );
     self.len += 1;
     self.used_byte += weight_byte;
@@ -368,13 +376,16 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
     if self.len == 0 {
       return None;
     }
-    let hash = self.index.hash_one(key);
+    let hash = self.build.hash_one(key);
     let slot_li = &mut self.slot_li;
-    let idx = self.index.remove_by_key(hash, |i| {
-      // SAFETY: `Index` only holds valid live slot indices in `slot_li`.
+    let Ok(entry) = self.index.find_entry(hash, |&i| {
+      // SAFETY: `index` only holds valid live slot indices in `slot_li`.
       unsafe { slot_li.get_unchecked(i as usize) }.kv.0 == *key
-    })?;
-    // SAFETY: `idx` returned from `Index::remove_by_key` is a live slot in `slot_li`.
+    }) else {
+      return None;
+    };
+    let (idx, _) = entry.remove();
+    // SAFETY: `idx` returned from `index.find_entry` is a live slot in `slot_li`.
     let slot = unsafe { slot_li.get_unchecked_mut(idx as usize) };
     let weight = slot.weight;
     let queue = slot.queue;
@@ -483,6 +494,8 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
     } else {
       self.main_byte = self.main_byte.saturating_sub(weight);
     }
-    self.index.remove_idx(hash, idx);
+    if let Ok(entry) = self.index.find_entry(hash, |&i| i == idx) {
+      let _ = entry.remove();
+    }
   }
 }
