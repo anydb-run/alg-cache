@@ -512,14 +512,25 @@ fn drop_panic_in_evict_slot_maintains_index_and_prevents_uaf_or_double_drop() ->
       1,
     )
   }));
-  assert!(matches!(res, Err(_)), "expected panic from DropGuard(0)");
+  let Err(payload) = res else {
+    panic!("expected panic from DropGuard(0)");
+  };
+  let msg = payload
+    .downcast_ref::<String>()
+    .map(String::as_str)
+    .or_else(|| payload.downcast_ref::<&str>().copied())
+    .unwrap_or("");
+  assert!(
+    msg.contains("simulated drop panic for 0"),
+    "unexpected panic payload: {msg}"
+  );
 
-  // Key 0 must already be unindexed, freed, and accounted for once.
+  // Key 0 must already be unindexed, freed, and accounted for once; key 2 also dropped on unwind.
   assert!(cache.peek(&0).is_none());
   assert!(cache.get(&0).is_none());
   assert_eq!(cache.len(), 1);
   assert_eq!(cache.used_byte(), 1);
-  assert_eq!(drops.load(Ordering::Relaxed), 1);
+  assert_eq!(drops.load(Ordering::Relaxed), 2);
 
   // Free slot reuse and normal operations must continue cleanly.
   assert!(cache.insert(

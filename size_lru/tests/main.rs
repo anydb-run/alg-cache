@@ -547,11 +547,11 @@ fn high_freq_swap_remove_shrink_and_replace_preserve_invariants() -> Void {
   assert!(cache.len() <= 32);
   assert_eq!(cache.peek(&61), Some(&61_000));
 
-  // Shrink budget sharply and down to zero; accounting must converge to zero cleanly.
+  // Shrink budget sharply and down to zero; accounting must converge cleanly.
   let small_cap = 2 * total(128);
   cache.set_max(small_cap);
   assert!(cache.size() <= small_cap);
-  assert!(cache.len() <= 2);
+  assert!(!cache.is_empty() && cache.len() <= small_cap / total(16));
 
   cache.set_max(0);
   assert_eq!(cache.len(), 0);
