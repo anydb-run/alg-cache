@@ -30,6 +30,9 @@ log_init = "0.1"
 
 [dependencies]
 fastrand = "2.5.0"
+hashbrown = { version = "0.17.2", default-features = false, features = [
+  "inline-more"
+] }
 ihash = { version = "0.3.1", path = "../../hash/ihash" }
 
 [target.wasm32-unknown-unknown.dependencies]

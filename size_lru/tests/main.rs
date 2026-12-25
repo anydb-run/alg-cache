@@ -464,3 +464,43 @@ fn adaptive_budget_hysteresis_and_clamp() -> Void {
   let _ = SysMemProbe.available_bytes();
   OK
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct SameHash(u32);
+
+impl Hash for SameHash {
+  fn hash<H: Hasher>(&self, state: &mut H) {
+    0xDEAD_BEEF_CAFE_BABE_u64.hash(state);
+  }
+}
+
+#[test]
+fn hash_collisions_and_swap_remove_preserve_all_keys() -> Void {
+  let max = 32 * total(16);
+  let mut cache: Lhd<SameHash, u32> = Lhd::new(max);
+  for i in 0..32_u32 {
+    cache.set(SameHash(i), i * 10, 16);
+  }
+  assert_eq!(cache.len(), 32);
+  assert_eq!(cache.size(), max);
+
+  // Remove half of the colliding keys so swap_remove moves colliding peers across slots.
+  for i in (0..32_u32).step_by(2) {
+    cache.rm(&SameHash(i));
+  }
+  assert_eq!(cache.len(), 16);
+  assert_eq!(cache.size(), 16 * total(16));
+  for i in 0..32_u32 {
+    let expected = (i % 2 == 1).then_some(i * 10);
+    assert_eq!(cache.get(&SameHash(i)).copied(), expected, "key {i}");
+  }
+
+  // Trigger eviction among colliding keys and verify exact byte accounting & new entry survival.
+  for i in 100..124_u32 {
+    cache.set(SameHash(i), i * 10, 16);
+  }
+  assert_eq!(cache.len(), 32);
+  assert_eq!(cache.size(), max);
+  assert_eq!(cache.peek(&SameHash(123)), Some(&1230));
+  OK
+}

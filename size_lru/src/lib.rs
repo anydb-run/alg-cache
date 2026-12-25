@@ -20,7 +20,6 @@
 
 use std::{borrow::Borrow, hash::Hash};
 
-mod index;
 mod lhd;
 mod mem;
 mod no;
@@ -28,8 +27,6 @@ mod no;
 #[cfg(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown"))]
 mod wasm;
 
-#[doc(hidden)]
-pub use index::Index;
 pub use lhd::{ENTRY_OVERHEAD, Lhd};
 pub use mem::{AdaptiveBudget, AdaptiveCfg, MemProbe, SysMemProbe};
 pub use no::NoCache;

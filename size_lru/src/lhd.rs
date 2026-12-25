@@ -5,11 +5,17 @@
 //! estimates hit density from a decaying window, and eviction samples a small
 //! candidate set to remove the entry with the lowest expected hits per byte.
 
-use std::{borrow::Borrow, hash::Hash, iter::repeat};
+use std::{
+  borrow::Borrow,
+  hash::{BuildHasher, Hash},
+  iter::repeat,
+};
 
 use fastrand::Rng;
+use hashbrown::HashTable;
+use ihash::IBuildHasher;
 
-use crate::{NoOnRm, OnRm, SizeLru, index::Index};
+use crate::{NoOnRm, OnRm, SizeLru};
 
 /// Eviction candidate sample count.
 const SAMPLE_N: usize = 256;
@@ -66,7 +72,7 @@ impl Meta {
 
 /// Cold payload.
 struct Payload<K, V> {
-  hash: u32,
+  hash: u64,
   key: K,
   val: V,
 }
@@ -144,7 +150,8 @@ pub struct Lhd<K, V, F = NoOnRm> {
   // Payloads stay out of the sampling path.
   payload_li: Vec<Payload<K, V>>,
   // Key index stores hashes and slot positions without duplicating keys.
-  index: Index,
+  index: HashTable<usize>,
+  build: IBuildHasher,
   stat_li: [Stat; AGE_CLASS_N],
   total: usize,
   max: usize,
@@ -169,7 +176,8 @@ impl<K, V, F> Lhd<K, V, F> {
     Self {
       meta_li: Vec::new(),
       payload_li: Vec::new(),
-      index: Index::new(),
+      index: HashTable::new(),
+      build: IBuildHasher::new(),
       stat_li: Default::default(),
       total: 0,
       max,
@@ -187,21 +195,21 @@ impl<K, V, F> Lhd<K, V, F> {
     K: Borrow<Q>,
     Q: Hash + Eq + ?Sized,
   {
-    let idx = self.lookup(self.index.hash(key), key)?;
-    // SAFETY: index slots refer only to live payloads.
-    Some(unsafe { &self.payload_li.get_unchecked(idx).val })
+    let idx = self.lookup(self.build.hash_one(key), key)?;
+    Some(&self.payload_li[idx].val)
   }
 
   #[inline]
-  fn lookup<Q>(&self, hash: u32, key: &Q) -> Option<usize>
+  fn lookup<Q>(&self, hash: u64, key: &Q) -> Option<usize>
   where
     K: Borrow<Q>,
     Q: Eq + ?Sized,
   {
-    self.index.get(hash, |i| {
-      // SAFETY: swap removal repairs the index before dropping either key or value.
-      unsafe { self.payload_li.get_unchecked(i).key.borrow() == key }
-    })
+    let payload_li = &self.payload_li;
+    self
+      .index
+      .find(hash, |&i| payload_li[i].key.borrow() == key)
+      .copied()
   }
 
   /// Total bytes currently accounted, including per-entry overhead.
@@ -279,13 +287,22 @@ impl<K: Hash + Eq, V, F> Lhd<K, V, F> {
   #[inline]
   fn remove_at(&mut self, idx: usize) -> Meta {
     let hash = self.payload_li[idx].hash;
-    self.index.remove_idx(hash, idx);
+    let last = self.payload_li.len() - 1;
+    let entry = self
+      .index
+      .find_entry(hash, |&i| i == idx)
+      .expect("removed entry missing from index");
+    let (removed_idx, _) = entry.remove();
+    debug_assert_eq!(removed_idx, idx);
     let meta = self.meta_li.swap_remove(idx);
     let removed = self.payload_li.swap_remove(idx);
-    if let Some(moved) = self.payload_li.get(idx) {
-      self
+    if idx < last {
+      let moved_hash = self.payload_li[idx].hash;
+      let moved = self
         .index
-        .replace_idx(moved.hash, self.payload_li.len(), idx);
+        .find_mut(moved_hash, |&i| i == last)
+        .expect("swap-moved entry missing from index");
+      *moved = idx;
     }
     // Restore all invariants before user-defined destructors run.
     self.total -= meta.size as usize + ENTRY_OVERHEAD as usize;
@@ -317,15 +334,14 @@ impl<K: Hash + Eq, V, F> Lhd<K, V, F> {
     Q: Hash + Eq + ?Sized,
   {
     self.tick();
-    let idx = self.lookup(self.index.hash(key), key)?;
-    // SAFETY: the index, metadata and payload share the same live range.
-    let meta = unsafe { self.meta_li.get_unchecked_mut(idx) };
+    let idx = self.lookup(self.build.hash_one(key), key)?;
+    let meta = &mut self.meta_li[idx];
     let age = meta.age(self.ts, self.shift);
     Stat::record(&mut self.stat_li[meta.class as usize].hit, age);
     meta.class = Self::class_id(meta.last_age + age as u16);
     meta.last_age = age as u16;
     meta.ts = self.ts;
-    Some(unsafe { &self.payload_li.get_unchecked(idx).val })
+    Some(&self.payload_li[idx].val)
   }
 
   /// Inserts or updates an entry with an explicit payload size in bytes.
@@ -337,7 +353,7 @@ impl<K: Hash + Eq, V, F> Lhd<K, V, F> {
     F: OnRm<K, Self>,
   {
     self.tick();
-    let hash = self.index.hash(&key);
+    let hash = self.build.hash_one(&key);
     let found = self.lookup(hash, &key);
     // Subtract from the budget so neither a full-width payload nor the total can wrap.
     let Some(limit) = self
@@ -368,12 +384,11 @@ impl<K: Hash + Eq, V, F> Lhd<K, V, F> {
       self.evict();
     }
     let idx = self.meta_li.len();
-    // A capacity overflow must not publish an index into a shorter vector.
+    // Reserve storage before publishing the new slot index into the table.
     self.meta_li.reserve(1);
     self.payload_li.reserve(1);
-    if !self.index.insert(hash, idx) {
-      return;
-    }
+    let payload_li = &self.payload_li;
+    self.index.insert_unique(hash, idx, |&i| payload_li[i].hash);
     self.meta_li.push(Meta {
       ts: self.ts,
       size,
@@ -393,7 +408,7 @@ impl<K: Hash + Eq, V, F> Lhd<K, V, F> {
     F: OnRm<K, Self>,
   {
     self.tick();
-    if let Some(idx) = self.lookup(self.index.hash(key), key) {
+    if let Some(idx) = self.lookup(self.build.hash_one(key), key) {
       self.remove_entry(idx, false);
     }
   }
