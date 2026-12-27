@@ -133,26 +133,45 @@ pub struct S3Fifo<K, V> {
   ghost: Ghost,
 }
 
-impl<K, V> Drop for S3Fifo<K, V> {
+impl<K, V> Drop for Slot<K, V> {
   fn drop(&mut self) {
-    self.drop_live_kv();
+    if needs_drop::<(K, V)>() && self.queue != QueueKind::Free {
+      // SAFETY: Only free slots have had their payload moved out by removal or eviction.
+      unsafe { ManuallyDrop::drop(&mut self.kv) };
+    }
   }
 }
 
 impl<K, V> S3Fifo<K, V> {
-  fn drop_live_kv(&mut self) {
-    if !needs_drop::<(K, V)>() || self.len == 0 {
-      return;
-    }
-    for slot in &mut self.slot_li {
-      if slot.queue != QueueKind::Free {
-        slot.queue = QueueKind::Free;
-        // SAFETY: `slot.queue != QueueKind::Free` guarantees `slot.kv` is initialized.
-        unsafe {
-          ManuallyDrop::drop(&mut slot.kv);
-        }
+  #[inline]
+  fn enqueue_slot(&mut self, idx: u32) {
+    let slot = &self.slot_li[idx as usize];
+    let queue = slot.queue;
+    let weight_byte = slot.weight;
+    self.used_byte += weight_byte;
+    match queue {
+      QueueKind::Small => {
+        self.small_byte += weight_byte;
+        self.small_q.push_back(&mut self.slot_li, idx);
       }
+      QueueKind::Main => {
+        self.main_byte += weight_byte;
+        self.main_q.push_back(&mut self.slot_li, idx);
+      }
+      QueueKind::Free => {}
     }
+  }
+}
+
+/// Relinks the old slot on unwind, or its replacement after successful eviction.
+struct DetachedSlot<'a, K, V> {
+  cache: &'a mut S3Fifo<K, V>,
+  idx: u32,
+}
+
+impl<K, V> Drop for DetachedSlot<'_, K, V> {
+  fn drop(&mut self) {
+    self.cache.enqueue_slot(self.idx);
   }
 }
 
@@ -217,10 +236,12 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
   /// Updates the byte budget and immediately evicts until `used_byte <= max_byte`.
   pub fn set_max_byte(&mut self, max_byte: usize) {
     let max_byte = max_byte.max(1);
-    self.max_byte = max_byte;
-    self.small_max = (max_byte / 10).max(1);
-    self.evict_to_fit(0);
+    let small_max = (max_byte / 10).max(1);
+    // Use the new eviction thresholds, but commit them only after all drops succeed.
+    self.evict_to(max_byte, small_max);
     self.ghost.set_cap(self.len);
+    self.max_byte = max_byte;
+    self.small_max = small_max;
   }
 
   /// Looks up `key`, bumping its access counter up to `MAX_FREQ`.
@@ -274,16 +295,8 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
       .copied();
 
     if let Some(idx) = existing {
-      // SAFETY: `idx` returned from `Index::get` is a live slot in `slot_li`.
-      let (old_v, old_w, queue) = {
-        let slot = unsafe { self.slot_li.get_unchecked_mut(idx as usize) };
-        let old_v = replace(&mut slot.kv.1, val);
-        slot.freq = slot.freq.saturating_add(1).min(MAX_FREQ);
-        let old_w = slot.weight;
-        let queue = slot.queue;
-        slot.weight = 0;
-        (old_v, old_w, queue)
-      };
+      let slot = &self.slot_li[idx as usize];
+      let (old_w, queue) = (slot.weight, slot.queue);
       self.used_byte = self.used_byte.saturating_sub(old_w);
       match queue {
         QueueKind::Small => {
@@ -296,23 +309,16 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
         }
         QueueKind::Free => {}
       }
-      self.evict_to_fit(weight_byte);
-      // SAFETY: `idx` remained live while unlinked, so it cannot have been evicted.
-      unsafe {
-        self.slot_li.get_unchecked_mut(idx as usize).weight = weight_byte;
-      }
-      self.used_byte += weight_byte;
-      match queue {
-        QueueKind::Small => {
-          self.small_byte += weight_byte;
-          self.small_q.push_back(&mut self.slot_li, idx);
-        }
-        QueueKind::Main => {
-          self.main_byte += weight_byte;
-          self.main_q.push_back(&mut self.slot_li, idx);
-        }
-        QueueKind::Free => {}
-      }
+      let old_v = {
+        let detached = DetachedSlot { cache: self, idx };
+        // Another entry's destructor can panic. Keep the old payload and weight
+        // untouched until the space for the new value has actually been freed.
+        detached.cache.evict_to_fit(weight_byte);
+        let slot = &mut detached.cache.slot_li[idx as usize];
+        slot.weight = weight_byte;
+        slot.freq = slot.freq.saturating_add(1).min(MAX_FREQ);
+        replace(&mut slot.kv.1, val)
+      };
       drop(old_v);
       return true;
     }
@@ -369,18 +375,7 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
       |&i| unsafe { slot_li.get_unchecked(i as usize) }.hash,
     );
     self.len += 1;
-    self.used_byte += weight_byte;
-    match queue {
-      QueueKind::Small => {
-        self.small_byte += weight_byte;
-        self.small_q.push_back(&mut self.slot_li, idx);
-      }
-      QueueKind::Main => {
-        self.main_byte += weight_byte;
-        self.main_q.push_back(&mut self.slot_li, idx);
-      }
-      QueueKind::Free => {}
-    }
+    self.enqueue_slot(idx);
     true
   }
 
@@ -428,9 +423,7 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
 
   /// Clears all live entries and ghost history.
   pub fn clear(&mut self) {
-    self.drop_live_kv();
     self.index.clear();
-    self.slot_li.clear();
     self.ghost.clear();
     self.small_q = QueueHead::EMPTY;
     self.main_q = QueueHead::EMPTY;
@@ -439,13 +432,21 @@ impl<K: Hash + Eq, V> S3Fifo<K, V> {
     self.used_byte = 0;
     self.small_byte = 0;
     self.main_byte = 0;
+    // Vec clears its length before dropping slots. Slice drop glue handles the
+    // remaining slots on unwind, and the allocation stays available for reuse.
+    self.slot_li.clear();
   }
 
   #[inline]
   fn evict_to_fit(&mut self, incoming: usize) {
-    let max = self.max_byte as u128;
-    while (self.used_byte as u128) + (incoming as u128) > max {
-      let prefer_small = self.small_byte >= self.small_max || self.main_q.is_empty();
+    // The insertion boundary rejects a weight larger than the budget.
+    self.evict_to(self.max_byte - incoming, self.small_max);
+  }
+
+  #[inline]
+  fn evict_to(&mut self, target: usize, small_max: usize) {
+    while self.used_byte > target {
+      let prefer_small = self.small_byte >= small_max || self.main_q.is_empty();
       let evicted = if prefer_small {
         self.evict_small() || self.evict_main()
       } else {

@@ -4250,3 +4250,1053 @@ Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3,08 ns/op, debit 324,28 M op/s
 kTTTjsomZspSa-FlewKmzA `reset`, cale vectorială: 3310,53 ns/op
 VcV_xp6bcpCApA-k7Mnvlg `reset`, cale scalară: 3366,95 ns/op (îmbunătățire de circa 1,02 ori, limitată în principal de lățimea de bandă de scriere a memoriei)
 W3jOohdhcjUlj-iT6stTyg Ocupare constantă a memoriei: 196608 B
+@README.md/nn/fNbchD4tlO1QcW9VruYh_A
+6uspN0YuNiwG7VX5WCxJQQ # tinylfu
+FXQwzej2Cyj96pYCwf5-_A Eit TinyLFU-frekvensinnslattingfilter med konstant minnebruk, basert på ein count-min-skisse, eit gatekeeper-Bloom-filter og periodisk halveringsdemping, som med svært låg minneoverhead blokkerer éin-gong-scan-trafikk og aukar cachetreffsatsen.
+fGGjRktVmeO5qrrtTf0jdA Støttar kjøring utan standardbibliotek; halveringsdemping og nullstilling er akselererte med vektorinstruksjonar frå [fearless_simd](https://crates.io/crates/fearless_simd), rå nøkkelsjå handterast av [ihash](https://crates.io/crates/ihash), med null ustrygg kode heile vegen.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+d43qQInY_dId-WEfcYtS-g # Bruksdemonstrasjon
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+3mx7wx_h7iYUrLH2kAEWqg use tinylfu::TinyLfu;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+kRt5I0j4EjpGIjZkf53bhQ // Initialiser filteret med omtrent 1024 aktive element.
+1xlq0Mnuc2ekEUoFqHpfLg let mut filter = TinyLfu::new(1024);
+elZXBeFhD8LnMkNFLS0tfA // Registrer varme nøklar fleire gonger, kalde nøklar ein gong.
+PqUjOZ-L6MUSu8fERFzrTA for _ in 0..8 {
+75oXLsJfuRYjbrrypJKCDA filter.record_key(b"hot:profile");
+CLZZ34wYr1kApwE4TD6Hxg filter.record_key(b"cold:scan");
+Mz0y8YO0rkK6GXJ_JnkqSQ // Hent frekensestimatet for eitt enkelt element.
+-VY1K1VjJpD9pfmUxs_o9w let hot_est = filter.estimate_key(b"hot:profile");
+rwhOyaTLzh1bS-JwDcn4RA let cold_est = filter.estimate_key(b"cold:scan");
+mxy9jerdoup1RQBRWz2n_Q println!("hot={hot_est} cold={cold_est}");
+WkUj2erBhGjKE2DHyLA7IA // Lat tilgang berre dersom kandidatfrekvensen er strengt høgare enn det utgåande elementet.
+w6GTIAScVXgOIf5wn_ui1Q println!(
+1pJsvdVbEqONoxz6X84i-w "admit hot over cold = {}",
+CJ9ELyYNBOY3guFYVK9aqw filter.admit_key(b"hot:profile", b"cold:scan")
+w6GTIAScVXgOIf5wn_ui1Q println!(
+SVf4un5kMkh9JEI3ZEG1Xw "admit cold over hot = {}",
+eZEByOUV-BQidHqmwASzNQ filter.admit_key(b"cold:scan", b"hot:profile")
+KZoiv_t5pFIqsqR7YDXkYw // Massevisse registreringar og massevisse hendingar av forhånds-sjådde nøklar.
+edMVvzU2c1sUDJfu-QZXsA let hash_li = [11u64, 22, 33, 44, 11, 11];
+NSTpDV8B3Mco8MJr62pRog filter.record_batch(&hash_li);
+3AuF92ROXi_S50vnPYvoVQ let mut out = [0u8; 4];
+auAUNVdeCIVjod1f-2gl7A filter.estimate_batch(&hash_li[..4], &mut out);
+akt1IuTlrut_FNt44__qGQ println!("batch={out:?}");
+sX2ULi785yDEnq_OuEEZpg // Halvhalv skissen og tøm gatekeeper-filteret med vektorinstruksjonar.
+v8rOVDeGUoX4yirJbwQDxA filter.reset();
+-5MZxcf5o-UYB1MymR38mg println!("hot after reset = {}", filter.estimate_key(b"hot:profile"));
+VDUJU3lCnmtc_YK5WAxLpA println!("cold after reset = {}", filter.estimate_key(b"cold:scan"));
+ie8wSBr56Wk9Q216L6vprA println!("memory_bytes = {}", filter.memory_bytes());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Grensesnitt
+Hp1tA5MJhvYL-NONLrhAOw `TinyLfu::new`: Utleier automatisk skissebreidde, gatekeeper-bitbreidde og halveringsterskel ut frå forventa skala av varme nøklar.
+9QQoU80Pxaf6zYMqvGCmYg `TinyLfu::with_params`: Angi skissebreidde, gatekeeper-bitbreidde og dempingsterskel eksplisitt; rundar automatisk opp til nærmaste potens av to og handterer null- og svært små verdiar trygt. Når gatekeeper-bitbreidda er null, blir gatekeeper-filteringa hoppa over, og når terskelen er null, slåst automatisk halvering av.
+cAZ0uxRJ3YA7QI_VFqsMRQ `record_hash`, `record_key`: Registrer éin enkeltvisse og returner det aktuelle frekensestimatet etter metting.
+dKkh4SlTobqjsS1R6zFHxA `record_batch`: Massevisse registrering av forhånds-sjådde nøklar; går gjennom interlaga snøgglei i intervall der dempingsvindauget ikkje er utløyst.
+z9xo9S9oBio2nfUIUPnbIA `estimate_hash`, `estimate_key`: Hent det aktuelle frekensestimatet for eitt enkelt element.
+PQwbN6wpR08s8IFYboV6ew `estimate_batch`: Massevisse hendingar av frekensestimat for den overlagrande førekomsten i to slishar, med interlaga prosessering.
+Zzt_kVtcl-TSMF7qQMGIag `admit_hash`, `admit_key`: Returnerer sann dersom kandidatfrekvensen er strengt høgare enn det utgåande elementet.
+SX-BmV6_zZQmxgMArhAvhQ `reset`: Halvhalver skissetaljarane, nullstiller gatekeeper-filteret og halvhalver prøveteljinga med vektorinstruksjonar.
+JBTgRqp3wnouUj4lYO_CFg `clear`: Nullstiller skisse, gatekeeper-filter og prøveteljing.
+qjp1GAHLFdGlupZeRPg1Zg `memory_bytes`: Returner talet på heapp-minnbyte skissen og gatekeeper-bufrene opptek.
+8150OYis0ov3R2e6fBT3Yg # Designpunkt
+MiggDt1F2DTrl-GCk0oVMw Frekensestalining gjer bruk av firebits mette taljarar med fast øvre grense på femten, for å hindre at varmpunkt-nøklar dominerer over tid og halde minnebruken svært låg.
+RDAu8ENcEIxZu2HytDxFNA Fire rekkjedar taljarar er pakka inn i kvar åttebyte-blokk, slik at enkeltvisse hending og oppdatering fell innanfor éin kasselinje, medan eksternt framstår som ein samanhengande bytearray for å samvirke med vektorhalvering.
+ovXBdRS7HlDHWNdmwX4Hhw Gatekeeper-filteret fangar nøklar ved første opptreden og hindrar at éin-gong-scan-data forureinar hovudskissen; nullstilles samstundes ved halvering.
+rVKTUw3OYhB-wiZiFifqgA `std`-egenskapen er på per standard for å dynamisk påvise vektorinstruksjonssett; når standardegenskapane er slått av, fell ein tilbake til ein rein sikker skalarvei, med fullstendig kompatibilitet i miljø utan standardbibliotek.
+@bench.md/ur/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # کارکردِ معیار
+e_1dsQEp9exnUdqLSAN-EA امتحانی ماحول Apple M2 Max ہے، `bench` کنفگ فائل کے ذریعے (مکمل لنکنگ پر optimezation کے ساتھ) عملی پیمائش کی گئی؛ تمام راستوں پر حتمی نتائج کی تصدیق میں فنگر پرنٹ یکساں پایا گیا۔
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op، دراڑ 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op، دراڑ 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op، دراڑ 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op، دراڑ 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` ویکٹر راستہ: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` اسکیلر راستہ: 3366.95 ns/op (تقریباً 1.02 گنا بہتری، مرتباً میموری لکھائی بینڈ وڈتھ سے محدود)
+W3jOohdhcjUlj-iT6stTyg مستقل میموری استعمال: 196608 B
+@README.md/el/fNbchD4tlO1QcW9VruYh_A
+6uspN0YuNiwG7VX5WCxJQQ # tinylfu
+FXQwzej2Cyj96pYCwf5-_A Φίλτρο εισόδου συχνότητας TinyLFU με σταθερό μέγεθος μνήμης, βασισμένο σε Count-Min Sketch, Gatekeeper Bloom Filter και περιοδική απόσβεση κατά δια half, που εμποδίζει το τρέχον μονών σαρώσεων με ελάχιστο κόστος μνήμης, βελτιώνοντας το ποσοστό χτυπήματος της κρυφής μνήμης.
+fGGjRktVmeO5qrrtTf0jdA Υποστηρίζει λειτουργία σε περιβάλλον χωρίς standard library, η απόσβεση κατά δια half και η επαναφορά στα μηδέν επιταχύνονται μέσω εντολών vector του [fearless_simd](https://crates.io/crates/fearless_simd), οι καταστοιχίες των αρχικών κλειδιών παρέχονται από το [ihash](https://crates.io/crates/ihash), χωρίς καμία ανασφαλής χρήση σε όλο το πρόγραμμα.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+d43qQInY_dId-WEfcYtS-g # Παράδειγμα χρήσης
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+3mx7wx_h7iYUrLH2kAEWqg use tinylfu::TinyLfu;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+kRt5I0j4EjpGIjZkf53bhQ // Αρχικοποίηση του φίλτρου για περίπου 1024 ενεργά στοιχεία.
+1xlq0Mnuc2ekEUoFqHpfLg let mut filter = TinyLfu::new(1024);
+elZXBeFhD8LnMkNFLS0tfA // Καταγραφή των ζεστών κλειδιών πολλαπλές φορές, καταγραφή των ψυχρών κλειδιών μία φορά.
+PqUjOZ-L6MUSu8fERFzrTA for _ in 0..8 {
+75oXLsJfuRYjbrrypJKCDA filter.record_key(b"hot:profile");
+CLZZ34wYr1kApwE4TD6Hxg filter.record_key(b"cold:scan");
+Mz0y8YO0rkK6GXJ_JnkqSQ // Ανάκτηση εκτίμησης συχνότητας για ενιαίο στοιχείο.
+-VY1K1VjJpD9pfmUxs_o9w let hot_est = filter.estimate_key(b"hot:profile");
+rwhOyaTLzh1bS-JwDcn4RA let cold_est = filter.estimate_key(b"cold:scan");
+mxy9jerdoup1RQBRWz2n_Q println!("hot={hot_est} cold={cold_est}");
+WkUj2erBhGjKE2DHyLA7IA // Είσοδος μόνο όταν η συχνότητα του υποψήφιου είναι αυστηρά υψηλότερη από το απορριφθέν στοιχείο.
+w6GTIAScVXgOIf5wn_ui1Q println!(
+1pJsvdVbEqONoxz6X84i-w "admit hot over cold = {}",
+CJ9ELyYNBOY3guFYVK9aqw filter.admit_key(b"hot:profile", b"cold:scan")
+w6GTIAScVXgOIf5wn_ui1Q println!(
+SVf4un5kMkh9JEI3ZEG1Xw "admit cold over hot = {}",
+eZEByOUV-BQidHqmwASzNQ filter.admit_key(b"cold:scan", b"hot:profile")
+KZoiv_t5pFIqsqR7YDXkYw // Μαζική καταγραφή και μαζική ανάκτηση προ-καταστοιχημένων κλειδιών.
+edMVvzU2c1sUDJfu-QZXsA let hash_li = [11u64, 22, 33, 44, 11, 11];
+NSTpDV8B3Mco8MJr62pRog filter.record_batch(&hash_li);
+3AuF92ROXi_S50vnPYvoVQ let mut out = [0u8; 4];
+auAUNVdeCIVjod1f-2gl7A filter.estimate_batch(&hash_li[..4], &mut out);
+akt1IuTlrut_FNt44__qGQ println!("batch={out:?}");
+sX2ULi785yDEnq_OuEEZpg // Δια half του sketch μέσω εντολών vector και επαναφορά του Gatekeeper φίλτρου στα μηδέν.
+v8rOVDeGUoX4yirJbwQDxA filter.reset();
+-5MZxcf5o-UYB1MymR38mg println!("hot after reset = {}", filter.estimate_key(b"hot:profile"));
+VDUJU3lCnmtc_YK5WAxLpA println!("cold after reset = {}", filter.estimate_key(b"cold:scan"));
+ie8wSBr56Wk9Q216L6vprA println!("memory_bytes = {}", filter.memory_bytes());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Περιγραφή API
+Hp1tA5MJhvYL-NONLrhAOw `TinyLfu::new`: Αυτοματοποιημένη παράγωγη πλάτους sketch, μεγέθους bits Gatekeeper και κατωστώματος δια half βάσει του αναμενόμενου μεγέθους των ζεστών κλειδιών.
+9QQoU80Pxaf6zYMqvGCmYg `TinyLfu::with_params`: Ρητός καθορισμός πλάτους sketch, μεγέθους bits Gatekeeper και κατωστώματος απόσβεσης, με αυτοματοποιημένο στρογγύλεσμα προς τα πάνω σε δύναμη του 2 και ασφαλή επεξεργασία τιμών μηδενός ή ελάχιστων παραμέτρων. Όταν το μέγεθος bits του Gatekeeper είναι μηδέν, παραλείπεται η φίλτραση Gatekeeper. Όταν το κατώστωμα είναι μηδέν, απενεργοποιείται η αυτόματη δια half.
+cAZ0uxRJ3YA7QI_VFqsMRQ `record_hash`, `record_key`: Καταγραφή ενιαίας πρόσβασης και επιστροφή της τρέχουσας εκτίμησης συχνότητας μετά από κορεσμό.
+dKkh4SlTobqjsS1R6zFHxA `record_batch`: Μαζική καταγραφή προ-καταστοιχημένων κλειδιών, με διασταυρωμένη ταχεία διαδρομή σε διαστήματα που δεν ενεργοποιούν το παράθυρο απόσβεσης.
+z9xo9S9oBio2nfUIUPnbIA `estimate_hash`, `estimate_key`: Ανάκτηση της τρέχουσας εκτίμησης συχνότητας για ενιαίο στοιχείο.
+PQwbN6wpR08s8IFYboV6ew `estimate_batch`: Μαζική ανάκτηση εκτιμήσεων συχνότητας για τα επικαλυπτόμενα πρόθημα δύο τομών, με διασταυρωμένο τρόπο.
+Zzt_kVtcl-TSMF7qQMGIag `admit_hash`, `admit_key`: Επιστροφή αληθούς όταν η συχνότητα του υποψήφιου είναι αυστηρά υψηλότερη από το απορριφθέν στοιχείο.
+SX-BmV6_zZQmxgMArhAvhQ `reset`: Δια half όλων των μετρητών του sketch μέσω εντολών vector, επαναφορά του Gatekeeper φίλτρου στα μηδέν και δια half του μετρητή δειγματοληψίας.
+JBTgRqp3wnouUj4lYO_CFg `clear`: Επαναφορά στα μηδέν του sketch, του Gatekeeper φίλτρου και του μετρητή δειγματοληψίας.
+qjp1GAHLFdGlupZeRPg1Zg `memory_bytes`: Επιστροφή των bytes μνήμης heap που καταλαμβάνουν τα buffer του sketch και του Gatekeeper.
+8150OYis0ov3R2e6fBT3Yg # Σημεία σχεδιασμού
+MiggDt1F2DTrl-GCk0oVMw Οι μετρητές συχνότητας βασίζονται σε 4-bit κορεσμένους counters, με ανώτατο όριο στα 15, ώστε να αποφευχθεί η μακροχρόνια μονοπώληση από hot keys και να διατηρηθεί ελάχιστη χρήση μνήμης.
+RDAu8ENcEIxZu2HytDxFNA Κάθε μπλοκ 8 bytes περιέχει 4 γραμμές 4-bit counters, μια ερώτηση και ένα update καλύπτονται από μία γραμμή cache, ενώ εξωτερικά παρουσιάζεται συνεχής πίνακας bytes για να υποστηρίζει την vector δια half.
+ovXBdRS7HlDHWNdmwX4Hhw Το Gatekeeper φίλτρο εμποδίζει τα κλειδιά που εμφανίζονται για πρώτη φορά, αποτρέποντας τη ρύπανση του κύριου sketch από δεδομένα μονοεφόδων σαρώσεων. Κατά τη δια half, επαναφέρεται ταυτόχρονα στα μηδέν.
+rVKTUw3OYhB-wiZiFifqgA Ενεργοποιείται από προεπιλογή το feature `std` για δυναμική ανίχνευση του vector instruction set. Με την απενεργοποίηση των προεπιλεγμένων features, το σύστημα επιστρέφει σε καθαρά ασφαλή scalar διαδρομή, με πλήρη συμβατότητα σε περιβάλλον χωρίς standard library.
+@README.md/sl/fNbchD4tlO1QcW9VruYh_A
+6uspN0YuNiwG7VX5WCxJQQ # tinylfu
+FXQwzej2Cyj96pYCwf5-_A Filtrer za sprejem po pogostnosti TinyLFU s stalno porabo pomnilnika, ki temelji na skici Count-Min, gatekeeper Bloomovem filtru in periodičnem zmanjševanju za polovico; pri izjemno nizki porabi pomnilnika ujamira enkratni promet in poveča zadetkovnost predpomnilnika.
+fGGjRktVmeO5qrrtTf0jdA Podpira delovanje v okoljih brez standardne knjižnice. Zmanjševanje za polovico in ponastavitev na ničlo pospešujejo vektorski ukazi [fearless_simd](https://crates.io/crates/fearless_simd); surove krmenske kljuke zagotavlja [ihash](https://crates.io/crates/ihash). V celotni kodi ni nobenega nevarnega (unsafe) dela.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+d43qQInY_dId-WEfcYtS-g # Demo uporabe
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+3mx7wx_h7iYUrLH2kAEWqg use tinylfu::TinyLfu;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+kRt5I0j4EjpGIjZkf53bhQ // Inicializacija filtra za približno 1024 aktivnih elementov.
+1xlq0Mnuc2ekEUoFqHpfLg let mut filter = TinyLfu::new(1024);
+elZXBeFhD8LnMkNFLS0tfA // Večkrat zabeleži tople kljuke, enkrat hladne.
+PqUjOZ-L6MUSu8fERFzrTA for _ in 0..8 {
+75oXLsJfuRYjbrrypJKCDA filter.record_key(b"hot:profile");
+CLZZ34wYr1kApwE4TD6Hxg filter.record_key(b"cold:scan");
+Mz0y8YO0rkK6GXJ_JnkqSQ // Poizvedba o oceni pogostnosti posameznega elementa.
+-VY1K1VjJpD9pfmUxs_o9w let hot_est = filter.estimate_key(b"hot:profile");
+rwhOyaTLzh1bS-JwDcn4RA let cold_est = filter.estimate_key(b"cold:scan");
+mxy9jerdoup1RQBRWz2n_Q println!("hot={hot_est} cold={cold_est}");
+WkUj2erBhGjKE2DHyLA7IA // Sprejem samo, če je pogostnost kandidata strogo višja od odstranjenega elementa.
+w6GTIAScVXgOIf5wn_ui1Q println!(
+1pJsvdVbEqONoxz6X84i-w "admit hot over cold = {}",
+CJ9ELyYNBOY3guFYVK9aqw filter.admit_key(b"hot:profile", b"cold:scan")
+w6GTIAScVXgOIf5wn_ui1Q println!(
+SVf4un5kMkh9JEI3ZEG1Xw "admit cold over hot = {}",
+eZEByOUV-BQidHqmwASzNQ filter.admit_key(b"cold:scan", b"hot:profile")
+KZoiv_t5pFIqsqR7YDXkYw // Skupno beleženje in skupna poizvedba predhashiranih kljuke.
+edMVvzU2c1sUDJfu-QZXsA let hash_li = [11u64, 22, 33, 44, 11, 11];
+NSTpDV8B3Mco8MJr62pRog filter.record_batch(&hash_li);
+3AuF92ROXi_S50vnPYvoVQ let mut out = [0u8; 4];
+auAUNVdeCIVjod1f-2gl7A filter.estimate_batch(&hash_li[..4], &mut out);
+akt1IuTlrut_FNt44__qGQ println!("batch={out:?}");
+sX2ULi785yDEnq_OuEEZpg // Zmanjšanje skice za polovico z vektorskimi ukazi in izpraznitev gatekeeper filtra.
+v8rOVDeGUoX4yirJbwQDxA filter.reset();
+-5MZxcf5o-UYB1MymR38mg println!("hot after reset = {}", filter.estimate_key(b"hot:profile"));
+VDUJU3lCnmtc_YK5WAxLpA println!("cold after reset = {}", filter.estimate_key(b"cold:scan"));
+ie8wSBr56Wk9Q216L6vprA println!("memory_bytes = {}", filter.memory_bytes());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Opis vmesnika
+Hp1tA5MJhvYL-NONLrhAOw `TinyLfu::new`: samodejno izpelje širino skice, širino bitov gatekeeperja in prag zmanjševanja za polovico glede na pričakovano število topleh kljuke.
+9QQoU80Pxaf6zYMqvGCmYg `TinyLfu::with_params`: eksplicitno določi širino skice, širino bitov gatekeeperja in prag zmanjševanja; samodejno zaokroži navzgor na potenco števila 2 in varno obravnava ničelne ali izjemno majhne parametre; če je širina bitov gatekeeperja enaka nič, se preskoči gatekeeper filtriranje; če je prag enaka nič, se izklopi samodejno zmanjševanje za polovico.
+cAZ0uxRJ3YA7QI_VFqsMRQ `record_hash`, `record_key`: zabeleži en dostop in vrne trenutno oceno pogostnosti po nasičenju.
+dKkh4SlTobqjsS1R6zFHxA `record_batch`: skupno beleženje predhashiranih kljuke; v razponih, kjer ni sproženo okno zmanjševanja, uporabi prepleteno hitro pot.
+z9xo9S9oBio2nfUIUPnbIA `estimate_hash`, `estimate_key`: poizvedba o trenutni oceni pogostnosti posameznega elementa.
+PQwbN6wpR08s8IFYboV6ew `estimate_batch`: v prepletenem načinu skupna poizvedba o ocenah pogostnosti prekrivajoče predpone dveh rezin.
+Zzt_kVtcl-TSMF7qQMGIag `admit_hash`, `admit_key`: vrne resnično, če je pogostnost kandidata strogo višja od odstranjenega elementa.
+SX-BmV6_zZQmxgMArhAvhQ `reset`: z vektorskimi ukazi enotno zmanjša števalce skice za polovico, ponastavi gatekeeper filter na ničlo in zmanjša števec vzorčenja za polovico.
+JBTgRqp3wnouUj4lYO_CFg `clear`: ponastavi skico, gatekeeper filter in števec vzorčenja na ničlo.
+qjp1GAHLFdGlupZeRPg1Zg `memory_bytes`: vrne število bajtov prostorskega pomnilnika, zasedenega s skico in gatekeeper podporno.
+8150OYis0ov3R2e6fBT3Yg # Ključne oblikovne točke
+MiggDt1F2DTrl-GCk0oVMw Pogostostno štetje uporablja štiribične nasičene števalce z zgornjo mejo, fiksno določeno na petnajst, da prepreči dolgoročno prevlado toplotnih kljuke in ohrani izjemno majhno porabo pomnilnika.
+RDAu8ENcEIxZu2HytDxFNA V vsakem bloku osem bajtov je zapakiranih štiri vrstice števalcev; ena poizvedba in ena posodobitev se znotraj iste pomnilniške vrstice izvedeta, hkrati pa se navzven ponuja zvezna bajtna podpora za vektorsko zmanjševanje za polovico.
+ovXBdRS7HlDHWNdmwX4Hhw Gatekeeper filter ujamira kljuke, ki se pojavijo prvič, da enkratno pregledovanje podatkov ne onesnaži glavne skice; ob zmanjševanju za polovico se ga hkrati ponastavi na ničlo.
+rVKTUw3OYhB-wiZiFifqgA Privzeto je vklopljena lastnost `std` za dinamično zaznavanje vektorskih naborov ukazov; ko so privzete lastnosti izključene, se preklopi na čisto varno skalarno pot, ki je v celoti združljiva s okolji brez standardne knjižnice.
+@bench.md/te/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # పనితీరు పరీక్ష
+e_1dsQEp9exnUdqLSAN-EA పరీక్ష వాతావరణం Apple M2 Max, `bench` సెటప్ ఫైల్‌ను ఉపయోగించి (పూర్తి లింక్ చేయబడినప్పుడు ఆప్టిమైజ్ చేయబడింది) వాస్తవ పరీక్షలలో, అన్ని పాతావులు ఖచ్చితమైన ఫలితాల ఛెక్‌సమ్ ధృవీకరణలో ఏకీభవించబడ్డాయి.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, ప్రవాహం 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, ప్రవాహం 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, ప్రవాహం 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, ప్రవాహం 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` సదిశ పాదం: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` స్కేలార్ పాదం: 3366.95 ns/op (సుమారు 1.02 రెట్లు మెలుగు, ప్రధానంగా మెమరీ రాయడం బ్యాండ్‌విడ్త్‌తో పరిమితం)
+W3jOohdhcjUlj-iT6stTyg స్థిర మెమరీ వినియోగం: 196608 B
+@bench.md/pa/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # ਪ੍ਰਦਰਸ਼ਨ ਮੁਲਾਂਕਣ
+e_1dsQEp9exnUdqLSAN-EA ਮੁਲਾਂਕਣ ਵਾਤਾਵਰਣ Apple M2 Max ਹੈ, `bench` ਕਨਫਿਗ ਫਾਈਲ (ਪੂਰੀ ਲਿੰਕਿੰਗ ਚਾਲੂ ਹੋਣ 'ਤੇ ਔਪਟੀਮਾਈਜ਼ਡ) ਦੇ ਨਾਲ ਅਸਲੀ ਮਾਪ ਕੀਤਾ ਗਿਆ, ਸਾਰੇ ਪਾਥ ਨਿਰਧਾਰਕ ਨਤੀਜਿਆਂ ਦੀ ਜਾਂਚ ਦੇ ਫਿੰਗਰਪ੍ਰਿੰਟ ਸੁਸਾਤੀ ਹਨ।
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, ਥਰੂਪੁੱਟ 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, ਥਰੂਪੁੱਟ 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, ਥਰੂਪੁੱਟ 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, ਥਰੂਪੁੱਟ 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` ਵੈਕਟਰ ਪਾਥ: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` ਸਕੇਲਰ ਪਾਥ: 3366.95 ns/op (ਲਗਭਗ 1.02 ਗੁਣਾ ਵਧਾਅ, ਮੁੱਖ ਤੌਰ 'ਤੇ ਮੈਮੋਰੀ ਲਿਖ ਬੈਂਡਵਿਡ਼ ਤੋਂ ਸੀਮਿਤ)
+W3jOohdhcjUlj-iT6stTyg ਸਥਿਰ ਮੈਮੋਰੀ ਵਰਤੋਂ: 196608 B
+@README.md/as/fNbchD4tlO1QcW9VruYh_A
+6uspN0YuNiwG7VX5WCxJQQ # tinylfu
+FXQwzej2Cyj96pYCwf5-_A স্থিৰ মেমাৰীৰ TinyLFU পৰিমাণ-প্ৰবেশ ফিল্টাৰ, কাউণ্ট-মিনিমাম ছেচ, গাৰ্ড ব্লুম ফিল্টাৰ আৰু পৰ্যায়কৰ্মীয় অৰ্ধ-ক্ষয়ৰ আধাৰত, অতি কম মেমাৰী ব্যয়ত একক স্কেন ট্ৰাফিক আৱৰণ কৰি কেশ হিট ৰেট বৃদ্ধি কৰে।
+fGGjRktVmeO5qrrtTf0jdA অস্টাণ্ডাৰ্ড লাইব্ৰেৰী নথকা পৰিৱেশত চলা সুবিধা প্ৰদান কৰে, অৰ্ধ-ক্ষয় আৰু জেৰো-ক্লিৰ [fearless_simd](https://crates.io/crates/fearless_simd) ভেক্টৰ নিৰ্দেশেৰে ত্বৰান্বিত, মূল কি হেছ [ihash](https://crates.io/crates/ihash)-ৰ দ্বাৰা প্ৰদান কৰা, সমগ্ৰ প্ৰক্ৰিয়াত অসমৰ্থ ক'ড শূন্য।
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+d43qQInY_dId-WEfcYtS-g # ব্যৱহাৰ প্ৰদৰ্শন
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+3mx7wx_h7iYUrLH2kAEWqg use tinylfu::TinyLfu;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+kRt5I0j4EjpGIjZkf53bhQ // প্ৰায় ১০২৪টা সক্ৰিয় আইটেম অনুসৰি ফিল্টাৰ সাজোৱা।
+1xlq0Mnuc2ekEUoFqHpfLg let mut filter = TinyLfu::new(1024);
+elZXBeFhD8LnMkNFLS0tfA // গৰম কি বহুবাৰ ৰেকৰ্ড কৰা, ঠাণ্ডা কি এবাৰ ৰেকৰ্ড কৰা।
+PqUjOZ-L6MUSu8fERFzrTA for _ in 0..8 {
+75oXLsJfuRYjbrrypJKCDA filter.record_key(b"hot:profile");
+CLZZ34wYr1kApwE4TD6Hxg filter.record_key(b"cold:scan");
+Mz0y8YO0rkK6GXJ_JnkqSQ // একটাইটেমৰ পৰিমাণ অনুমান পৰীক্ষা।
+-VY1K1VjJpD9pfmUxs_o9w let hot_est = filter.estimate_key(b"hot:profile");
+rwhOyaTLzh1bS-JwDcn4RA let cold_est = filter.estimate_key(b"cold:scan");
+mxy9jerdoup1RQBRWz2n_Q println!("hot={hot_est} cold={cold_est}");
+WkUj2erBhGjKE2DHyLA7IA // প্ৰাৰ্থী পৰিমাণ নিৰ্ভুলভাৱে বাতিল কৰা আইটেমতকৈ উচ্চ হ'লেহে প্ৰবেশ।
+w6GTIAScVXgOIf5wn_ui1Q println!(
+1pJsvdVbEqONoxz6X84i-w "admit hot over cold = {}",
+CJ9ELyYNBOY3guFYVK9aqw filter.admit_key(b"hot:profile", b"cold:scan")
+w6GTIAScVXgOIf5wn_ui1Q println!(
+SVf4un5kMkh9JEI3ZEG1Xw "admit cold over hot = {}",
+eZEByOUV-BQidHqmwASzNQ filter.admit_key(b"cold:scan", b"hot:profile")
+KZoiv_t5pFIqsqR7YDXkYw // প্ৰে-হেছকৰ্ড কিৰ বত্তুই ৰেকৰ্ড আৰু বত্তুই পৰীক্ষা।
+edMVvzU2c1sUDJfu-QZXsA let hash_li = [11u64, 22, 33, 44, 11, 11];
+NSTpDV8B3Mco8MJr62pRog filter.record_batch(&hash_li);
+3AuF92ROXi_S50vnPYvoVQ let mut out = [0u8; 4];
+auAUNVdeCIVjod1f-2gl7A filter.estimate_batch(&hash_li[..4], &mut out);
+akt1IuTlrut_FNt44__qGQ println!("batch={out:?}");
+sX2ULi785yDEnq_OuEEZpg // ভেক্টৰ নিৰ্দেশেৰে ছেচ অৰ্ধ কৰি গাৰ্ড ফিল্টাৰ পৃষ্ঠাকৰণ।
+v8rOVDeGUoX4yirJbwQDxA filter.reset();
+-5MZxcf5o-UYB1MymR38mg println!("hot after reset = {}", filter.estimate_key(b"hot:profile"));
+VDUJU3lCnmtc_YK5WAxLpA println!("cold after reset = {}", filter.estimate_key(b"cold:scan"));
+ie8wSBr56Wk9Q216L6vprA println!("memory_bytes = {}", filter.memory_bytes());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ইণ্টাৰফেছ বিৱৰণ
+Hp1tA5MJhvYL-NONLrhAOw `TinyLfu::new`: আনুমানিক গৰম কিৰ স্তৰ অনুসৰি ছেচৰ চৌধ্ৰুপ, গাৰ্ডৰ বিট-ধ্ৰুপ আৰু অৰ্ধ-ক্ষয় সীমা স্বয়ংক্ৰিয়ভাৱে নিৰ্ণয় কৰা।
+9QQoU80Pxaf6zYMqvGCmYg `TinyLfu::with_params`: ছেচৰ চৌধ্ৰুপ, গাৰ্ডৰ বিট-ধ্ৰুপ আৰু ক্ষয় সীমা স্পষ্টকৈ নিৰ্ধাৰণ কৰা, দুৰ সূচকীয়ভাৱে ওপৰলৈ পূৰণ কৰি শূন্য মান বা অতি কম পৰামিতা সুৰক্ষিতভাৱে প্ৰক্ৰিয়ণ কৰা; গাৰ্ডৰ বিট-ধ্ৰুপ শূন্য হ'লে গাৰ্ড ফিল্টাৰ স্কিপ কৰা, সীমা শূন্য হ'লে স্বয়ংক্ৰিয় অৰ্ধ-ক্ষয় বন্ধ কৰা।
+cAZ0uxRJ3YA7QI_VFqsMRQ `record_hash`, `record_key`: একক পৰিদৰ্শন ৰেকৰ্ড কৰি সম্পৃক্ততা পিছৰ বিজাৰ্তমান পৰিমাণ অনুমান প্ৰতিদান কৰা।
+dKkh4SlTobqjsS1R6zFHxA `record_batch`: প্ৰে-হেছকৰ্ড কিৰ বত্তুই ৰেকৰ্ড কৰা, ক্ষয় উইণ্ডো ট্ৰিগাৰ নহা অঞ্চলত ইণ্টাৰলিভড ফাষ্ট পথ অৱলম্বন কৰা।
+z9xo9S9oBio2nfUIUPnbIA `estimate_hash`, `estimate_key`: একক আইটেমৰ বিজাৰ্তমান পৰিমাণ অনুমান পৰীক্ষা।
+PQwbN6wpR08s8IFYboV6ew `estimate_batch`: ইণ্টাৰলিভড ভাৱে দুটা ছ্লাইচৰ ওভাৰলাপিং প্ৰিফিক্সৰ পৰিমাণ অনুমান বত্তুই পৰীক্ষা।
+Zzt_kVtcl-TSMF7qQMGIag `admit_hash`, `admit_key`: প্ৰাৰ্থী পৰিমাণ নিৰ্ভুলভাৱে বাতিল কৰা আইটেমতকৈ উচ্চ হ'লে সত্য প্ৰতিদান।
+SX-BmV6_zZQmxgMArhAvhQ `reset`: ভেক্টৰ নিৰ্দেশেৰে ছেচ কাউণ্টাৰ সকলো সমজা অৰ্ধ কৰা, গাৰ্ড ফিল্টাৰ জেৰো কৰি ছেম্পলিং কাউণ্ট অৰ্ধ কৰা।
+JBTgRqp3wnouUj4lYO_CFg `clear`: ছেচ, গাৰ্ড ফিল্টাৰ আৰু ছেম্পলিং কাউণ্ট সকলো জেৰো কৰা।
+qjp1GAHLFdGlupZeRPg1Zg `memory_bytes`: ছেচ আৰু গাৰ্ড বাফাৰে হেৰা মেমাৰীতকৈ ব্যৱহাৰ কৰা বাইট সংখ্যা প্ৰতিদান।
+8150OYis0ov3R2e6fBT3Yg # নকলিণি পইণ্ট
+MiggDt1F2DTrl-GCk0oVMw পৰিমাণ গণনা চাৰি-বিট সম্পৃক্ত কাউণ্টাৰ ব্যৱহাৰ কৰে, সৰ্বোচ্চ সীমা পঁচিৎত স্থিৰ, হট-স্পটেড কিৰ দীৰ্ঘকালীন আধিপত্য ৰোধ কৰি অতি কম মেমাৰী অকুপেচন বজাৱি ৰাখে।
+RDAu8ENcEIxZu2HytDxFNA প্ৰতিটো আট-বাইট ব্লকত চাৰি শাৰী কাউণ্টাৰ পেকেজ কৰা, একক অনুসন্ধান আৰু আপডেট একেটা কেশ লাইনত পৰে, একেই সময়ে বাহিৰাৰলৈ ক্ৰমিক বাইট এৰে দ্বাৰা প্ৰতিদান কৰি ভেক্টৰ অৰ্ধ-ক্ষয়ৰ সৈতে মিলি।
+ovXBdRS7HlDHWNdmwX4Hhw গাৰ্ড ফিল্টাৰ প্ৰথমবাৰ দেখা দিয়া কি আৱৰণ কৰে, একক-বাৰ স্কেন তথ্যে মূল ছেচ দূষিত কৰা প্ৰতিহান কৰি, অৰ্ধ-ক্ষয়ৰ সময়ত একেলগে জেৰো কৰা।
+rVKTUw3OYhB-wiZiFifqgA পৰিচিত ভাৱে `std` ফিচাৰ সচল কৰি ভেক্টৰ ইনষ্ট্ৰুক্সন সেট ধ্বনিৰে চিনাক্ত কৰা, পৰিচিত ফিচাৰ বন্ধ কৰাৰ পিছত বিশুদ্ধ নিৰাপদ স্কেলাৰ পথত ফলৰ কৰি, অস্টাণ্ডাৰ্ড লাইব্ৰেৰী নথকা পৰিৱেশৰ সম্পূৰ্ণ সন্মিলন।
+@bench.md/fa/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # ارزیابی عملکرد
+e_1dsQEp9exnUdqLSAN-EA محیط ارزیابی شامل Apple M2 Max است؛ با استفاده از پیکربندی `bench` (بهینه‌سازی هنگام فعال‌سازی لینک‌سازی کامل) به‌صورت عملی آزمایش شده و تمامی مسیرها از طریق اعتبارسنجی نتایج قطعی از نظر یکسان‌بودن اثر انگشت تأیید شده‌اند.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op، توان عملیاتی 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op، توان عملیاتی 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op، توان عملیاتی 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op، توان عملیاتی 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA مسیر برداری `reset`: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg مسیر اسکالر `reset`: 3366.95 ns/op (حدود 1.02 برابر بهبود، عمدتاً به‌دلیل محدودیت پهنای باند نوشتن حافظه)
+W3jOohdhcjUlj-iT6stTyg مصرف حافظه ثابت: 196608 B
+@bench.md/ca/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Avaluació de rendiment
+e_1dsQEp9exnUdqLSAN-EA L'entorn d'avaluació és un Apple M2 Max. S'ha utilitzat el fitxer de configuració `bench` (amb l'optimització d'enllaç complet activada) en proves reals; totes les vies han superat la verificació de coincidència d'empremtes de resultats deterministes.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, throughput 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, throughput 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, throughput 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, throughput 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` via vectorial: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` via escalar: 3366.95 ns/op (augment d'aprox. 1.02 vegades, limitat principalment per la banda passant d'escriptura de memòria)
+W3jOohdhcjUlj-iT6stTyg Ocupació de memòria constant: 196608 B
+@README.md/sq/fNbchD4tlO1QcW9VruYh_A
+6uspN0YuNiwG7VX5WCxJQQ # tinylfu
+FXQwzej2Cyj96pYCwf5-_A Filtri i hyrjes së frekuencës TinyLFU me memorie konstante, i bazuar në skicën Count-Min, filtrin Bloom kujdestar dhe rënien periodike me gjysmëzimi, ndërpret trafikin e skanimit njëherësh me koste shumë të ulët memorie dhe rrit shkallën e goditjes së kaches.
+fGGjRktVmeO5qrrtTf0jdA Mbështet ekzekutimin në mjedise pa bibliotekë standarde; gjysmëzimi i rënies dhe zerozimi përspehtohen me udhëzime vektoriale nga [fearless_simd](https://crates.io/crates/fearless_simd), hash-i i çelët i kythëzave ofrohet nga [ihash](https://crates.io/crates/ihash); zero kod i padenjtë përgjatë gjithë procesit.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+d43qQInY_dId-WEfcYtS-g # Demonstrim përdorimi
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+3mx7wx_h7iYUrLH2kAEWqg use tinylfu::TinyLfu;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+kRt5I0j4EjpGIjZkf53bhQ // Njehson filtrin sipas rreth 1024 elementesh aktive.
+1xlq0Mnuc2ekEUoFqHpfLg let mut filter = TinyLfu::new(1024);
+elZXBeFhD8LnMkNFLS0tfA // Regjistron kythëzat e neta disa herë, kythëzat e ftohta një herë.
+PqUjOZ-L6MUSu8fERFzrTA for _ in 0..8 {
+75oXLsJfuRYjbrrypJKCDA filter.record_key(b"hot:profile");
+CLZZ34wYr1kApwE4TD6Hxg filter.record_key(b"cold:scan");
+Mz0y8YO0rkK6GXJ_JnkqSQ // Kërkon vlerësimin e frekuencës për një element.
+-VY1K1VjJpD9pfmUxs_o9w let hot_est = filter.estimate_key(b"hot:profile");
+rwhOyaTLzh1bS-JwDcn4RA let cold_est = filter.estimate_key(b"cold:scan");
+mxy9jerdoup1RQBRWz2n_Q println!("hot={hot_est} cold={cold_est}");
+WkUj2erBhGjKE2DHyLA7IA // Admetohet vetëm nëse frekuenca e kandidatit është rreptësisht më e lartë se e elementit të përjashtuar.
+w6GTIAScVXgOIf5wn_ui1Q println!(
+1pJsvdVbEqONoxz6X84i-w "admit hot over cold = {}",
+CJ9ELyYNBOY3guFYVK9aqw filter.admit_key(b"hot:profile", b"cold:scan")
+w6GTIAScVXgOIf5wn_ui1Q println!(
+SVf4un5kMkh9JEI3ZEG1Xw "admit cold over hot = {}",
+eZEByOUV-BQidHqmwASzNQ filter.admit_key(b"cold:scan", b"hot:profile")
+KZoiv_t5pFIqsqR7YDXkYw // Regjistrim dhe kërkesë në batch për kythëza të parahashtuara.
+edMVvzU2c1sUDJfu-QZXsA let hash_li = [11u64, 22, 33, 44, 11, 11];
+NSTpDV8B3Mco8MJr62pRog filter.record_batch(&hash_li);
+3AuF92ROXi_S50vnPYvoVQ let mut out = [0u8; 4];
+auAUNVdeCIVjod1f-2gl7A filter.estimate_batch(&hash_li[..4], &mut out);
+akt1IuTlrut_FNt44__qGQ println!("batch={out:?}");
+sX2ULi785yDEnq_OuEEZpg // Gjysmon skicën me udhëzime vektoriale dhe e pastron filtrin kujdestar.
+v8rOVDeGUoX4yirJbwQDxA filter.reset();
+-5MZxcf5o-UYB1MymR38mg println!("hot after reset = {}", filter.estimate_key(b"hot:profile"));
+VDUJU3lCnmtc_YK5WAxLpA println!("cold after reset = {}", filter.estimate_key(b"cold:scan"));
+ie8wSBr56Wk9Q216L6vprA println!("memory_bytes = {}", filter.memory_bytes());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Përshkrimi i ndërfaqes
+Hp1tA5MJhvYL-NONLrhAOw `TinyLfu::new`: Derivon automatikisht gjerësinë e skicës, gjerësinë e bitave të kujdestarit dhe pragun e gjysmëzimit sipas madhësisë së parashikuar të kythëzave të neta.
+9QQoU80Pxaf6zYMqvGCmYg `TinyLfu::with_params`: Specifikon ekspliktisht gjerësinë e skicës, gjerësinë e bitave të kujdestarit dhe pragun e rënies; rrumbullakos automatikisht lartë te fuqia më e afërt e dyshit dhe trajton me siguri vlerat zero ose parameteret shumë të vogla; kur gjerësia e bitave të kujdestarit është zero, anashkalohet filtrimi me kujdestar, kur pragu është zero, çaktivizohet gjysmëzimi automatik.
+cAZ0uxRJ3YA7QI_VFqsMRQ `record_hash`, `record_key`: Regjistron një akses të vetëm dhe kthen vlerësimin aktual të frekuencës pas saturimit.
+dKkh4SlTobqjsS1R6zFHxA `record_batch`: Regjistron në batch kythëza të parahashtuara; në intervalet ku s'aktivizohet dritarja e rënies, ndjek shtegun e shpejtë me ndërthurje.
+z9xo9S9oBio2nfUIUPnbIA `estimate_hash`, `estimate_key`: Kërkon vlerësimin aktual të frekuencës për një element.
+PQwbN6wpR08s8IFYboV6ew `estimate_batch`: Kërkon në batch me ndërthurje vlerësimet e frekuencës për paraqartet e mbivendosura të dy fiseve.
+Zzt_kVtcl-TSMF7qQMGIag `admit_hash`, `admit_key`: Kthen të vërtetë kur frekuenca e kandidatit është rreptësisht më e lartë se e elementit të përjashtuar.
+SX-BmV6_zZQmxgMArhAvhQ `reset`: Përdor udhëzime vektoriale për të gjysmuar numëruesit e skicës, e zeron filtrin kujdestar dhe gjysmon numërimin e mostrave.
+JBTgRqp3wnouUj4lYO_CFg `clear`: E zeron skicën, filtrin kujdestar dhe numërimin e mostrave.
+qjp1GAHLFdGlupZeRPg1Zg `memory_bytes`: Kthen numrin e bajteve në memorinë e shtyllës të zëna nga skica dhe buferi i kujdestarit.
+8150OYis0ov3R2e6fBT3Yg # Pika kryesore të projektit
+MiggDt1F2DTrl-GCk0oVMw Numërimi i frekuencës përdor numërues saturues me katër bite, me kufi fiks në pesëmbëdhjetë, për të parandaluar monopolizimin gjatëafatshëm nga kythëzat e neta dhe për të ruajtur zënim shumë të vogël memorie.
+RDAu8ENcEIxZu2HytDxFNA Në çdo bllok me tetë bajte janë mbushur katër rreshta numëruesish; kërkesa dhe përditësimi i vetëm bien brenda të njëjtës rresht kache, ndërsa jashtë shfaqet si rrjetë e vazhdueshme bajtesh për t'u përshtatur me gjysmëzimin vektorial.
+ovXBdRS7HlDHWNdmwX4Hhw Filtri kujdestar ndalon kythëzat që shfaqen për herë të parë, duke penguar që të dhënat e skanimit njëherësh të kontejne skicën kryesore; gjatë gjysmëzimit zerozohet sinkron.
+rVKTUw3OYhB-wiZiFifqgA Karakteristika `std` është e aktivizuar me default për të zbuluar dinamikeksetit udhëzimeve vektoriale; kur karakteristikat default janë çaktivizuar, rikthehet në shteg skalar të pastër dhe të sigurt, i plotësisht i përshtatshëm për mjedise pa bibliotekë standarde.
+@bench.md/fi/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Suorituskyvyn vertailu
+e_1dsQEp9exnUdqLSAN-EA Testiympäristönä on Apple M2 Max, mitatut arvot saatiin käyttäen `bench`-asetustiedostoa (optimoitu täydellisen linkityksen ollessa käytössä), ja kaikkien reittien deterministinen tulosvalidointi varmistaa sormenjälkien vastaavuuden.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8,24 ns/op, läpimeno 121,40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4,75 ns/op, läpimeno 210,72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8,46 ns/op, läpimeno 118,20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3,08 ns/op, läpimeno 324,28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset`-vektorireitti: 3310,53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset`-skalaarireitti: 3366,95 ns/op (noin 1,02-kertain nopeampi, pääasiassa muistinkirjoituksen kaistan rajoittama)
+W3jOohdhcjUlj-iT6stTyg Vakio muistinjalkapaino: 196608 B
+@bench.md/kk/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Өнімділікті бағалау
+e_1dsQEp9exnUdqLSAN-EA Бағалау ортасы — Apple M2 Max; нақты өлшеулер `bench` конфигурация файлымен (толық линкавканы қосқанда отималдастыру) жүргізілді, барлық жолдарда анық нәтижелер бойынша саусақ із сәйкестігі расталды.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8,24 ns/op, өткізу қуаты 121,40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4,75 ns/op, өткізу қуаты 210,72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8,46 ns/op, өткізу қуаты 118,20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3,08 ns/op, өткізу қуаты 324,28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` векторлық жолы: 3310,53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` скалярлық жолы: 3366,95 ns/op (шамамен 1,02 есе жылдамдау, негізінен жад жазу тасымалдық қабілетімен шектелген)
+W3jOohdhcjUlj-iT6stTyg Тұрақты жадты пайдалану: 196608 Б
+@bench.md/el/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Αξιολόγηση επιδόσεων
+e_1dsQEp9exnUdqLSAN-EA Το περιβάλλον αξιολόγησης είναι Apple M2 Max, με δοκιμές βάσει του αρχείου διαμόρφωσης `bench` (με ενεργοποιημένη βελτιστοποίηση πλήρους σύνδεσης). Όλες οι διαδρομές έχουν επαληθευτεί μέσω ντετερμινιστικών αποτελεσμάτων με ταυτοποίηση αποτυπωμάτων.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, απόδοση 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, απόδοση 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, απόδοση 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, απόδοση 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA Διαδρομή διανύσματος `reset`: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg Διαδρομή βαθμωτού `reset`: 3366.95 ns/op (βελτίωση περίπου 1.02×, περιορισμός κυρίως από ζώνη γραφής μνήμης)
+W3jOohdhcjUlj-iT6stTyg Σταθερή χρήση μνήμης: 196608 B
+@bench.md/uz/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Unumdorlik baholash
+e_1dsQEp9exnUdqLSAN-EA Baholash muhiti — Apple M2 Max. `bench` sozlamalar fayli (to'liq bog'lashda optimallashtirish yoqilgan) bilan amaliy o'lchov o'tkazildi. Barcha yo'llar aniq natijalarni tekshirishda soxta xulosa bo'yicha tasdiqlandi.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8,24 ns/op, unumdorlik 121,40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4,75 ns/op, unumdorlik 210,72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8,46 ns/op, unumdorlik 118,20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3,08 ns/op, unumdorlik 324,28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` vektor yo'li: 3310,53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` skalyar yo'li: 3366,95 ns/op (tahminan 1,02 baravar oshirildi, asosan xotiraga yozish unumdorligi bilan cheklangan)
+W3jOohdhcjUlj-iT6stTyg Doimiy xotira band qilinishi: 196608 B
+@bench.md/kn/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # ಕಾರ್ಯಕ್ಷಮತೆ ಮೌಲ್ಯೀಕರಣ
+e_1dsQEp9exnUdqLSAN-EA ಮೌಲ್ಯೀಕರಣ ಪರಿಸರ Apple M2 Max ಆಗಿದೆ, `bench` ಸಂರಚನೆ ದಾಸ್ತಾನು (ಪೂರ್ಣ ಲಿಂಕಿಂಗ್ ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ ಉತ್ತಮೀಕರಣ) ಬಳಸಿ ಪ್ರಜ್ಞಾಪದರ ಪರೀಕ್ಷೆ ನಡೆಸಲಾಗಿದೆ, ಎಲ್ಲಾ ಪಥಗಳು ನಿರ್ಧಾರಿತ ಫಲಿತಾಂಶ ಪರಿಶೋಧನೆ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಒಗ್ಗಟ್ಟಿಗೆ ಹೊಂದಿವೆ.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, ಸ್ತರಣೆ ದರ 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, ಸ್ತರಣೆ ದರ 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, ಸ್ತರಣೆ ದರ 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, ಸ್ತರಣೆ ದರ 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` ವೆಕ್ಟರ್ ಪಥ: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` ಸ್ಕೇಲರ್ ಪಥ: 3366.95 ns/op (ಸುಮಾರು 1.02 ಪಟ್ಟು ಹೆಚ್ಚಳ, ಪ್ರಧಾನವಾಗಿ ಮೆಮರಿ ರೈಟ್ ಬ್ಯಾಂಡ್‌ವಿಡ್ತ್‌ನಿಂದ ಪ್ರತಿಯಾದಿದೆ)
+W3jOohdhcjUlj-iT6stTyg ಸ್ಥಿರ ಮೆಮರಿ ಬಳಕೆ: 196608 B
+@bench.md/uk/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Оцінка продуктивності
+e_1dsQEp9exnUdqLSAN-EA Середовище тестування — Apple M2 Max; заміри виконано за конфігурацією `bench` (оптимізація для повного зв'язування). Усі шляхи пройшли верифікацію за контрольною сумою детермінованих результатів.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8,24 нс/оп, пропускна здатність 121,40 М оп/с
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4,75 нс/оп, пропускна здатність 210,72 М оп/с
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8,46 нс/оп, пропускна здатність 118,20 М оп/с
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3,08 нс/оп, пропускна здатність 324,28 М оп/с
+kTTTjsomZspSa-FlewKmzA Шлях `reset` (векторний): 3310,53 нс/оп
+VcV_xp6bcpCApA-k7Mnvlg Шлях `reset` (скалярний): 3366,95 нс/оп (посилення приблизно в 1,02 раза, обмежене передусім пропускною здатністю запису в пам'ять)
+W3jOohdhcjUlj-iT6stTyg Постійне використання пам'яті: 196608 Б
+@bench.md/gu/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # પ્રદર્શન મૂલ્યાંકન
+e_1dsQEp9exnUdqLSAN-EA મૂલ્યાંકન પર્યાવરણ Apple M2 Max છે; `bench` કન્ફિગ ફાઇલ વાપરીને (ફૂલ લિંકિંગ સક્રિય હોય ત્યારે ઑપ્ટિમાઇઝ થયેલ) વાસ્તવિક પરીક્ષણ કરવામાં આવ્યું છે, અને તમામ પાથ નિશ્ચિત પરિણામ ફિંગરપ્રિન્ટ ચકાસણીમાં સુસંગત છે.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, થ્રુપુટ 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, થ્રુપુટ 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, થ્રુપુટ 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, થ્રુપુટ 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` વેક્ટર પાથ: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` સ્કેલર પાથ: 3366.95 ns/op (લગભગ 1.02 ગણો સુધારો, મુખ્યત્વે મેમરી રાઇટ બેન્ડવિડ્થથી મર્યાદિત)
+W3jOohdhcjUlj-iT6stTyg સ્થિર મેમરી વપરાશ: 196608 B
+@bench.md/af/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Prestasie-evaluasie
+e_1dsQEp9exnUdqLSAN-EA Die toetseomgewende is Apple M2 Max, met die `bench` konfigurasiebestand (geoptimeer vir volledige skakel) in werklike toetse; alle paaie het 'n ooreenstemmende deterministiese verifikasievingserafdruk.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, deurset 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, deurset 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, deurset 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, deurset 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` vektorpad: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` skaarpad: 3366.95 ns/op (ongeveer 1.02× beter, hoofsaaklik beperk deur geheuen-skryfbandbreedte)
+W3jOohdhcjUlj-iT6stTyg Konstante geheuengebruik: 196608 B
+@bench.md/hr/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Procjena performansi
+e_1dsQEp9exnUdqLSAN-EA Okruženje za procjenu je Apple M2 Max; stvarno mjerenje izvedeno je pomoću konfiguracijske datoteke `bench` (optimizirano pri uključenoj potpunoj poveznici), pri čemu su svi putovi prošli provjeru dosljednosti otiska determinističkih rezultata.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8,24 ns/op, protok 121,40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4,75 ns/op, protok 210,72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8,46 ns/op, protok 118,20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3,08 ns/op, protok 324,28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` vektorski put: 3310,53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` skalarni put: 3366,95 ns/op (poboljšanje od otprilike 1,02×, prvenstveno ograničeno propusnošću upisa u memoriju)
+W3jOohdhcjUlj-iT6stTyg Konstantna potrošnja memorije: 196608 B
+@bench.md/sw/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Tathmini ya Utendaji
+e_1dsQEp9exnUdqLSAN-EA Mazingira ya tathmini ni Apple M2 Max, yaliyopimwa kwa kutumia faili ya usanidi `bench` (iliyoboreshwa wakati uunganishaji kamili unapowashwa); njia zote zimepitia uthibitishaji wa alama za matokeo ya uhakika zikiwa zinafanana.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, upitishaji 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, upitishaji 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, upitishaji 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, upitishaji 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA Njia ya vekta ya `reset`: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg Njia ya skeli ya `reset`: 3366.95 ns/op (imarisho la takriban mara 1.02, kinachoathiriwa hasa na upitishaji wa uandikaji wa kumbukumbu)
+W3jOohdhcjUlj-iT6stTyg Matumizi ya kumbukumbu yasiyobadilika: 196608 B
+@README.md/ga/fNbchD4tlO1QcW9VruYh_A
+6uspN0YuNiwG7VX5WCxJQQ # tinylfu
+FXQwzej2Cyj96pYCwf5-_A Scagadán ceadaigh minicíochta TinyLFU le meabhair sheasmhach, bunaithe ar dhráicheadh comhairim is-uaire, ar scagadán Bloom fogaitóra agus ar laghdú leathnú ciceach; déanann sé cur i ngleic le tráráil scana aonair le costas meabhair an-íseal agus méadaíonn sé ráta luaithhe ghearrthaisce.
+fGGjRktVmeO5qrrtTf0jdA Tacaíonn sé le rith i gcomhchaite gan leabharlann chaighdeánach; is féidir laghdú leathnú agus glanadh nialais a ghéarú le horduithe veictrúla [fearless_simd](https://crates.io/crates/fearless_simd), soláthraíonn [ihash](https://crates.io/crates/ihash) háiscíocht eochair bhunaidh, agus tá an cód go hiomlán saor ó chód neamhshábháilte.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+d43qQInY_dId-WEfcYtS-g # Taispeántas Úsáide
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+3mx7wx_h7iYUrLH2kAEWqg use tinylfu::TinyLfu;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+kRt5I0j4EjpGIjZkf53bhQ // A thosú ar an scagadán le thart ar 1024 einté ghníomhaigh.
+1xlq0Mnuc2ekEUoFqHpfLg let mut filter = TinyLfu::new(1024);
+elZXBeFhD8LnMkNFLS0tfA // Taifead na n-eochra teo go il-uar, na n-eochra fuar aon uair.
+PqUjOZ-L6MUSu8fERFzrTA for _ in 0..8 {
+75oXLsJfuRYjbrrypJKCDA filter.record_key(b"hot:profile");
+CLZZ34wYr1kApwE4TD6Hxg filter.record_key(b"cold:scan");
+Mz0y8YO0rkK6GXJ_JnkqSQ // Ceist faoi mhionmheas minicíochta aonair.
+-VY1K1VjJpD9pfmUxs_o9w let hot_est = filter.estimate_key(b"hot:profile");
+rwhOyaTLzh1bS-JwDcn4RA let cold_est = filter.estimate_key(b"cold:scan");
+mxy9jerdoup1RQBRWz2n_Q println!("hot={hot_est} cold={cold_est}");
+WkUj2erBhGjKE2DHyLA7IA // Ceadú amháin nuair atá minicíocht an tionscnaimh níos airde go díreach ná an einté atá á scaipeadh.
+w6GTIAScVXgOIf5wn_ui1Q println!(
+1pJsvdVbEqONoxz6X84i-w "admit hot over cold = {}",
+CJ9ELyYNBOY3guFYVK9aqw filter.admit_key(b"hot:profile", b"cold:scan")
+w6GTIAScVXgOIf5wn_ui1Q println!(
+SVf4un5kMkh9JEI3ZEG1Xw "admit cold over hot = {}",
+eZEByOUV-BQidHqmwASzNQ filter.admit_key(b"cold:scan", b"hot:profile")
+KZoiv_t5pFIqsqR7YDXkYw // Taifead baistí agus ceist baistí ar eochra réamh-háiscithe.
+edMVvzU2c1sUDJfu-QZXsA let hash_li = [11u64, 22, 33, 44, 11, 11];
+NSTpDV8B3Mco8MJr62pRog filter.record_batch(&hash_li);
+3AuF92ROXi_S50vnPYvoVQ let mut out = [0u8; 4];
+auAUNVdeCIVjod1f-2gl7A filter.estimate_batch(&hash_li[..4], &mut out);
+akt1IuTlrut_FNt44__qGQ println!("batch={out:?}");
+sX2ULi785yDEnq_OuEEZpg // Leathnó an dráicheadh trí orduithe veictrúla agus glan an scagadán fogaitóra.
+v8rOVDeGUoX4yirJbwQDxA filter.reset();
+-5MZxcf5o-UYB1MymR38mg println!("hot after reset = {}", filter.estimate_key(b"hot:profile"));
+VDUJU3lCnmtc_YK5WAxLpA println!("cold after reset = {}", filter.estimate_key(b"cold:scan"));
+ie8wSBr56Wk9Q216L6vprA println!("memory_bytes = {}", filter.memory_bytes());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Míniú na hArdráimse
+Hp1tA5MJhvYL-NONLrhAOw `TinyLfu::new`: a tharraingt go huathoibríoch leithid an dráicheadh, leathanas bit an fhogaitóra agus tairseach an leathnú, bunaithe ar mhéad na n-eochra teo atá san áireamh.
+9QQoU80Pxaf6zYMqvGCmYg `TinyLfu::with_params`: sonraigh leithid an dráicheadh, leathanas bit an fhogaitóra agus tairseach an laghdaithe go dhíreach; a chuimiú go huathoibríoch suas go bpiuise de dhá, agus láimhseáil chuí luach nialas nó paraiméad an-bheag; nuair atá leathanas bit an fhogaitóra nialas, scaoil scagadán an fhogaitóra, agus nuair atá an tairseach nialas, dún an leathnú uathoibríoch.
+cAZ0uxRJ3YA7QI_VFqsMRQ `record_hash`, `record_key`: taifead cuairt aonair agus tabhair an mionmheas minicíochta reatha sáthaigh ar ais.
+dKkh4SlTobqjsS1R6zFHxA `record_batch`: taifead eochra réamh-háiscithe i mbaistí, agus ar an bpath ghéar ilchríochta laistigh d'eatramh nach ngnóthaíonn an fuinneog laghdaithe.
+z9xo9S9oBio2nfUIUPnbIA `estimate_hash`, `estimate_key`: ceist faoi mhionmheas minicíochta reatha aonair.
+PQwbN6wpR08s8IFYboV6ew `estimate_batch`: ceist mhaistithe ar an mbealach ilchríochta faoi mhionmheas minicíochta réamhfhhréamh dhá ghearradh trasnúil.
+Zzt_kVtcl-TSMF7qQMGIag `admit_hash`, `admit_key`: tabhair fíor ar ais nuair atá minicíocht an tionscnaimh níos airde go díreach ná an einté atá á scaipeadh.
+SX-BmV6_zZQmxgMArhAvhQ `reset`: leathnó na gcuntairí dráicheadh go hiomlán le horduithe veictrúla, glan scagadán an fhogaitóra go nialas agus leathnó an chuntair samplála.
+JBTgRqp3wnouUj4lYO_CFg `clear`: glan an dráicheadh, scagadán an fhogaitóra agus an cuntair samplála go nialas.
+qjp1GAHLFdGlupZeRPg1Zg `memory_bytes`: tabhair slíodh báite de mheabhair ghearnáin a úsáideann an dráicheadh agus bufráin an fhogaitóra ar ais.
+8150OYis0ov3R2e6fBT3Yg # Príomhphointí an Dealraíochta
+MiggDt1F2DTrl-GCk0oVMw Úsáidtear cuntairí sáthaigh ceithre bhit do chuntas minicíochta, le teorainn uachtarach seasta de cúig ar a shé, chun monaipoibh fhadtéarmach eochra teo a chosc agus líon ba cheart mheabhair a choinneáil.
+RDAu8ENcEIxZu2HytDxFNA Pacálaítear ceithre shraith cuntairí laistigh gach bloic ocht bháite, agus tagann ceist agus nuashonrú aonair isteach sa líne ghearrthaisce chéanna, ag cur sraith bhailí de bháite le feiceáil taobh amuigh chun cabhrú leis an leathnú veictrúil.
+ovXBdRS7HlDHWNdmwX4Hhw Dún an scagadán fogaitóra eochra atá le feiceáil ar dtús, chun cosc a chur ar dháta scana aonuaire an phríomhdhráicheadh a ghalrú, agus glanóidh sé go nialas go comhionann le leathnú.
+rVKTUw3OYhB-wiZiFifqgA Tugtar an tréith `std` ar oscailt go réamhshocraithe chun tacar ordú veictrúil a aireamh go dinimiciúil; nuair a dhíbrítear an tréith réamhshocraithe, titear ar shlabhaird scalach shábháilte gan choinne, le hoiriúnú iomlán do chomhchaite gan leabharlann chaighdeánach.
+@bench.md/ug/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # ئىقتىدار باھالاش
+e_1dsQEp9exnUdqLSAN-EA باھالاش مۇھىتى Apple M2 Max بولۇپ، `bench` تەڭشەك ھۆججىتى (تولۇق باغلىنىش ئاچقاندا ئەلالاشتۇرۇلغان) ئارقىلىق ئەمەلىي سىناق ئېلىپ بېرىلدى؛ بارلىق يوللارنىڭ ناتىجىلىرى بەلگىلىك ناتىجە تەكشۈرۈش ئارقىلىق بارماق تۈگۈنى ماسلىقى دەلىللەندى.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`：8.24 ns/op، ئېقىم مىقدارى 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`：4.75 ns/op، ئېقىم مىقدارى 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`：8.46 ns/op، ئېقىم مىقدارى 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`：3.08 ns/op، ئېقىم مىقدارى 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` ۋېكتور يولى：3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` سكالار يولى：3366.95 ns/op (تەخمىنەن 1.02 ھەسسە ئۆستى، ئاساسلىقى ئىچكى ساقلىغۇچ يېزىش كەڭلىكى بىلەن چەكلەنگەن)
+W3jOohdhcjUlj-iT6stTyg تۇراقلىق ئىچكى ساقلىغۇچ ئىشلىتىلىشى：196608 B
+@bench.md/sr/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Оцена перформанси
+e_1dsQEp9exnUdqLSAN-EA Окружење за мерење: Apple M2 Max, коришћен конфигурациони фајл `bench` (оптимизовано за пуно линковање); сви путеви потврђени идентичним отисцима детерминистичких резултата.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, пропусност 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, пропусност 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, пропусност 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, пропусност 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` векторски пут: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` скаларни пут: 3366.95 ns/op (убрзање од ≈ 1,02×, првенствено ограничено пропусношћу писања у меморију)
+W3jOohdhcjUlj-iT6stTyg Константна меморијска потрошња: 196608 B
+@README.md/te/fNbchD4tlO1QcW9VruYh_A
+6uspN0YuNiwG7VX5WCxJQQ # tinylfu
+FXQwzej2Cyj96pYCwf5-_A స్థిర మెమొరీ TinyLFU ఫ్రీక్వెన్సీ అడ్మిషన్ ఫిల్టర్, Count-Min Sketch, Gatekeeper Bloom Filter మరియు దృష్టాంక అర్ధీకరణ క్షయం ఆధారంగా, అత్యల్ప మెమొరీ ఖర్చుతో ఏకసారి స్కాన్ ట్రాఫిక్‌ను అడ్డుకుని, కేష్ హిట్ రేటును పెంచుతుంది.
+fGGjRktVmeO5qrrtTf0jdA no_std పరిసరాలలో చలన సామర్థ్యం కలిగి ఉంది; అర్ధీకరణ క్షయం మరియు శూన్యీకరణ [fearless_simd](https://crates.io/crates/fearless_simd) వెక్టర్ ఇన్‌స్ట్రక్షన్ల ద్వారా వేగపరతూ ఉంటాయి, మూల కీ హాషు [ihash](https://crates.io/crates/ihash) ద్వారా అందించబడుతుంది, మొత్తం ప్రక్రియలో అప్రమాణిక కోడ్ లేదు.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+d43qQInY_dId-WEfcYtS-g # ఉపయోగ నిదర్శనం
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+3mx7wx_h7iYUrLH2kAEWqg use tinylfu::TinyLfu;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+kRt5I0j4EjpGIjZkf53bhQ // సుమారు 1024 సక్రియ అంశాలతో ఫిల్టర్‌ను ప్రారంభించండి.
+1xlq0Mnuc2ekEUoFqHpfLg let mut filter = TinyLfu::new(1024);
+elZXBeFhD8LnMkNFLS0tfA // హాట్ కీలను పలుసార్లు నమోదు చేయండి, కూల్ కీలను ఒకసారి నమోదు చేయండి.
+PqUjOZ-L6MUSu8fERFzrTA for _ in 0..8 {
+75oXLsJfuRYjbrrypJKCDA filter.record_key(b"hot:profile");
+CLZZ34wYr1kApwE4TD6Hxg filter.record_key(b"cold:scan");
+Mz0y8YO0rkK6GXJ_JnkqSQ // ఏకైక అంశం యొక్క ఫ్రీక్వెన్సీ అంచనాను అన్వేషించండి.
+-VY1K1VjJpD9pfmUxs_o9w let hot_est = filter.estimate_key(b"hot:profile");
+rwhOyaTLzh1bS-JwDcn4RA let cold_est = filter.estimate_key(b"cold:scan");
+mxy9jerdoup1RQBRWz2n_Q println!("hot={hot_est} cold={cold_est}");
+WkUj2erBhGjKE2DHyLA7IA // అభ్యర్థి ఫ్రీక్వెన్సీ తొలగించబడే అంశం కంటే కట్టడిగా ఎక్కువగా ఉన్నప్పుడు మాత్రమే అనుమతించండి.
+w6GTIAScVXgOIf5wn_ui1Q println!(
+1pJsvdVbEqONoxz6X84i-w "admit hot over cold = {}",
+CJ9ELyYNBOY3guFYVK9aqw filter.admit_key(b"hot:profile", b"cold:scan")
+w6GTIAScVXgOIf5wn_ui1Q println!(
+SVf4un5kMkh9JEI3ZEG1Xw "admit cold over hot = {}",
+eZEByOUV-BQidHqmwASzNQ filter.admit_key(b"cold:scan", b"hot:profile")
+KZoiv_t5pFIqsqR7YDXkYw // బ్యాచ్ నమోదు మరియు బ్యాచ్ అన్వేషణలో ముందుగా హాష్ చేసిన కీలను ఉపయ
+edMVvzU2c1sUDJfu-QZXsA let hash_li = [11u64, 22, 33, 44, 11, 11];
+NSTpDV8B3Mco8MJr62pRog filter.record_batch(&hash_li);
+3AuF92ROXi_S50vnPYvoVQ let mut out = [0u8; 4];
+auAUNVdeCIVjod1f-2gl7A filter.estimate_batch(&hash_li[..4], &mut out);
+akt1IuTlrut_FNt44__qGQ println!("batch={out:?}");
+sX2ULi785yDEnq_OuEEZpg // వెక్టర్ ఇన్‌స్ట్రక్షన్ల ద్వారా స్కెచ్‌ను అర్ధం చేసి గార్డియన్ ఫిల్టర్‌ను ఖాళీ చేస్తుంది.
+v8rOVDeGUoX4yirJbwQDxA filter.reset();
+-5MZxcf5o-UYB1MymR38mg println!("hot after reset = {}", filter.estimate_key(b"hot:profile"));
+VDUJU3lCnmtc_YK5WAxLpA println!("cold after reset = {}", filter.estimate_key(b"cold:scan"));
+ie8wSBr56Wk9Q216L6vprA println!("memory_bytes = {}", filter.memory_bytes());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ఇంటర్‌ఫేస్ వివరణ
+Hp1tA5MJhvYL-NONLrhAOw `TinyLfu::new`: అంచనా వేసిన హాట్ కీ విస్తృతి ప్రకారం స్కెచ్ వెడల్పు, గార్డియన్ బిట్ వెడల్పు మరియు అర్ధం చేయడం పరిమితిని ఆటోమేటిక్‌గా నిర్ధారిస్తుంది.
+9QQoU80Pxaf6zYMqvGCmYg `TinyLfu::with_params`: స్కెచ్ వెడల్పు, గార్డియన్ బిట్ వెడల్పు మరియు క్షయన పరిమితిని స్పష్టంగా నిర్దేశిస్తుంది; రెండు ఘాతానికి పైకి ఆటోమేటిక్‌గా రౌండ్‌చేసి, సున్నా లేదా అతి చిన్న పారామితులను సురక్షితంగా నిర్వహిస్తుంది; గార్డియన్ బిట్ వెడల్పు సున్నా అయినప్పుడు గార్డియన్ ఫిల్టరేషన్‌ను దాటవేస్తుంది, పరిమితి సున్నా అయినప్పుడు ఆటోమేటిక్ అర్ధం చేయడాన్ని ఆపివేస్తుంది.
+cAZ0uxRJ3YA7QI_VFqsMRQ `record_hash`, `record_key`: ఒకసారి యాక్సెస్‌ను నమోదు చేసి, సేచురేషన్ తర్వాత టిప్పని తరచుమేర అంచనాను మలుస్తుంది.
+dKkh4SlTobqjsS1R6zFHxA `record_batch`: ముందస్తు హ్యాషించిన కీలను బ్యాచ్‌గా నమోదు చేస్తుంది; క్షయన విండో ట్రిగ్గర్ అవలేని అంతరాల్లో ఇంటర్‌లీవ్డ్ ఫాస్ట్ పాత్‌ను అనుసరిస్తుంది.
+z9xo9S9oBio2nfUIUPnbIA `estimate_hash`, `estimate_key`: అంశం యొక్క టిప్పని తరచుమేర అంచనాను కనుగొంటుంది.
+PQwbN6wpR08s8IFYboV6ew `estimate_batch`: ఇంటర్‌లీవ్డ్ విధానంలో రెండు స్లైసుల ఓవర్‌లాపింగ్ ప్రీఫిక్స్ యొక్క తరచుమేర అంచనాను బ్యాచ్‌గా కనుగొంటుంది.
+Zzt_kVtcl-TSMF7qQMGIag `admit_hash`, `admit_key`: అభ్యర్థి తరచుమేర తొలగించిన అంశం కంటే కఠినంగా ఎక్కువ అయినప్పుడు నిజాన్ని మలుస్తుంది.
+SX-BmV6_zZQmxgMArhAvhQ `reset`: వెక్టర్ ఇన్‌స్ట్రక్షన్లను ఉపయోగించి స్కెచ్ కౌంటర్‌లను అంతా అర్ధం చేసి, గార్డియన్ ఫిల్టర్‌ను సున్నా చేసి సాంప్లె కౌంట్‌ను అర్ధం చేస్తుంది.
+JBTgRqp3wnouUj4lYO_CFg `clear`: స్కెచ్, గార్డియన్ ఫిల్టర్ మరియు సాంప్లె కౌంట్‌ను సున్నా చేస్తుంది.
+qjp1GAHLFdGlupZeRPg1Zg `memory_bytes`: స్కెచ్ మరియు గార్డియన్ బఫర్‌లు వాడే హీప్ మెమరీ బైట్‌ల సంఖ్యను మలుస్తుంది.
+8150OYis0ov3R2e6fBT3Yg # డిజైన్ ముఖ్యాంశాలు
+MiggDt1F2DTrl-GCk0oVMw తరచుమేర కౌంటింగ్‌కు నాలుగు బిట్ సేచురేటింగ్ కౌంటర్‌ను ఉపయోగిస్తుంది; పరిమితి పదిహేనకు స్థిరంగా ఉండటం వల్ల హాట్ కీల దీర్ఘకాలిక అధిపత్యం నివారించబడుతుంది మరియు అతి చిన్న మెమరీ వినియోగం నిలుపుబడుతుంది.
+RDAu8ENcEIxZu2HytDxFNA ప్రతి ఎనిమిది బైట్ బ్లాక్‌లో నాలుగు లైన్ల కౌంటర్‌లు ప్యాక్ చేయబడతాయి; ఒకసారి క్వెరీ మరియు అప్డేట్ ఒకే కేష్ లైన్‌లో జరుగుతాయి, వెక్టర్ అర్ధం చేయడానికి అనుకూలంగా బయటకు కాంటిగ్యుస్‌ బైట్ అరేని ప్రదర్శిస్తుంది.
+ovXBdRS7HlDHWNdmwX4Hhw గార్డియన్ ఫిల్టర్ మొదటిసారి కనిపించే కీలను అరెస్టు చేస్తుంది, వాన్-షాట్ స్కాన్ డేటా ప్రధాన స్కెచ్‌ను కాలుష్యం చేయకుండా నివారిస్తుంది, అర్ధం చేయడం సమయంలో సమకాలికంగా సున్నా చేస్తుంది.
+rVKTUw3OYhB-wiZiFifqgA స్థిరంగా `std` ఫీచర్‌ను యాక్టివ్‌గా ఉంచడం ద్వారా వెక్టర్ ఇన్‌స్ట్రక్షన్ సెట్‌ను డైనమిక్‌గా కనుగొంటుంది; డిఫాల్ట్ ఫీచర్‌లను బండ్ చేసిన తర్వాత ప్యూర్ సేఫ్ స్కాలార్ పాత్‌కు బాక్‌అప్ చేస్తుంది, నో-స్టాండ్‌లైబ్రరీ అంకేషన్‌కు పూర్తిగా సుసంగతంగా ఉంటుంది.
+@bench.md/gd/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Deuchainn coileanaidh
+e_1dsQEp9exnUdqLSAN-EA Chaidh an deuchainn a dhèanamh air Apple M2 Max, a' cleachdadh faidhle-rèiteachaidh `bench` (le ceangal làn airson leasachaidh). Chaidh a h-uile slighe a dhearbhadh le fingerprintan dearbhaidh toraidhean cinnteach a bha co-ionann.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, reata 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, reata 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, reata 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, reata 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA Slighe vectar `reset`: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg Slighe scalar `reset`: 3366.95 ns/op (àrdachadh mu 1.02 uair, air a bhacadh sa mhòr-chuid le leud-banna sgrìobhaidh cuimhne)
+W3jOohdhcjUlj-iT6stTyg Cleachdadh cuimhne cunbhalach: 196608 B
+@bench.md/tl/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Pagtatasa ng Pagganap
+e_1dsQEp9exnUdqLSAN-EA Ang kapaligiran ng pagtatasa ay Apple M2 Max, gamit ang `bench` na file ng konfigurasyon (naka-optimize habang naka-enable ang full linking) na nasukat, at ang lahat ng daan ay nakapasa sa deteryministikong pagsukat ng resulta na may magkakapare-parehong fingerprint.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, throughput 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, throughput 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, throughput 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, throughput 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` na daan ng vector: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` na daan ng scalar: 3366.95 ns/op (mga 1.02x na pagtaas, pangunahing limitado sa bandwidth ng pagsulat ng memory)
+W3jOohdhcjUlj-iT6stTyg Pantay na paggamit ng memoria: 196608 B
+@bench.md/am/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # የአፈጻጸም ግምገማ
+e_1dsQEp9exnUdqLSAN-EA የግምገማው አካባቢ Apple M2 Max ሲሆን፣ `bench` የትኩሳት ፋይልን (ሙሉ ሊንክ ሲያስነቃ ማመቻቸትን ሲኖር) በመጠቀም በተግባር ተፈትሷል፤ ሁሉም መንገዶች በወሰነኛ ውጤት ማረጋገጫ ፊንግር ማንነትን አረጋግጠዋል።
+g-GdtxXHwP4RaWskHp-C2A `record_hash`：8.24 ns/op፣ የማስተላለፍ ችሎታ 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`：4.75 ns/op፣ የማስተላለፍ ችሎታ 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`：8.46 ns/op፣ የማስተላለፍ ችሎታ 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`：3.08 ns/op፣ የማስተላለፍ ችሎታ 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` የቬክተር መንገድ：3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` የስካላር መንገድ：3366.95 ns/op（በግምት 1.02 እጥፍ ማሻሻያ፣ በዋናነት በሜሞሪ የጽሑፍ ባንድዊድብ ምክንያት የተገደበ）
+W3jOohdhcjUlj-iT6stTyg ቋሚ የሜሞሪ ጥቀም：196608 B
+@bench.md/sk/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Testovanie výkonu
+e_1dsQEp9exnUdqLSAN-EA Testovacie prostredie: Apple M2 Max. Skutočné merania sa vykonali s konfiguračným súborom `bench` (optimalizácia pri zapnutom úplnom prepojení). Všetky cesty prešli overením deterministických výsledkov so zhodnými otlačkami.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8,24 ns/op, priepustnosť 121,40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4,75 ns/op, priepustnosť 210,72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8,46 ns/op, priepustnosť 118,20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3,08 ns/op, priepustnosť 324,28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` – vektorová cesta: 3310,53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` – skalárna cesta: 3366,95 ns/op (zlepšenie cca 1,02×, obmedzené najmä šírkou pásma zápisu do pamäte)
+W3jOohdhcjUlj-iT6stTyg Konštantná spotreba pamäte: 196608 B
+@bench.md/bg/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Оценка на производителността
+e_1dsQEp9exnUdqLSAN-EA Средата за оценка е Apple M2 Max; използван е конфигурационният файл `bench` (оптимизация при включено пълно линкуване) за реални измервания. Всички пътеки са проверени чрез детерминирани резултати и пръстовите отпечатъци съвпадат.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, пропускателна способност 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, пропускателна способност 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, пропускателна способност 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, пропускателна способност 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` векторен път: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` скаларен път: 3366.95 ns/op (ускорение около 1.02 пъти, основно ограничено от пропускателната способност за запис в паметта)
+W3jOohdhcjUlj-iT6stTyg Константно използване на паметта: 196608 B
+@bench.md/eu/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Errendimendu-ebaluazioa
+e_1dsQEp9exnUdqLSAN-EA Ebaluazio-ingurunea Apple M2 Max bat da; `bench` konfigurazio-fitxategia erabiliz (estekak guztiz aktibatzean optimizatuta) egindako proba errealak dira, eta bide guztiek emaitza deterministen egiaztapen-hatz-marka berbera dute.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, 121.40 M op/s-ko zama-ahalmena
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, 210.72 M op/s-ko zama-ahalmena
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, 118.20 M op/s-ko zama-ahalmena
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, 324.28 M op/s-ko zama-ahalmena
+kTTTjsomZspSa-FlewKmzA `reset` bide bektoriala: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` bide eskalarra: 3366.95 ns/op (1.02 aldiz hobekuntza ingurukoa, batez ere memoriaren idazteko bandazabalaren muga dela eta)
+W3jOohdhcjUlj-iT6stTyg Memoria-erabilera konstantea: 196608 B
+@bench.md/gl/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Avaliación de rendemento
+e_1dsQEp9exnUdqLSAN-EA O entorno de avaliación é Apple M2 Max. As medicións reais fanse co perfil de configuración `bench` (optimización para ligazón completa activada); todos os camiños superaron a validación da pegada dos resultados deterministas.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, rendemento de 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, rendemento de 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, rendemento de 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, rendemento de 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA Camiño vectorial de `reset`: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg Camiño escalar de `reset`: 3366.95 ns/op (mellora de aproximadamente 1.02 veces, limitado principalmente polo ancho de banda de escritura de memoria)
+W3jOohdhcjUlj-iT6stTyg Consumo de memoria constante: 196608 B
+@bench.md/lt/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Našumo vertinimas
+e_1dsQEp9exnUdqLSAN-EA Vertinimo aplinka – Apple M2 Max, naudojant `bench` konfigūracijos failą (optimizavimas, kai įjungtas visavertis susiejimas). Visi keliai praėjo deterministinių rezultatų patvirtinimą su sutampančiais pirmtakais.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, našumas 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, našumas 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, našumas 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, našumas 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` vektorinis kelias: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` skaliarinis kelias: 3366.95 ns/op (padidėjimas maždaug 1.02 karto, daugiausia dėl atminties rašymo pralaidumo apribojimų)
+W3jOohdhcjUlj-iT6stTyg Pastovus atminties naudojimas: 196608 B
+@bench.md/hu/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Teljesítményértékelés
+e_1dsQEp9exnUdqLSAN-EA A tesztelési környezet Apple M2 Max, a méréseket a `bench` konfigurációs fájl (a teljes linkelés bekapcsolásával végzett optimalizálás) segítségével végeztük; az összes útvonal determinisztikus eredmény-ellenőrzéssel igazolta az ujjlenyomatok egyezését.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`：8,24 ns/op, átviteli sebesség 121,40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`：4,75 ns/op, átviteli sebesség 210,72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`：8,46 ns/op, átviteli sebesség 118,20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`：3,08 ns/op, átviteli sebesség 324,28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` vektoros útvonal: 3310,53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` skaláris útvonal: 3366,95 ns/op (kb. 1,02-szeres javulás; ezt főként a memória írási sávszélessége korlátozza)
+W3jOohdhcjUlj-iT6stTyg Állandó memóriaigény: 196608 B
+@bench.md/cy/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Asesu perfformiad
+e_1dsQEp9exnUdqLSAN-EA Yr amgylchedd asesu yw Apple M2 Max; mesuriwyd y rhifau gan ddefnyddio'r ffeil gosodiadau `bench` (optimeiddigedig ar gyfer cysylltiadau llawn), a gwnaed pob llwybr basio gwerthusiad canlyniadau pendant gyda ffingrigau cyson.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, cynnyrch 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, cynnyrch 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, cynnyrch 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, cynnyrch 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA Llwybr fector `reset`: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg Llwybr sgalar `reset`: 3366.95 ns/op (gwellhad o tua 1.02 gwaith, yn bennaf wedi'i gyfyngu gan ledled band ysgrifennu cof)
+W3jOohdhcjUlj-iT6stTyg Defnydd cof cyson: 196608 B
+@bench.md/as/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # পৰিৱৰ্ধন পৰীক্ষণ
+e_1dsQEp9exnUdqLSAN-EA পৰীক্ষণ পৰিৱেশ Apple M2 Max, `bench` কনফিগাৰেচন ফাইল ব্যৱহাৰ কৰি (সম্পূৰ্ণ লিংক সক্ষম কৰিলে পৰিৱৰ্ধিত) প্ৰকৃত জোখ, সকলো পথ নিৰ্ণায়ক ফলাফল প্ৰমাণীকৰণত মূৰ্ডৰং একে।
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, প্ৰবাহ 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, প্ৰবাহ 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, প্ৰবাহ 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, প্ৰবাহ 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` ভেক্টৰ পথ: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` স্কেলাৰ পথ: 3366.95 ns/op (প্ৰায় 1.02 গুণ বৃদ্ধি, মূলত স্মৃতি লেখা ব্যান্ডৱিথৰে সীমিত)
+W3jOohdhcjUlj-iT6stTyg স্থিৰ স্মৃতি ব্যৱহাৰ: 196608 B
+@bench.md/si/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # කාර්යසාධන ඇගයීම
+e_1dsQEp9exnUdqLSAN-EA ඇගයීම Apple M2 Max පරිගණකයක සිදු කරන ලද අතර, `bench` වින්යාස ගොනුව (සම්පූර්ණ සබැඳිකරණය සක්‍රිය කළ විට ප්‍රශස්තිකරණය කරන ලද) භාවිතයෙන් සැබෑ මනිම් සිදු කරන ලදී. සියලු මාර්ග සඳහා නියතිත ප්‍රතිඵල විශ්ලේෂණ ෆිංගර්ප්‍රින්ට් එකම බව තහවුරු කර ඇත.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, ප්‍රවාහන 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, ප්‍රවාහන 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, ප්‍රවාහන 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, ප්‍රවාහන 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` වෙක්ටර් මාර්ගය: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` ස්කේලර් මාර්ගය: 3366.95 ns/op (වේගය දළ වශයෙන් 1.02 ගුණයකින් වැඩිදියුණු, ප්‍රධාන වශයෙන් මතක ලියා ඇති පටුපථයෙන් සීමා වී ඇත)
+W3jOohdhcjUlj-iT6stTyg ස්ථිර මතක භාවිතය: 196608 B
+@bench.md/et/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Tootsuse hindamine
+e_1dsQEp9exnUdqLSAN-EA Hindamiskeskkonnaks oli Apple M2 Max, kasutades `bench`-konfiguratsioonifaili (optimeeritud täieliku linkimise korral) tehtud praktilisi mõõtmisi; kõik teed kontrolliti deterministlike tulemuste sõrmejälje konsistentsuse põhjal.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, läbilaskevõime 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, läbilaskevõime 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, läbilaskevõime 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, läbilaskevõime 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset`-vektoritee: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset`-skalaartee: 3366.95 ns/op (ligikaudu 1.02-kordne paranemine, peamiselt mälukirjutamise läbilaskevõimest tingitud piirangute tõttu)
+W3jOohdhcjUlj-iT6stTyg Konstantne mälukasutus: 196608 B
+@bench.md/be/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Ацэнка прадукцыйнасці
+e_1dsQEp9exnUdqLSAN-EA Сяроддзя ацэнкі — Apple M2 Max; вымярэнні праведзены з канфігурацыйным файлам `bench` (аптымізацыя пры ўключанай поўнай сувязі). Усе шляхі прайшлі праверку адбіткаў дэтэрмінаваных вынікаў на адпаведнасць.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 нс/апер., прапускная здольнасць 121.40 М апер./с
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 нс/апер., прапускная здольнасць 210.72 М апер./с
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 нс/апер., прапускная здольнасць 118.20 М апер./с
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 нс/апер., прапускная здольнасць 324.28 М апер./с
+kTTTjsomZspSa-FlewKmzA `reset` — вектарны шлях: 3310.53 нс/апер.
+VcV_xp6bcpCApA-k7Mnvlg `reset` — скалярны шлях: 3366.95 нс/апер. (паляпшэнне прыкладна ў 1.02 разы, асноўнае абмежаванне — прапускная здольнасць запісу ў памяць)
+W3jOohdhcjUlj-iT6stTyg Пастаяннае спажыванне памяці: 196608 Б
+@bench.md/or/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # କାର୍ଯ୍ୟଦକ୍ଷତା ମୂଲ୍ୟାୟନ
+e_1dsQEp9exnUdqLSAN-EA ମୂଲ୍ୟାୟନ ପରିବେଶ ହେଉଛି Apple M2 Max, `bench` କନଫିଗରେସନ୍ ଫାଇଲ୍ ବ୍ୟବହାର କରି (ସମ୍ପୂର୍ଣ୍ଣ ଲିଙ୍କିଂ ସମୟ ଅପ୍ଟିମାଇଜେସନ୍ ସକ୍ରିୟ) ବାସ୍ତବ ପରୀକ୍ଷଣ କରାଯାଇଛି, ସମସ୍ତ ପାଥ୍ ନିର୍ଦ୍ଧାରିତ ଫଳାଫଳ ଯାଞ୍ଚ ମାଧ୍ୟମରେ ଫିଙ୍ଗରପ୍ରିଣ୍ଟ୍ ସମାନ ରହିଛି।
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, ଥ୍ରୁପୁଟ୍ 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, ଥ୍ରୁପୁଟ୍ 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, ଥ୍ରୁପୁଟ୍ 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, ଥ୍ରୁପୁଟ୍ 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` ଭେକ୍ଟର ପାଥ୍: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` ସ୍କେଲାର ପାଥ୍: 3366.95 ns/op (ପ୍ରାୟ 1.02 ଗୁଣ ଉନ୍ନତି, ମୁଖ୍ୟତଃ ମେମୋରି ଲେଖା ବ୍ୟାଣ୍ଡୱିଡ୍‌ଥ୍ ଦ୍ୱାରା ସୀମିତ)
+W3jOohdhcjUlj-iT6stTyg ସ୍ଥିର ମେମୋରି ବ୍ୟବହାର: 196608 B
+@bench.md/ku/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Nirxandina performansê
+e_1dsQEp9exnUdqLSAN-EA Hawîrdora nirxandinê Apple M2 Max e; bi pelçîqeya `bench` (bi çakkirinê dema girêdana tevahî tê vekirin) pîvanên rastîn hatin kirin, û hemû rêç wekhevîya fingerprintê ya encamên diyarker piştrast kirin.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, kapasîte 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, kapasîte 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, kapasîte 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, kapasîte 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA Rêça vektorî ya `reset`: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg Rêça skalerî ya `reset`: 3366.95 ns/op (nêzîkî 1.02 caran baştir; bi taybetî ji ber sînordariya bandwidtha nivîsandina bîrê)
+W3jOohdhcjUlj-iT6stTyg Destwerdana bîrê ya sabît: 196608 B
+@bench.md/my/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # စွမ်းဆောင်ရည် အကဲခတ်မှု
+e_1dsQEp9exnUdqLSAN-EA အကဲခတ်မှုပတ်ဝန်းကျင်မှာ Apple M2 Max ကို အသုံးပြုထားပြီး `bench` ကွန်ဖီဂျာဖိုင် (full link ဖွင့်ထားသောအခါ အကောင်းဆုံးပြုလုပ်ထား) ဖြင့် လက်တွေ့စမ်းသပ်ထားသည်။ လမ်းကြောင်းအားလုံးကို deterministic result check ဖြင့် fingerprint တစ်ထပ်တည်းဖြစ်ကြောင်း အတည်ပြုထားသည်။
+g-GdtxXHwP4RaWskHp-C2A `record_hash`：8.24 ns/op၊ throughput 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`：4.75 ns/op၊ throughput 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`：8.46 ns/op၊ throughput 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`：3.08 ns/op၊ throughput 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` vector လမ်းကြောင်း：3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` scalar လမ်းကြောင်း：3366.95 ns/op (1.02 ဆခန့် မြင့်တက်မှုရှိပြီး၊ အဓိကအားဖြင့် memory write bandwidth ကြောင့် ကန့်သတ်ခံရသည်)
+W3jOohdhcjUlj-iT6stTyg တည်ငြိမ်သော memory footprint：196608 B
+@bench.md/mk/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Перформанси
+e_1dsQEp9exnUdqLSAN-EA Оценувачката средина е Apple M2 Max, користејќи ја конфигурацијата `bench` (со оптимизација при вклучено целосно поврзување), потврдено со реални мерења; сите патеки се потврдени преку детерминистички отпечатоци на резултатите.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, проток 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, проток 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, проток 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, проток 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` векторска патека: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` скаларна патека: 3366.95 ns/op (зголемување од околу 1.02 пати, главно ограничено од пропускот за запишување во меморијата)
+W3jOohdhcjUlj-iT6stTyg Константна мемориска зафатнина: 196608 B
+@bench.md/sq/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Vlerësimi i performancës
+e_1dsQEp9exnUdqLSAN-EA Mjedisi i vlerësimit është Apple M2 Max; testi u krye me skedarin e konfigurimit `bench` (optimizuar për lidhjen e plotë). Të gjitha rrugët kanë kaluar verifikimin e rezultateve deterministe me gishta identikë.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, fluksi 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, fluksi 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, fluksi 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, fluksi 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA Rruga vektoriale e `reset`: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg Rruga skalarë e `reset`: 3366.95 ns/op (rritje rreth 1.02×, kryesisht e kufizuar nga gjerësia e brezit të shkrimit në memorie)
+W3jOohdhcjUlj-iT6stTyg Përdorim konstant i memories: 196608 B
+@README.md/ml/fNbchD4tlO1QcW9VruYh_A
+6uspN0YuNiwG7VX5WCxJQQ # tinylfu
+FXQwzej2Cyj96pYCwf5-_A സ്ഥിര മെമറി ഫുട്‌പ്രിന്റുള്ള TinyLFU ഫ്രീക്വൻസി അഡ്മിഷൻ ഫിൽട്ടർ; കൗണ്ടിംഗ്-മിനിംം സ്കെറ്റ്ച്ച്, ഗേറ്റ്കീപ്പർ ബ്ലൂം ഫിൽട്ടർ, കാലിക ഹാഫ്-ഡികേയ് എന്നിവ അടിസ്ഥാനമാക്കി, അത്യന്തം കുറഞ്ഞ മെമറി ഓവർഹെഡിൽ സിംഗിൾ-സ്കാൻ ട്രാഫിക് റോക്കുകയും കാഷ് ഹിട് റേറ്റ് വർദ്ധിപ്പിക്കുകയും ചെയ്യുന്നു.
+fGGjRktVmeO5qrrtTf0jdA നോ-സ്റ്റാൻഡേർഡ്-ലിബ്രറി പരിസ്ഥിതിയിൽ പ്രവർത്തനം പിന്തുണയ്ക്കുന്നു; ഹാഫ്-ഡികേയും ക്ലിയറും [fearless_simd](https://crates.io/crates/fearless_simd) വെക്ടർ ഇൻസ്ട്രക്ഷൻസ് വഴി ഹ്രസ്വമാക്കുന്നു, പ്രിമിറ്റീവ് കീ ഹാഷ് [ihash](https://crates.io/crates/ihash) വഴി നൽകുന്നു, മുഴുവൻ പ്രക്രിയയിലും അസേഫ് കോഡ് ഒഴിവാക്കുന്നു.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+d43qQInY_dId-WEfcYtS-g # ഉപയോഗദർശനം
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+3mx7wx_h7iYUrLH2kAEWqg use tinylfu::TinyLfu;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+kRt5I0j4EjpGIjZkf53bhQ // ഏകദേശം 1024 സാക്രീയ എൻട്രികൾക്ക് അനുസരിച്ച് ഫിൽട്ടർ ഇൻഷ്യലൈസ് ചെയ്യുന്നു.
+1xlq0Mnuc2ekEUoFqHpfLg let mut filter = TinyLfu::new(1024);
+elZXBeFhD8LnMkNFLS0tfA // ഹോട്ട് കീകൾ പലതവണ റെക്കോർഡ് ചെയ്യുക, കോൾഡ് കീകൾ ഒരിക്കൽ റെക്കോർഡ് ചെയ്യുക.
+PqUjOZ-L6MUSu8fERFzrTA for _ in 0..8 {
+75oXLsJfuRYjbrrypJKCDA filter.record_key(b"hot:profile");
+CLZZ34wYr1kApwE4TD6Hxg filter.record_key(b"cold:scan");
+Mz0y8YO0rkK6GXJ_JnkqSQ // ഒരു ഇറ്റത്തിന്റെ ഫ്രീക്വൻസി എസ്റ്റിമേറ്റ് ക്വെറി ചെയ്യുക.
+-VY1K1VjJpD9pfmUxs_o9w let hot_est = filter.estimate_key(b"hot:profile");
+rwhOyaTLzh1bS-JwDcn4RA let cold_est = filter.estimate_key(b"cold:scan");
+mxy9jerdoup1RQBRWz2n_Q println!("hot={hot_est} cold={cold_est}");
+WkUj2erBhGjKE2DHyLA7IA // കൈംഡിഡേറ്റ് ഫ്രീക്വൻസി റീപ്ലേസ് ചെയ്യപ്പെടുന്ന ഇറ്റത്തേക്കാൾ കർശനമായി കൂടുതലായാൽ മാത്രം അഡ്മിറ്റ് ചെയ്യുക.
+w6GTIAScVXgOIf5wn_ui1Q println!(
+1pJsvdVbEqONoxz6X84i-w "admit hot over cold = {}",
+CJ9ELyYNBOY3guFYVK9aqw filter.admit_key(b"hot:profile", b"cold:scan")
+w6GTIAScVXgOIf5wn_ui1Q println!(
+SVf4un5kMkh9JEI3ZEG1Xw "admit cold over hot = {}",
+eZEByOUV-BQidHqmwASzNQ filter.admit_key(b"cold:scan", b"hot:profile")
+KZoiv_t5pFIqsqR7YDXkYw // പ്രീ-ഹാഷ് ചെയ്ത കീകൾ ബാച്ച് റെക്കോർഡും ബാച്ച് ക്വെറിയും.
+edMVvzU2c1sUDJfu-QZXsA let hash_li = [11u64, 22, 33, 44, 11, 11];
+NSTpDV8B3Mco8MJr62pRog filter.record_batch(&hash_li);
+3AuF92ROXi_S50vnPYvoVQ let mut out = [0u8; 4];
+auAUNVdeCIVjod1f-2gl7A filter.estimate_batch(&hash_li[..4], &mut out);
+akt1IuTlrut_FNt44__qGQ println!("batch={out:?}");
+sX2ULi785yDEnq_OuEEZpg // വെക്ടർ ഇൻസ്ട്രക്ഷൻസ് വഴി സ്കെറ്റ്ച്ച് ഹാഫ് ചെയ്ത് ഗേറ്റ്കീപ്പർ ഫിൽട്ടർ ക്ലിയർ ചെയ്യുക.
+v8rOVDeGUoX4yirJbwQDxA filter.reset();
+-5MZxcf5o-UYB1MymR38mg println!("hot after reset = {}", filter.estimate_key(b"hot:profile"));
+VDUJU3lCnmtc_YK5WAxLpA println!("cold after reset = {}", filter.estimate_key(b"cold:scan"));
+ie8wSBr56Wk9Q216L6vprA println!("memory_bytes = {}", filter.memory_bytes());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ഇന്റർഫേസ് വിവരണം
+Hp1tA5MJhvYL-NONLrhAOw `TinyLfu::new`: പ്രതീക്ഷിക്കുന്ന ഹോട്ട് കീ സ്കെയിലിനനുസരിച്ച് സ്കെറ്റ്ച്ച് വീഡ്ത്ത്, ഗേറ്റ്കീപ്പർ ബിറ്റ് വീഡ്ത്ത്, ഹാഫ് ത്രെഷോൾഡ് എന്നിവ ഓട്ടോമാറ്റിക്കമായി കണക്കാക്കുന്നു.
+9QQoU80Pxaf6zYMqvGCmYg `TinyLfu::with_params`: സ്കെറ്റ്ച്ച് വീഡ്ത്ത്, ഗേറ്റ്കീപ്പർ ബിറ്റ് വീഡ്ത്ത്, ഡികേ ത്രെഷോൾഡ് എന്നിവ പ്രത്യേകമായി നൽകുന്നു; ഓട്ടോമാറ്റിക്കമായി 2-ന്റെ പവറിൽ അപ്പർ റൗണ്ടുപ്പ് ചെയ്ത് പൂജ്യമോ അതിയ്ക്കുറഞ്ഞ പാരാമീറ്ററുകളോ സുരക്ഷിതമായി കൈകാര്യം ചെയ്യുന്നു; ഗേറ്റ്കീപ്പർ ബിറ്റ് വീഡ്ത്ത് പൂജ്യമെങ്കിൽ ഗേറ്റ്കീപ്പർ ഫിൽട്ടറിംഗ് ഒഴിവാക്കുന്നു, ത്രെഷോൾഡ് പൂജ്യമെങ്കിൽ ഓട്ടോ-ഹാഫിംഗ് ഓഫ് ചെയ്യുന്നു.
+cAZ0uxRJ3YA7QI_VFqsMRQ `record_hash`, `record_key`: ഒറ്റ ആക്സസ് റെക്കോർഡ് ചെയ്ത് സതുറേഷൻ ശേഷമുള്ള നിലവിലെ ഫ്രീക്വൻസി എസ്റ്റിമേറ്റ് തിരിച്ചേർക്കുന്നു.
+dKkh4SlTobqjsS1R6zFHxA `record_batch`: പ്രീ-ഹാഷ് ചെയ്ത കീകൾ ബാച്ച് റെക്കോർഡ് ചെയ്യുന്നു; ഡികേ വിൻഡോ ത്രിഗർ ചെയ്യാത്ത അന്തരങ്ങളിൽ ഇന്റർലീവ്ഡ് ഫാസ്റ്റ് പാത്ത് ഉപയോഗിക്കുന്നു.
+z9xo9S9oBio2nfUIUPnbIA `estimate_hash`, `estimate_key`: ഒരു ഇറ്റത്തിന്റെ നിലവിലെ ഫ്രീക്വൻസി എസ്റ്റിമേറ്റ് ക്വെറി ചെയ്യുന്നു.
+PQwbN6wpR08s8IFYboV6ew `estimate_batch`: ഇന്റർലീവ്ഡ് രീതിയിൽ രണ്ട് സിലിസിന്റെ ഓവർലാപ്പിംഗ് പ്രീഫിക്സിന്റെ ഫ്രീക്വൻസി എസ്റ്റിമേറ്റ് ബാച്ച് ക്വെറി ചെയ്യുന്നു.
+Zzt_kVtcl-TSMF7qQMGIag `admit_hash`, `admit_key`: കൈംഡിഡേറ്റ് ഫ്രീക്വൻസി റീപ്ലേസ് ചെയ്യപ്പെടുന്ന ഇറ്റത്തേക്കാൾ കർശനമായി കൂടുതലായാൽ true തിരിച്ചുനൽകുന്നു.
+SX-BmV6_zZQmxgMArhAvhQ `reset`: വെക്ടർ ഇൻസ്ട്രക്ഷൻസ് ഉപയോഗിച്ച് സ്കെറ്റ്ച്ച് കൗണ്ടറുകൾ ഒരുപോലെ ഹാഫ് ചെയ്യുന്നു, ഗേറ്റ്കീപ്പർ ഫിൽട്ടർ പൂജ്യമാക്കുന്നു, സാമ്പിളിംഗ് കൗണ്ട് ഹാഫ് ചെയ്യുന്നു.
+JBTgRqp3wnouUj4lYO_CFg `clear`: സ്കെറ്റ്ച്ച്, ഗേറ്റ്കീപ്പർ ഫിൽട്ടർ, സാമ്പിളിംഗ് കൗണ്ട് എന്നിവ പൂജ്യമാക്കുന്നു.
+qjp1GAHLFdGlupZeRPg1Zg `memory_bytes`: സ്കെറ്റ്ച്ചും ഗേറ്റ്കീപ്പർ ബഫറും എടുക്കുന്ന ഹീപ്പ് മെമറി ബൈറ്റ് എണ്ണം തിരിച്ചേർക്കുന്നു.
+8150OYis0ov3R2e6fBT3Yg # ഡിസൈൻ പ്രധാനബിന്ദുക്കൾ
+MiggDt1F2DTrl-GCk0oVMw ഫ്രീക്വൻസി കൗണ്ടിംഗ് 4-ബിറ്റ് സതുറേറ്റഡ് കൗണ്ടറുകൾ ഉപയോഗിക്കുന്നു; മേൽപരിധി സ്ഥിരമായി പതിഞ്ച്, ഹോട്ട് കീകൾ ദീർഘകാലം മോണോപ്പോളൈസ് ചെയ്യുന്നത് തടഞ്ഞുകൊണ്ട് അതിയ്ക്കുറഞ്ഞ മെമറി ഉപയോഗം നിലനിർത്തുന്നു.
+RDAu8ENcEIxZu2HytDxFNA ഓരോ 8-ബൈറ്റ് ബ്ലോക്കിലും നാല് കൗണ്ടർ ലൈനുകൾ പേക്ക് ചെയ്യുന്നു; ഒറ്റ ക്വെറിയും അപ്ഡേറ്റും ഒരേ കാഷ് ലൈനിൽ ഉൾപ്പെടുന്നു; അതേസമയം പുറത്തേക്ക് തുടർച്ചയായ ബൈറ്റ് അറേയായി പ്രതിഷ്ഠിച്ചിരിക്കുന്നു, ഇത് വെക്ടർ ഹാഫിംഗുമായി പൊരുത്തപ്പെടുന്നു.
+ovXBdRS7HlDHWNdmwX4Hhw ഗേറ്റ്കീപ്പർ ഫിൽട്ടർ ആദ്യമായി പ്രത്യക്ഷപ്പെടുന്ന കീകൾ റോക്കുന്നു, ഒരൊറ്റ സ്കാൻ ഡാറ്റ പ്രധാന സ്കെറ്റ്ച്ചിനെ മലിനപ്പെടുത്തുന്നത് തടയുന്നു; ഹാഫിംഗിനിടയിൽ സിംക്ലോണിസിലി പൂജ്യമാക്കുന്നു.
+rVKTUw3OYhB-wiZiFifqgA ഡൈനമിക്കലി വെക്ടർ ഇൻസ്ട്രക്ഷൻ സെറ്റ് ഡിടെക്റ്റ് ചെയ്യാൻ `std` ഫീച്ചർ ഡിഫോൾട്ടായി ഓൺ ആണ്; ഡിഫോൾട്ട് ഫീച്ചറുകൾ ഓഫ് ചെയ്താൽ പൂർണ്ണ സേഫ് സ്കാലർ പാതിലേക്ക് ബാക്ക്‌ഫാൾ ചെയ്യുന്നു, നോ-സ്റ്റാൻഡേർഡ്-ലിബ്രറി പരിസ്ഥിതിയോട് പൂർണ്ണമായി കൂടിപോകുന്നു.
+@bench.md/ky/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Өндүрүмдүүлүктү баалоо
+e_1dsQEp9exnUdqLSAN-EA Баалоо чөйрөсү Apple M2 Max, `bench` конфигурациясы (толук шилтеме активдештирилгенде оптималдаштырылган) менен практикалык өлчөө жүргүзүлгөн, бардык жолдор детерминисттик натыйжалардын хэш-изгиси дал келишинен өткөн.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, өткөрүмдүүлүк 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, өткөрүмдүүлүк 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, өткөрүмдүүлүк 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, өткөрүмдүүлүк 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` вектордук жолу: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` скалярдык жолу: 3366.95 ns/op (болжол менен 1.02 эсе жакшырган, негизинен эстутумга жазуу өткөрүмдүүлүгү менен чектелген)
+W3jOohdhcjUlj-iT6stTyg Туруктуу эстутум сарптоосу: 196608 B
+@bench.md/mn/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Гүйцэтгэлийн үнэлгээ
+e_1dsQEp9exnUdqLSAN-EA Үнэлгээний орчин нь Apple M2 Max бөгөөд `bench` тохиргооны файлаар (бүрэн холболтыг идэвхжүүлсэн үед оновчлосон) бодитоор хэмжсэн. Бүх замын хувьд тодорхойлогдсон үр дүний шалгах гарын үсгээр ижил болохыг баталгаажуулсан.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, дамжуулах хэмжээ 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, дамжуулах хэмжээ 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, дамжуулах хэмжээ 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, дамжуулах хэмжээ 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` векторын зам: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` скалярын зам: 3366.95 ns/op (ойролцоогоор 1.02 дахин хурдассан, голчлон санах ойн бичлэгийн өргөн зурвасаар хязгаарлагдсан)
+W3jOohdhcjUlj-iT6stTyg Тогтмол санах ойн хэрэглээ: 196608 B
+@bench.md/tg/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Арзёбии самаранокӣ
+e_1dsQEp9exnUdqLSAN-EA Муҳити арзёбӣ Apple M2 Max аст. Санҷиши амалӣ бо файли танзимоти `bench` (ҳангоми фаъол кардани пайвасткунии пурра беҳбуд дода мешавад) анҷом дода шудааст; ҳамаи роҳҳо тавассути санҷиши амголи натиҷаҳои детерминистӣ тасдиқ гардиданд.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, ҳаҷми коркард 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, ҳаҷми коркард 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, ҳаҷми коркард 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, ҳаҷми коркард 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA Роҳи вектории `reset`: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg Роҳи скалярии `reset`: 3366.95 ns/op (тақрибан 1.02 баробар беҳтар, асосан аз ҷиҳати паҳнои банди навиштани хотира маҳдуд)
+W3jOohdhcjUlj-iT6stTyg Истеъмоли доимии хотира: 196608 B
+@bench.md/ne/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # कार्यसम्पादन मूल्याङ्कन
+e_1dsQEp9exnUdqLSAN-EA मूल्याङ्कन वातावरण Apple M2 Max हो, `bench` कन्फिगरेसन फाइल (पूरा लिङ्किङ सक्रिय गर्दा अनुकूलनसहित) प्रयोग गरी वास्तविक परीक्षण गरिएको हो; सबै पथहरू निश्चित परिणामको भेरिफिकेसन फिङ्गरप्रिन्टद्वारा मेल खाने पुष्टि भएको छ।
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, थ्रुपुट 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, थ्रुपुट 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, थ्रुपुट 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, थ्रुपुट 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` भेक्टर पथ: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` स्केलर पथ: 3366.95 ns/op (लगभग 1.02 गुणा सुधार, मुख्यतया मेमोरी राइट ब्यान्डविड्थद्वारा सीमित)
+W3jOohdhcjUlj-iT6stTyg स्थिर मेमोरी उपयोग: 196608 B
+@bench.md/lv/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Veiktspējas novērtējums
+e_1dsQEp9exnUdqLSAN-EA Novērtējuma vide ir Apple M2 Max, izmantojot `bench` konfigurācijas failu (optimizēts, iekļaujot pilno saiti) pēc faktiskiem testiem; visi ceļi ir apstiprināti ar deterministisku rezultātu pārbaudes summu.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, caurlaides spēja 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, caurlaides spēja 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, caurlaides spēja 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, caurlaides spēja 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` vektoru ceļš: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` skalārais ceļš: 3366.95 ns/op (apmēram 1,02 reizes ātrāk, galvenokārt ierobežots ar atmiņas pierakstīšanas joslas platumu)
+W3jOohdhcjUlj-iT6stTyg Nemainīgais atmiņas patēriņš: 196608 B
+@bench.md/hy/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Արդյունավետության չափում
+e_1dsQEp9exnUdqLSAN-EA Թեստավորման միջավայրը՝ Apple M2 Max, օգտագործելով `bench` կարգավորումների ֆայլը (լրիվ կապերի դեպքում օպտիմալացված)՝ կատարվել են իրական չափումներ, բոլոր ուղիները հաստատվել են որոշակի արդյունքների մատնագրի համապատասխանությամբ։
+g-GdtxXHwP4RaWskHp-C2A `record_hash`՝ 8.24 ns/op, արտադրողականություն՝ 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`՝ 4.75 ns/op, արտադրողականություն՝ 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`՝ 8.46 ns/op, արտադրողականություն՝ 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`՝ 3.08 ns/op, արտադրողականություն՝ 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` վեկտորային ուղի՝ 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` սկալյար ուղի՝ 3366.95 ns/op (մոտ 1.02 անգամ ավելի արագ, հիմնականում սահմանափակված հիշողության գրման թողունակությամբ)
+W3jOohdhcjUlj-iT6stTyg Հաստատուն հիշողության զբաղվածություն՝ 196608 B
+@bench.md/km/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # ការវាយតម្លៃសមត្ថភាព
+e_1dsQEp9exnUdqLSAN-EA បរិយាកាសវាយតម្លៃគឺ Apple M2 Max ប្រើឯកសារកំណត់ `bench` (បង្អាស់ពេលបើក full link) វាស់វែងពិត ផ្លូវទាំងអស់ផ្ទៀងផ្ទាត់ fingerprint លទ្ធផលកំណត់បានដូចគ្នា។
+g-GdtxXHwP4RaWskHp-C2A `record_hash`៖ 8.24 ns/op អត្រាចរន្ត 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`៖ 4.75 ns/op អត្រាចរន្ត 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`៖ 8.46 ns/op អត្រាចរន្ត 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`៖ 3.08 ns/op អត្រាចរន្ត 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA ផ្លូវវិចិត្រ `reset`៖ 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg ផ្លូវស្តាស្កាលែ `reset`៖ 3366.95 ns/op (លើកប្រហែល 1.02 ដង កំណត់ដោយ bandwidth សរសេរមេម៉ូរី)
+W3jOohdhcjUlj-iT6stTyg ការប្រើមេម៉ូរីថេរ៖ 196608 B
+@bench.md/sl/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Merjenja zmogljivosti
+e_1dsQEp9exnUdqLSAN-EA Merjeno v okolju Apple M2 Max s konfiguracijsko datoteko `bench` (optimizacija za polno povezovanje); vse poti so preverjene z determinističnimi rezultati in enakovrednimi prstnimi odtiski.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8,24 ns/op, pretok 121,40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4,75 ns/op, pretok 210,72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8,46 ns/op, pretok 118,20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3,08 ns/op, pretok 324,28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` – vektorska pot: 3310,53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` – skalarna pot: 3366,95 ns/op (izboljšava približno 1,02-kratna, omejena predvsem s pasovno širino pomnilniškega zapisa)
+W3jOohdhcjUlj-iT6stTyg Stalna poraba pomnilnika: 196608 B
+@bench.md/az/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Performans qiymətləndirməsi
+e_1dsQEp9exnUdqLSAN-EA Qiymətləndirmə mühiti Apple M2 Max olub, `bench` konfiqurasiya faylından (bütün linkləmə aktivləşdirildikdə optimallaşdırılmış) istifadə edilməklə real sınaq aparılmış, bütün yollar deterministik nəticə barmaq izinin uyğunluq yoxlamasından keçmişdir.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, məhsuldarlıq 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, məhsuldarlıq 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, məhsuldarlıq 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, məhsuldarlıq 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` vektor yolu: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` skalyar yolu: 3366.95 ns/op (təxminən 1.02 dəfə artım; əsas məhdudlaşdırıcı amil yaddaşa yazma ötürmə qabiliyyətidir)
+W3jOohdhcjUlj-iT6stTyg Daimi yaddaş tutumu: 196608 B
+@bench.md/tt/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Җитештерүчәнлекне бәяләү
+e_1dsQEp9exnUdqLSAN-EA Бәяләү мохите — Apple M2 Max, `bench` көйләү файлы (тулы сылтамалар кабылганда оптимизация) белән чын үлчәүдә барлык юллар да детерминистик нәтиҗәләрнең контрол-имзасы буенча тикшерелде һәм туры килде.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, үткәрүчәнлек 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, үткәрүчәнлек 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, үткәрүчәнлек 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, үткәрүчәнлек 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` вектор юлы: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` скаляр юлы: 3366.95 ns/op (~1.02 тапкыр яхшыру, нигездә хәтергә язу үткәрүчәнлеге белән чикләнгән)
+W3jOohdhcjUlj-iT6stTyg Даими хәтер куллануы: 196608 B
+@bench.md/ka/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # წარმადობის შეფასება
+e_1dsQEp9exnUdqLSAN-EA შეფასების გარემოა Apple M2 Max; გამოყენებულია `bench` კონფიგურაციის ფაილი (ოპტიმიზაცია სრული ბმების ჩართვისას) რეალური ტესტირებისთვის; ყველა გზა გაიარა დეტერმინისტული შედეგების ვერიფიკაციით, ფინგერპრინტების თანხვედრით.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, გამტარუნარიანობა 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, გამტარუნარიანობა 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, გამტარუნარიანობა 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, გამტარუნარიანობა 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset`-ის ვექტორული გზა: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset`-ის სკალარული გზა: 3366.95 ns/op (დაახლოებით 1.02-ჯერ გაუმჯობესება, ძირითადად მეხსიერებაში წერის გამტარუნარიანობით შეზღუდულია)
+W3jOohdhcjUlj-iT6stTyg მუდმივი მეხსიერების დაკავება: 196608 B
+@bench.md/is/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Afköstmatsmát
+e_1dsQEp9exnUdqLSAN-EA Mæliumhverfið er Apple M2 Max, mælt með `bench`-stillingarskránni (optímið þegar fullt tenging er kveikt). Allar leiðir hafa verið staðfærðar með sömu ákveðnum niðurstöðufingraförum.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, afköst 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, afköst 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, afköst 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, afköst 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` vektorleið: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` skalarleið: 3366.95 ns/op (bata um u.þ.b. 1,02 sinnum, aðallega takmarkað af minnisskrifbandbreidd)
+W3jOohdhcjUlj-iT6stTyg Fast minnisnotkun: 196608 B
+@bench.md/ckb/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # هاتەڵگرتنی کارایی
+e_1dsQEp9exnUdqLSAN-EA ژووری پێوانە Apple M2 Max یە، بە فایل ڕێکخراوی `bench` (بۆ باشکردن کاتێک بەستنی تەواو چالاکە) ڕەوتکراوە، هەموو ڕێڕەوەکان لە ڕێی ئیمزەی ڕاستیکردنەوەی ئەنجامە دیاریکراوەکانەوە تۆمار کراون و یەکسانە.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`：8.24 ns/op، ڕەوڵە 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`：4.75 ns/op، ڕەوڵە 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`：8.46 ns/op، ڕەوڵە 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`：3.08 ns/op، ڕەوڵە 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` ڕێڕەوی ڤێکتۆری: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` ڕێڕەوی سکیلاری: 3366.95 ns/op (بەرزبوونەوەی نەزیکی 1.02 جار، سەرەکی بە ڕوونی نووسینی بیرکار سنووردارە)
+W3jOohdhcjUlj-iT6stTyg بەکارهێنانی هەمیشەییی بیرکار: 196608 B
+@bench.md/eo/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Rendimentmezurado
+e_1dsQEp9exnUdqLSAN-EA La mezurmedio estas Apple M2 Max, kun la `bench`-agordfajlo (optimumigita por plena ligado); ĉiuj vojoj pasis determinisman kontrolon de rezultoj kun kongruaj fingrospuroj.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, trapaso 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, trapaso 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, trapaso 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, trapaso 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` vektora vojo: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` skalarvojo: 3366.95 ns/op (pliigo de proksimume 1.02-obla, ĉefe limigita de la memori-skriva bendlargeco)
+W3jOohdhcjUlj-iT6stTyg Konstanta memori-uzo: 196608 B
+@bench.md/nn/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # Prestasjonsmåling
+e_1dsQEp9exnUdqLSAN-EA Testmiljøet er Apple M2 Max. Målinga er gjennomført med `bench`-konfigurasjonsfila (optimalisert ved full lenking). Alle rutene er verifiserte med deterministiske resultat og identiske fingeravtrykk.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, gjennomstrøyming 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, gjennomstrøyming 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`: 8.46 ns/op, gjennomstrøyming 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`: 3.08 ns/op, gjennomstrøyming 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset`-vektorveg: 3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset`-skalarveg: 3366.95 ns/op (forbetring på omtrent 1.02 gonger, hovudsakleg avgrensa av minneskrivebandbreidd)
+W3jOohdhcjUlj-iT6stTyg Konstant minnebruk: 196608 B
+@bench.md/lo/YvCndeZMCYGNqKZBd6WO3g
+hSPAURM6WzjoR7hZLeSyMA # ການວັດແທກປະສິດທິພາບ
+e_1dsQEp9exnUdqLSAN-EA ສະພາບແວດລ້ອມການວັດແທກແມ່ນ Apple M2 Max, ໃຊ້ໄຟລ໌ການຕັ້ງຄ່າ `bench` (ເປີດການເພີ່ມປະສິດທິພາບເວລາເຊື່ອມຕໍ່ແບບເຕັມຮູບແບບ) ວັດແທກຕົວຈິງ, ທຸກເສັ້ນທາງຜ່ານການກວດສອບຜົນລັບແບບກຳນົດແນ່ນອນ ລາຍນິ້ວມືທີ່ກົງກັນ.
+g-GdtxXHwP4RaWskHp-C2A `record_hash`: 8.24 ns/op, ອັດຕາການປະມວນຜົນ 121.40 M op/s
+H0nshwEy-JFOn5skhPFang `estimate_hash`: 4.75 ns/op, ອັດຕາການປະມວນຜົນ 210.72 M op/s
+uyHQ8AHYmhrH8AAd2Sgvpw `admit_hash`：8.46 ns/op，ອັດຕາການຜ່ານ 118.20 M op/s
+Q-opxRuGRaSf6HVr0VUREw `estimate_batch`：3.08 ns/op，ອັດຕາການຜ່ານ 324.28 M op/s
+kTTTjsomZspSa-FlewKmzA `reset` ເສັ້ນທາງ vector：3310.53 ns/op
+VcV_xp6bcpCApA-k7Mnvlg `reset` ເສັ້ນທາງ scalar：3366.95 ns/op（ປັບປຸງດີຂຶ້ນປະມານ 1.02 ເທົ່າ，ສ່ວນໃຫຍ່ຖືກຈຳກັດໂດຍແບນວິດການຂຽນຫນ່ວຍຄວາມຈຳ）
+W3jOohdhcjUlj-iT6stTyg ການໃຊ້ຫນ່ວຍຄວາມຈຳຄົງທີ່：196608 B
+@README.md/mn/fNbchD4tlO1QcW9VruYh_A
+6uspN0YuNiwG7VX5WCxJQQ # tinylfu
+FXQwzej2Cyj96pYCwf5-_A Тогтмол санах ойтой TinyLFU давтамжийн элсэлтийн шүүлтүүр нь тооллын хамгийн бага ноорог, хаалгач Bloom шүүлтүүр болон үечилсэн хагаслалтын бууралт дээр суурилж, маш бага санах ойн зардлаар нэг удаагийн скан хийх урсгалыг зогсоож, кэшийн хэвийн авалтыг нэмэгдүүлнэ.
+fGGjRktVmeO5qrrtTf0jdA Стандарт номын сангүй орчинд ажиллахыг дэмжинэ, хагаслалтын бууралт болон тэглэлтийг [fearless_simd](https://crates.io/crates/fearless_simd) вектор заавраар хурдасгаж, анхны түлхүүрийн хэшийг [ihash](https://crates.io/crates/ihash) өгнө, бүх хугацаанд аюулгүй бус кодгүй.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+d43qQInY_dId-WEfcYtS-g # Хэрэглэх жишээ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+3mx7wx_h7iYUrLH2kAEWqg use tinylfu::TinyLfu;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+kRt5I0j4EjpGIjZkf53bhQ // Шүүлтүүрийг ойролцоогоор 1024 идэвхтэй зүйлээр эхлүүлнэ.
+1xlq0Mnuc2ekEUoFqHpfLg let mut filter = TinyLfu::new(1024);
+elZXBeFhD8LnMkNFLS0tfA // Халуун түлхүүрийг олон удаа, хүйтэн түлхүүрийг нэг удаа бүртгэнэ.
+PqUjOZ-L6MUSu8fERFzrTA for _ in 0..8 {
+75oXLsJfuRYjbrrypJKCDA filter.record_key(b"hot:profile");
+CLZZ34wYr1kApwE4TD6Hxg filter.record_key(b"cold:scan");
+Mz0y8YO0rkK6GXJ_JnkqSQ // Нэг зүйлийн давтамжийн үнэлгээг асууна.
+-VY1K1VjJpD9pfmUxs_o9w let hot_est = filter.estimate_key(b"hot:profile");
+rwhOyaTLzh1bS-JwDcn4RA let cold_est = filter.estimate_key(b"cold:scan");
+mxy9jerdoup1RQBRWz2n_Q println!("hot={hot_est} cold={cold_est}");
+WkUj2erBhGjKE2DHyLA7IA // Зөвхөн нэр дэвшигчийн давтамж хасагдсан зүйлээс хатуу өндөр байхад л зөвшөөрнө.
+w6GTIAScVXgOIf5wn_ui1Q println!(
+1pJsvdVbEqONoxz6X84i-w "admit hot over cold = {}",
+CJ9ELyYNBOY3guFYVK9aqw filter.admit_key(b"hot:profile", b"cold:scan")
+w6GTIAScVXgOIf5wn_ui1Q println!(
+SVf4un5kMkh9JEI3ZEG1Xw "admit cold over hot = {}",
+eZEByOUV-BQidHqmwASzNQ filter.admit_key(b"cold:scan", b"hot:profile")
+KZoiv_t5pFIqsqR7YDXkYw // Бөөнөөр бичих ба бөөнөөр асуух урьдчилан хэшлэсэн түлхүүр.
+edMVvzU2c1sUDJfu-QZXsA let hash_li = [11u64, 22, 33, 44, 11, 11];
+NSTpDV8B3Mco8MJr62pRog filter.record_batch(&hash_li);
+3AuF92ROXi_S50vnPYvoVQ let mut out = [0u8; 4];
+auAUNVdeCIVjod1f-2gl7A filter.estimate_batch(&hash_li[..4], &mut out);
+akt1IuTlrut_FNt44__qGQ println!("batch={out:?}");
+sX2ULi785yDEnq_OuEEZpg // Вектор зааврыг ашиглан скетчийг хагаслаж, хаалгач шүүлтүүрийг цэвэрлэнэ.
+v8rOVDeGUoX4yirJbwQDxA filter.reset();
+-5MZxcf5o-UYB1MymR38mg println!("hot after reset = {}", filter.estimate_key(b"hot:profile"));
+VDUJU3lCnmtc_YK5WAxLpA println!("cold after reset = {}", filter.estimate_key(b"cold:scan"));
+ie8wSBr56Wk9Q216L6vprA println!("memory_bytes = {}", filter.memory_bytes());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Интерфейсийн тодорхойлолт
+Hp1tA5MJhvYL-NONLrhAOw `TinyLfu::new`: хүлээгдэж буй халуун түлхүүрийн хэмжээгээр скетчийн өргөн, хаалгачны битийн өргөн ба хагаслах босгыг автоматаар тооцоолно.
+9QQoU80Pxaf6zYMqvGCmYg `TinyLfu::with_params`: скетчийн өргөн, хаалгачны битийн өргөн ба задралын босгыг шууд зааж, хоёрын зэрэгт автоматаар дээш дугуйруулж, тэг буюу хэт бага параметрийг аюулгүйгээр зохицуулна; хаалгачны битийн өргөн тэг үед хаалгачны шүүлтүүрийг алгасч, босго тэг үед автомат хагаслалтыг хаана.
+cAZ0uxRJ3YA7QI_VFqsMRQ `record_hash`, `record_key`: нэг удаагийн хандалтыг бүртгэж, ханалтад хүрсэн одоогийн давтамжийн тооцооллыг буцаана.
+dKkh4SlTobqjsS1R6zFHxA `record_batch`: урьдчилан хэшлэсэн түлхүүрүүдийг багцаар бүртгэж, бууралтын цонх идэвхжихгүй байгаа интервалд сүлжсэн хурдан замаар явна.
+z9xo9S9oBio2nfUIUPnbIA `estimate_hash`, `estimate_key`: нэг зүйлийн одоогийн давтамжийн тооцооллыг асууна.
+PQwbN6wpR08s8IFYboV6ew `estimate_batch`: сүлжсэн аргаар хоёр зүсэлтийн давхцаж буй угтварын давтамжийн тооцооллыг багцаар асууна.
+Zzt_kVtcl-TSMF7qQMGIag `admit_hash`, `admit_key`: нэр дэвшигчийн давтамж нь хасагдах зүйлээс хатуу өндөр байхад үнэнийг буцаана.
+SX-BmV6_zZQmxgMArhAvhQ `reset`: вектор зааврыг ашиглан скичийн тоолуурыг жигд хагаслаж, хаалгач шүүлтүүрийг тэглэж, дээжлэлтийн тоолуурыг хагаслана.
+JBTgRqp3wnouUj4lYO_CFg `clear`: скич, хаалгач шүүлтүүр, дээжлэлтийн тоог тэглэнэ.
+qjp1GAHLFdGlupZeRPg1Zg `memory_bytes`: скич болон хаалгачийн буферт эзлэгдсэн овоолгын санах ойн байтын тоог буцаана.
+8150OYis0ov3R2e6fBT3Yg # Дизайны гол санаанууд
+MiggDt1F2DTrl-GCk0oVMw Давтамжийн тоололд дөрвөн битийн ханалтын тоолуур ашигладаг бөгөөд дээд хязгаар нь арван таваар тогтоогдсон тул халуун түлхүүр удаан хугацаанд ноёрхохоос сэргийлж, санах ойн хэрэглээг маш бага байлгана.
+RDAu8ENcEIxZu2HytDxFNA Найман байтын блок бүрт дөрвөн эгнээ тоолуурыг багцлан, нэг удаагийн асуулга болон шинэчлэлт нэг кэшийн мөрөнд багтахын зэрэгцээ гадаад талд тасралтгүй байтын массив хэлбэрээр үзүүлж вектор хагаслалттай нийцүүлнэ.
+ovXBdRS7HlDHWNdmwX4Hhw Хаалгач шүүлтүүр анх удаа гарч ирсэн түлхүүрийг барьж, нэг удаагийн скан хийх өгөгдөл үндсэн скичийг бохирдуулахаас сэргийлэх бөгөөд хагаслах үед синхроноор тэглэнэ.
+rVKTUw3OYhB-wiZiFifqgA `std` онцлогийг анхдагчаар асааж вектор зааврын багцыг динамикаар илрүүлэх бөгөөд анхдагч онцлогийг хаасан үед цэвэр аюулгүй скаляр зам руу буцаж, стандарт номын сангүй орчинтой бүрэн нийцнэ.
+@README.md/tg/fNbchD4tlO1QcW9VruYh_A
+6uspN0YuNiwG7VX5WCxJQQ # tinylfu
+FXQwzej2Cyj96pYCwf5-_A Филтри қабули басомади TinyLFU бо хотираи доимӣ, ки бар пояи скитчи ҳадди ақали ҳисобкунӣ, филтри Блуми дарвозабон ва коҳиши даврии дукарата сохта шудааст ва бо хароҷоти хеле ками хотира ҷараёни якбораи сканкуниро бозмедорад ва самаранокии кэшро баланд мебардорад.
+fGGjRktVmeO5qrrtTf0jdA Дар муҳитҳои бе китобхонаи стандартӣ кор карданро дастгирӣ мекунад, коҳиши дукарата ва сифркунӣ тавассути фармонҳои вектории [fearless_simd](https://crates.io/crates/fearless_simd) тезонида мешаванд, ҳаши калиди аслӣ аз ҷониби [ihash](https://crates.io/crates/ihash) таъмин карда мешавад, дар тамоми раванд ҳеҷ коди номуайянӣ нест.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+d43qQInY_dId-WEfcYtS-g # Намоиши истифода
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+3mx7wx_h7iYUrLH2kAEWqg use tinylfu::TinyLfu;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+kRt5I0j4EjpGIjZkf53bhQ // Филтрро бо тақрибан 1024 унсури фаъол оғоз кунед.
+1xlq0Mnuc2ekEUoFqHpfLg let mut filter = TinyLfu::new(1024);
+elZXBeFhD8LnMkNFLS0tfA // Калиди гармро чанд маротиба сабт кунед, калиди хунукро як маротиба сабт кунед.
+PqUjOZ-L6MUSu8fERFzrTA for _ in 0..8 {
+75oXLsJfuRYjbrrypJKCDA filter.record_key(b"hot:profile");
+CLZZ34wYr1kApwE4TD6Hxg filter.record_key(b"cold:scan");
+Mz0y8YO0rkK6GXJ_JnkqSQ // Баҳодиҳии басомади як унсурро дархост кунед.
+-VY1K1VjJpD9pfmUxs_o9w let hot_est = filter.estimate_key(b"hot:profile");
+rwhOyaTLzh1bS-JwDcn4RA let cold_est = filter.estimate_key(b"cold:scan");
+mxy9jerdoup1RQBRWz2n_Q println!("hot={hot_est} cold={cold_est}");
+WkUj2erBhGjKE2DHyLA7IA // Танҳо вақте қабул карда мешавад, ки басомади номзад аз унсури аз рақобат баромада қатъан баландтар бошад.
+w6GTIAScVXgOIf5wn_ui1Q println!(
+1pJsvdVbEqONoxz6X84i-w "admit hot over cold = {}",
+CJ9ELyYNBOY3guFYVK9aqw filter.admit_key(b"hot:profile", b"cold:scan")
+w6GTIAScVXgOIf5wn_ui1Q println!(
+SVf4un5kMkh9JEI3ZEG1Xw "admit cold over hot = {}",
+eZEByOUV-BQidHqmwASzNQ filter.admit_key(b"cold:scan", b"hot:profile")
+KZoiv_t5pFIqsqR7YDXkYw // Сабти дастаҷамъӣ ва дархости дастаҷамъии калидҳои пешакӣ ҳешшуда.
+edMVvzU2c1sUDJfu-QZXsA let hash_li = [11u64, 22, 33, 44, 11, 11];
+NSTpDV8B3Mco8MJr62pRog filter.record_batch(&hash_li);
+3AuF92ROXi_S50vnPYvoVQ let mut out = [0u8; 4];
+auAUNVdeCIVjod1f-2gl7A filter.estimate_batch(&hash_li[..4], &mut out);
+akt1IuTlrut_FNt44__qGQ println!("batch={out:?}");
+sX2ULi785yDEnq_OuEEZpg // Бо дастурҳои векторӣ скетчро ним карда, филтри дарвонбонро тоза мекунад.
+v8rOVDeGUoX4yirJbwQDxA filter.reset();
+-5MZxcf5o-UYB1MymR38mg println!("hot after reset = {}", filter.estimate_key(b"hot:profile"));
+VDUJU3lCnmtc_YK5WAxLpA println!("cold after reset = {}", filter.estimate_key(b"cold:scan"));
+ie8wSBr56Wk9Q216L6vprA println!("memory_bytes = {}", filter.memory_bytes());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Тавсифи интерфейс
+Hp1tA5MJhvYL-NONLrhAOw `TinyLfu::new`: аз рӯи андозаи интизори калидҳои гарм ба таври худкор паҳнои эскиро, паҳнои битии дарбон ва ҳадди тақсим ба дуро ҳисоб мекунад.
+9QQoU80Pxaf6zYMqvGCmYg `TinyLfu::with_params`: паҳнои эскиро, паҳнои битии дарбон ва ҳадди коҳишро ба таври возеҳ муайян мекунад, ба таври худкор ба қудрати ду ба боло мудаввар мекунад ва қиматҳои сифр ё параметрҳои хеле хурдро бехатар коркард мекунад; агар паҳнои битии дарбон сифр бошад, аз филтри дарбон мегузарад, агар ҳадд сифр бошад, тақсими худкори ба дуро хомӯш мекунад.
+cAZ0uxRJ3YA7QI_VFqsMRQ `record_hash`、`record_key`：дастрасии яккаратаро сабт карда, баҳодиҳии ҷории басомади баъд аз сершавиро бармегардонад.
+dKkh4SlTobqjsS1R6zFHxA `record_batch`：калидҳои пеш аз ҳеш сабтшударо ба таври дастаӣ сабт мекунад; дар фосилаҳое, ки тирезаи коҳиш фаъол нашудааст, роҳи тези ҳамгирошударо истифода мебарад.
+z9xo9S9oBio2nfUIUPnbIA `estimate_hash`、`estimate_key`：баҳодиҳии ҷории басомадро барои як ҷузъ дархост мекунад.

@@ -5747,3 +5747,64 @@ suQ7wkQLwoDh6mWLP0QWNA `top_li()`：ទិញមក slice នៃ hot keys និ
 HGrdIVd4CFrtEAv04mTvwA `min_top_count()`：ទិញមក count ទាបបំផុតនៃ min-heap ដែលពេញ ទិញមកសូរនៅពេលមិនពេញ ឬអតិបរមាជាសូរ
 V_ubmReschXuWZVe1qKMBw `clear()`：បំបាត់ bucket table Top-K និងស្ថានភាព random source
 9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`：ទិញមក capacity byte ថេរនៃ bucket table និង Top-K slot មិនរាប់បញ្ចូល byte ដែលមានអត្តបទ នៃ hot keys ដែលបានរក្សាទុក
+@README.md/ta/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` சூழலுக்கான நிலையான நினைவகத்தில் இயங்கும் ஹாட்-கீ டிராக்கர், HeavyKeeper அதிவேகச் சிதைவு அல்காரிதத்தைச் செயல்படுத்துகிறது.
+Ef9-0XmFtgBJn229DH99Mw நிலையான அளவிலான SoA பக்கெட் அட்டவணையில் கைரேகைகளையும் எண்ணிக்கைகளையும் சேமித்து, வரம்புள்ள மினிமம் ஹீப்புடன் Top-K-ஐ பராமரிக்கிறது; குளிர்ந்த கீகள் எழுதும்போது ஹீப் ஒதுக்கீடு பூஜ்யம்.
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) மூலம் தொகுப்பு சிதைவு மற்றும் தொகுப்பு மதிப்பீட்டை விரைவுபடுத்துகிறது; ஹாஷ் கணக்கீட்டுக்கு [ihash](https://crates.io/crates/ihash) பயன்படுத்தப்படுகிறது.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # அம்சங்கள்
+124f-9z7Wz-hRfnVGx4cyA நிலையான நினைவகப் பயன்பாடு: பக்கெட் அட்டவணை `fp_li` மற்றும் `count_li` என தனித்தனியாக சேமிக்கப்படுகிறது; அட்டவணைக் கொள்ளளவும் Top-K ஸ்லாட்டுகளும் உருவாக்கும்போதே தீர்மானிக்கப்படுகின்றன
+3O_iMJ86Ov4IsP7SiV91tQ அதிவேகச் சிதைவு: தொகுப்பு நேரத்தில் நிலையான-புள்ளி அட்டவணைத் தேடலால் சிதைவு நிகழ்தகவு கணக்கிடப்படுகிறது; உள்ளமைந்த நிர்ணயவாத `xorshift64*` போலி-சீரற்ற மூலம் உள்ளது; இயக்க நேரத்தில் மிதவை-புள்ளி கணக்கீடு இல்லை
+y7imxlPzu-JiGE9uE6TJoA குளிர்ந்த கீக்களுக்கு பூஜ்ய ஒதுக்கீடு: கீ வரம்புள்ள மினிமம் ஹீப்பில் நுழையும்போது அல்லது மாற்றப்படும்போது மட்டுமே கீ பைட்டுகளின் நகல் ஒதுக்கப்படுகிறது
+Mq-tHg0yE2YI1-taZmIUag போர்ட்டபிள் வெக்டரைசேஷன்: `fearless_simd` மூலம் தொகுதி அரை-அழிவு சிதைவு மற்றும் தொகுதி அதிர்வெண் மதிப்பீட்டைச் செயல்படுத்துகிறது, `std` முடக்கப்பட்டால் தானாகவே ஸ்கேலர் செயலாக்கத்திற்கு பின்வாங்குகிறது
+3xkZ1VWd2lOTZxPHjOUiHg பூஜ்ய பாதுகாப்பற்ற குறியீடு: முழுக்க முழுக்க பாதுகாப்பான Rust-இல் எழுதப்பட்டது, எல்லை மீறிய அளவுருக்கள் தானாகவே கிளாம்ப் செய்யப்படுகின்றன, பேனிக் தூண்டப்படுவதில்லை
+d43qQInY_dId-WEfcYtS-g # பயன்பாட்டு டெமோ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // நிலையான அட்டவணை கொள்ளளவு, குவியல் வாசல் மற்றும் ஒற்றை-விசை மதிப்பீட்டு மதிப்பை வெளியிடுகிறது
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // முன்கணக்கிடப்பட்ட ஹாஷ்களின் தொகுப்பை தொகுதியாக மதிப்பிடுகிறது
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // எண்ணிக்கை மதிப்பின் இறங்கு வரிசையில் ஹாட் விசைகளை வெளியிடுகிறது
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // முழுவதையும் அரை-அழிவு செய்து, காலி செய்து மீண்டும் பயன்படுத்துகிறது
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # இடைமுக விளக்கம்
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: குறிப்பிட்ட Top-K வரம்பு, வாளி அகலம் மற்றும் வரிசைகளின் எண்ணிக்கையுடன் ஒரு டிராக்கரை உருவாக்குகிறது; அகலமும் வரிசைகளின் எண்ணிக்கையும் தானாகவே கிளாம்ப் செய்யப்படுகின்றன, அகலம் இரண்டின் அடுக்காக மேல்நோக்கி முழுமையாக்கப்படுகிறது
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: இயல்புநிலை L1 உள்ளிருப்பு உள்ளமைவைப் பயன்படுத்தி டிராக்கரை உருவாக்குகிறது
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: ஹாஷைக் கணக்கிட்டு ஒரு முறை சாவி தோன்றியதைப் பதிவு செய்து, தற்போதைய மதிப்பிடப்பட்ட அதிர்வெண்ணைத் திருப்பித் தருகிறது
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: முன்கணிக்கப்பட்ட ஹாஷைப் பயன்படுத்தி சாவி தோன்றியதைப் பதிவு செய்கிறது; Top-K-க்குள் நுழையக்கூடிய சாத்தியம் இருந்தால் மட்டுமே சிறிய ஹீப்பை அணுகுகிறது
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: வாளி அட்டவணை எண்ணிக்கையை மட்டுமே புதுப்பிக்கிறது, Top-K ஹீப்பைத் தொடுவதில்லை
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: சாவியின் தற்போதைய மதிப்பிடப்பட்ட அதிர்வெண்ணைத் திருப்பித் தருகிறது
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: முன்கணிக்கப்பட்ட ஹாஷின் அடிப்படையில் மதிப்பிடப்பட்ட அதிர்வெண்ணைத் திருப்பித் தரும்
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: பொதுவான முன்னொட்டு வரம்பிற்குள் ஹாஷ் அதிர்வெண்களை திசையன்வாக்கப்பட்ட முறையில் தொகுதியாக மதிப்பிடும்
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: `fearless_simd` ஐப் பயன்படுத்தி வாளி எண்ணிக்கைகளையும் Top-K எண்ணிக்கைகளையும் ஒட்டுமொத்தமாக வலப்புறம் நகர்த்தி பாதியாக்கி, பூஜ்ஜியமான உருப்படிகளை அகற்றும்
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: ஒப்பீட்டு சரிபார்ப்பிற்கான ஸ்கேலார் குறிப்பு செயலாக்கத்தின் ஒட்டுமொத்த அரைச்சிதைவு
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: மதிப்பிடப்பட்ட அதிர்வெண்ணின் இறங்கு வரிசையில் அமைக்கப்பட்ட பிரபல திறவுகளின் வெட்டுத்துண்டு மற்றும் எண்ணிக்கையைத் திருப்பித் தரும்
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: நிரம்பிய மின்ஹீப்பின் குறைந்தபட்ச எண்ணிக்கையைத் திருப்பித் தரும்; நிரம்பவில்லை அல்லது உச்சவரம்பு பூஜ்ஜியமாக இருந்தால் பூஜ்ஜியத்தைத் திருப்பித் தரும்
+V_ubmReschXuWZVe1qKMBw `clear()`: வாளி அட்டவணை, Top-K மற்றும் சீரற்ற மூல நிலையை அழிக்கும்
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: வாளி அட்டவணை மற்றும் Top-K இடங்களின் நிலையான பைட் கொள்ளளவைத் திருப்பித் தரும்; தக்கவைக்கப்பட்ட பிரபல திறவுகளின் மாறுபடும் நீள பைட் உள்ளடக்கத்தை இது உள்ளடக்காது

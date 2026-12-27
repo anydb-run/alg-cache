@@ -8383,3 +8383,299 @@ R7otsf5NcOPpiY6IcfdYRg [fastrand](https://crates.io/crates/fastrand) স্য�
 PjA0Cbc8gAVkjdN0rHpQ9w # পটভূমি
 6hnOSso16b0f0Hrh4FDdnw 1966 সালে László Bélády সর্বোত্তম ক্যাশ এলিমিনেশন স্ট্র্যাটেজি MIN/OPT প্রস্তাব করেন: ভবিষ্যতে সবচেয়ে বাদে একবার এক্সেস করা এন্ট্রি এলিমিনেট করা। এই স্ট্র্যাটেজি ভবিষ্যতের রিকোয়েস্ট আগে থেকে জানার প্রয়োজন, তাই সরাসরি বাস্তবায়ন করা যায় না।
 4KjPLOQzffZYIIG6FUi2EQ 2018 সালে, Nathan Beckmann ও সহকারীরা NSDI-তে [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann) প্রকাশ করেন, যা ক্যাশ এলিমিনেশনকে নির্দিষ্ট মেমোরিতে হিট সংখ্যা সর্বোচ্চ করার অপটিমাইজেশন সমস্যার মডেল হিসেবে তৈরি করে, ইতিহাসের এক্সেস দিয়ে প্রত্যাশিত হিট সংখ্যা অনুমান করে, তারপর এন্ট্রি সাইজ দিয়ে ভাগ করে হিট ডেনসিটি বের করে, তারপর এলিমিনেশন লক্ষ্য বাছাই করে।
+@README.md/ckb/5C2ZrimxPAlmOFVr41dbDA
+7LCg5AkkLdLwlvcxJBOvAw # size_lru
+fdTAl_5jOudQvncPGm5NIw بەپێی بودجەی بایت، ئۆبجێکانی درێژی گۆڕاو لە فەشڵدا پاشەکەوت دەکرێن. LHD بەپێی مەودای دوایین دەستپێکردنەوە و دۆخی ڕەسمی مێژوویی، پێشتر ئەو تۆمارانەی کە ژمارەی ڕەسمی چاوەڕوانکراوی هەر بایتێکیان کەمترە دەسڕێتەوە.
+PuIanD1-WH0-oBm8G7Jvwg فەشڵکردنی ئۆبجە دەتوانێت بۆ پاشەکەوتکردنی متا داتا یان خولی گەرم بەکاربهێنرێت. کلیلێکی فەشڵ دەبێت پێناسەی ئۆبجە و شوێنی خولی تێدابێت، بۆ ئەوەی دوای نووسینەوە هەڵبگرێت نەمێژوویی بخوێنیتەوە.
+BToVobQvOJ2eIicmbQg8UA # بەکارهێنان
+FpRF_GkTUu4jefnd2_QYAA کۆدی تەواو و جێبەجێکراو لە [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) دەبینرێت.
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+ufmGmBfILNIUM_0y7gK3nQ use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};
+NXhM8wbGsxCNz9V7RgW7Vg struct EvictLogger;
+QhIQuF-iSvKOdmw_UyNUXg impl OnRm<String, Lhd<String, String, EvictLogger>> for EvictLogger {
+_mWu-dYjBR6LRiSNhJNsDg // پێش دەرکردن، دەتوانرێت ئەو بەردەستەی کە دەبێت دەربێت بخوێنرێتەوە
+FuO2QNUUY5BgCTrcn-OxbA fn call(&mut self, key: &String, cache: &Lhd<String, String, EvictLogger>) {
+j0Ku-JLtyUuQkypQ1G618w if let Some(val) = cache.peek(key) {
+lS0TIean9sc5OF915KteVA println!("دەرکردن key={key} val={val}");
+53yoarXKcgMFjPUtlkeeYw fn main() {
+eBTgQJEt1h3bMITUawAbKA let payload = 20;
+5Qodw-V7i4001mYNE1GQWw let max = 2 * (payload + ENTRY_OVERHEAD as usize);
+9I6FBXTeLCG327G3fvF9dw let mut cache: Lhd<String, String, EvictLogger> =
+bnGpVyMK4WCDsJ-yWvWz5w Lhd::with_on_rm(max, EvictLogger);
+LZskCV78Mj3L3FiOznNNZA let a = "a".repeat(payload);
+CicadNVLqNJXzzak4aG6fA let b = "b".repeat(payload);
+H6Zi7WqEQJsIXSq7jSfpUw cache.set("a".into(), a, payload as u32);
+mYgWjCAPFcAofEBV-YMaUQ cache.set("b".into(), b, payload as u32);
+l1VLHPM36_u6chPtuYZ7Wg assert_eq!(cache.get("a"), Some(&"a".repeat(payload)));
+wCWRKwh0Gc-UB55M0VQLng assert_eq!(cache.get("b"), Some(&"b".repeat(payload)));
+IfWVazyiwbkE8AoHRaB3tA // تۆماریکی تر بنووسە بۆ ئەوەی دەرکردن تەرگەڵابکات
+VyoF1uxU3VVtuH59uWBy_w cache.set("c".into(), "c".repeat(payload), payload as u32);
+mDlVXKy9vPm07gziUhrFiw assert_eq!(cache.len(), 2);
+ocT-zIqCT3gmYBNwsV21xg assert!(cache.size() <= max);
+j9puHgaNvpb1sY_XsgqlVw ```
+84MNbPqybBXcVFq6tDEmOA ```bash
+i1z0pQDDwMcU9V6xdDe-VA cargo run -p size_lru --example basic
+j9puHgaNvpb1sY_XsgqlVw ```
+McfP_S_pSVCx-WxQ8slXIA # پارامەتری قەبارە
+4DAgDUQVoa2az72K6AywlQ `size` لە `set` ژمارەی بایتەکانی کە خۆی بەردەستە لەرێوەدەبێت. فەشڵ بە خۆکارانە `ENTRY_OVERHEAD` (96 بایت) قەبارەی پێناسەکراوی بۆ هەر تۆمارێک زیاد دەکات و لە بودجەدا دەژمێرێت.
+MbhPGPdH4NBWuQi1RPZ6RQ کاتێک تۆماریکی تاکتاوان لەگەڵ قەبارەی سەرەکی خۆی لە بودجە تێدپەڕێت، نۆنوسرێتەوە. ئەگەر ئەو کلێڵە پێشتر بووبێت، تۆماری کۆن دەسڕێتەوە و ڕاکردنەوەی فەرمان دەستپێدەکات.
+_BO2Y1HMyUZGBqwiehxl8Q بودجە تەنیا کۆی گشتی ژمێردنی تۆماران دەگرێتەوە. شوێنی پارێزراوی کۆنتەینەر، خشتەی ئامار و دابەشکاری heap ڕاپۆرتنەکراو کاری لە قەبارەی ڕاستەقینەی بیرگە دەکەن. کاتێک ئۆبجێ گەورە فەشڵ دەکرێت، دەتوانرێت بە خول بژمێرترێت بۆ ئەوەی درێژی کە لە مەودای `u32` تێدپەڕێت نەڕێژێتەوە.
+R-Drzutsz04j0xDbhAAYxw # ڕاکردنەوەی دەرکردن
+gj-ar-5cscrohwQCWkwGtg `OnRm` پێش سڕینەوە یان دەرکردن تەرگەڵادەبێت و دەتوانرێت بە `cache.peek(key)` ئەو بەردەستەی کە دەبێت دەربێت بخوێنرێتەوە. ڕاکردنەوە تەنیا سەرچاوەی خۆشکردنەوەی فەشڵ دەگرێت، ناتوانێت دۆخی فەشڵ بگۆڕێت. نووسینی دۆڕاوەی پاراستراو ڕاکردنەوە تەرگەڵاناکات.
+T3FwT79GyykT0Es4bc_Bpw کاتێک ڕاکردنەوە پێویست نەبێت، `Lhd::new(max)` بەکاربهێنە؛ ڕاکردنەوەی بچووک `NoOnRm` کارکردنێکی زیاتر نییە.
+chuYXfB1PfdE_QTkVw4REw # ڕووکاری
+3vgGTXWrEbWRloDai2-jPw `Lhd::new(max)`: فەشڵێکی بە بودجەی بایتی دیاریکراو دروستدەکات.
+qP8a8fbMLFktCCoJ058pXA `Lhd::with_on_rm(max, on_rm)`: فەشڵێکی ڕاکردنەوەی سڕینەوەیەکی دروستدەکات.
+R-CkMbu0QvBde7YgIn5PUw `get(&mut self, key)`: بەردەستە دەخوێنێتەوە و ئاماری ڕەسم نوێدەکاتەوە.
+YRVtfsjCSLTSueQSeo7qpw `peek(&self, key)`: بەردەستە دەخوێنێتەوە، ئاماری ڕەسم نەنوێدەکاتەوە.
+tf2gwvKUEg0VWLUa_rIqDw `set(&mut self, key, val, size)`: تۆمار دەنووسێت یان نوێدەکاتەوە، کاتێک لە بودجە تێدپەڕێت دەرکردن.
+OuZprzvIAJdmoAiddPJtfA `rm(&mut self, key)`: بە کلێڵ سڕینەوە.
+-7fmd6bHp4SalepZKtUTOA `size(&self)`, `max(&self)`, `set_max(&mut self, max)`, `len(&self)`, `is_empty(&self)`: چوونەژوورەوە یان گۆڕینی دینامیکیی بودجەی بایت (کاتێک قەبارە کەم دەکرێتەوە، دەرکردن بە LHD و تەرگەڵای `OnRm` بە فورییە)، ژمارەی تۆماران و بەتاڵی.
+maJATEYaVA4KtC9YOdr6Ag `MemProbe`, `SysMemProbe`, `AdaptiveCfg`, `AdaptiveBudget`: کۆنتڕۆڵکەری دێتۆی جیاواز بە ڕێکخستنی بەرزی و نزمی، دابەشکاری یەکسان لە خولەکان و هێڵکردنی دوایین (Linux: یەکگرتنی cgroup v2 و `/proc/meminfo`، macOS: خوێندنەوەی `host_statistics64`).
+oxty_57mwjopfn0buwE-2A `SizeLru`: ڕووکاری گشتیی فەشڵ، `Lhd` و `NoCache` هەردوایان جێبەجێکراون.
+1TmBQ5r1YG3Sl6W67G6DNg `NoCache`: فەشڵی کارکردنی بەتاڵ، دەتوانرێت لە کۆدی جینەریک فەشڵ ببەدرێت یان وەک بنەمای سەرەکی.
+4JpsQyDHUO6iHgN5wyFbEg `ENTRY_OVERHEAD`: تێکەڵای قەبارەی پێناسەکراوی هەر تۆمارێک.
+R4p3V5-UleBIajsEpRnC7A # دیزاین
+Hd3HZ6MQe5iudoJ9O_ar2Q متا داتای گەرم و بارگەی سارد جیابوونەتەوە. کاتێک دەرکردنی نموونەگیرێت، تەنیا ئاڕەی متا داتای 16 بایتریی هەر تۆمارێک دەسکەندرێت، ڕەسمی ناگەردانی هێڵی فەشڵ کەمتر دەکات.
+uoJylBayEx8sQ-fBQf46-Q ئیندێکس هەشی 32 بیتی و ستاوی 32 بیتی لە یەک `u64` دا دەگوندەکات، کلێڵ تەنیا لە بارگەدا پاشەکەوت دەکرێت، دووبارە کلۆنکردن ناکاتەوە. شوێنکەوتنی سڕینەوەی دواکەوتوو، کۆبوونەوەی مەڕگە نییە.
+cRrVNja73u2zBpMiDWJuuA بارگە قیمەی هەشی کلێڵ پاشەکەوت دەکات، کاتێک دەرکردن و جوڵاندنی تۆماری دوایین، پێویستی بە دووبارە شوێنکەوتنی ڕێگای ئۆبجە نییە.
+AizSUv2S7862Wqr6H9TXKg دەستپێکردنەوەی سارد خشتەی چڕیی خۆشکردنەوەی بەهاوبەش دەکات. هەر جۆری تەمەن بەپێی پێویستی ئاڕەی ڕەسم، دەرکردن و چڕی دروستدەکات. لاڕەوانی ژمێردنەوە تەنیا جۆرەکانی چالاکەکان دەگۆڕێت.
+hMSH2cMxrk_0A3y9Nv04tw فەشڵی بچووک کۆسپی کاندیدات دەکات، فەشڵی گەورە نموونەگیرینی هەڕەمەکی دەکات، زۆرترین 256 تۆمار بەراورد دەکرێن. کاتێک چڕی سفر دێت، وەستان دەکرێت. کاتێک تۆمارێکی پێشتر گەورەتر دەکات، سەرەتا لە کۆمەڵەی کاندید دەباتەدەر، بۆ ئەوەی دووبارە دەرکرابێت نەبێت.
+6gsqUfkAZRwlosE93PY2mA # مەترسی
+qf6hCbwTmLHxP6FYl2iMfw کاتێک بڵاوکردنەوەی هەش یەکسانە و درێژی کلێڵ پێناسەکراوە، کاتی چاوەڕوانکراوی گەڕان و سڕینەوە O(1)ە. نووسینێک کە e تۆمار دەر دەکات، کاتی چاوەڕوانکراوی بارکردن O(1 + e)ە. کلێڵە درێژەکان هەرچی تێکەڵای هەش و بەراوردکردن هەیە، ڕاکردنەوە، گەواڵبوون و نوێکردنەوەی ئاماری ژمێردنەوە کار لە درێژی یەکجار دەکەن.
+QRJjEiOG2PzBP6WBYa8_PA ئاڕەی بەردەوام و ئیندێکس قیمەت لەگەڵ زۆرترین ژمارەی تۆماری مێژووییەوە بڕوانن، دوای سڕینەوە وێستگە پارێزراوە. هەر ئاڕەی ئامار 16 KiB دەگرێت، کاتێک هەموو چالاکن، هەر نموونەیەک کۆی 672 KiB.
+R7otsf5NcOPpiY6IcfdYRg پێوەندی [fastrand](https://crates.io/crates/fastrand) بۆ نموونەگیری، [ihash](https://crates.io/crates/ihash) بۆ بژمێردنی هەش.
+PjA0Cbc8gAVkjdN0rHpQ9w # باو
+6hnOSso16b0f0Hrh4FDdnw 1966، László Bélády سیاسەتی باشترین دەرکردنی فەشڵ MIN/OPT پێشکەش کرد: دەرکردنی ئەو تۆمارەی کە لە داهاتوودا هەر دوا دەستپێکردنەوەی بۆ دیارە. ئەم سیاسەتە پێویستی بە زانیاریی داهاتوو هەیە، ناتوانرێت بە ڕاستەوخۆ جێبەجێ بکرێت.
+4KjPLOQzffZYIIG6FUi2EQ 2018، Nathan Beckmann و هاوکارییانی لە NSDI [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann) بڵاوکردنەوە، دەرکردنی فەشڵ وەک کێشەی باشترکردنی کە زۆرترین ڕەسم لە بیرگەی پێناسەکراودا زیاد دەکات، بە دەستپێکردنەوەی مێژوویی ژمارەی ڕەسمی چاوەڕوانکراو ڕادەگوترێت، پاشان بۆ قەبارەی تۆمار دابەش دەکرێت بۆ وەرگرتنی چڕیی ڕەسم، و بەپێی ئەوە تۆماری دەرکردن دیاری دەکرێت.
+@README.md/pa/5C2ZrimxPAlmOFVr41dbDA
+7LCg5AkkLdLwlvcxJBOvAw # size_lru
+fdTAl_5jOudQvncPGm5NIw ਬਾਈਟ ਬਜਟ ਅਨੁਸਾਰ ਵੇਰੀਏਬਲ-ਲੰਬਾਈ ਆਬਜੈਕਟ ਕੈਸ਼ ਕਰੋ। LHD ਹਾਲੀ-ਹਾਲ ਵਿੱਚ ਦੇ ਐਕਸੈਸ ਅੰਤਰਾਲ ਅਤੇ ਇਤਿਹਾਸਿਕ ਹਿੱਟ ਦੀ ਸਥਿਤੀ ਦੇ ਆਧਾਰ 'ਤੇ, ਪ੍ਰਤੀ-ਬਾਈਟ ਉਮੀਦ ਹਿੱਟਾਂ ਦੀ ਗਿਣਤੀ ਘੱਟ ਵਾਲੀਆਂ ਐਂਟਰੀਆਂ ਨੂੰ ਪਹਿਲਾਂ ਹਟਾਉਂਦਾ ਹੈ।
+PuIanD1-WH0-oBm8G7Jvwg ਆਬਜੈਕਟ ਸਟੋਰੇਜ਼ ਇਸਦਾ ਉਪਯੋਗ ਮੈਟਾਡਾਟਾ ਜਾਂ ਹਟ ਸ਼ਰਡ ਕੈਸ਼ ਕਰਨ ਲਈ ਕਰ ਸਕਦੀ ਹੈ। ਕੈਸ਼ ਖੂੰਟ ਵਿੱਚ ਆਬਜੈਕਟ ਵਰਜਨ ਅਤੇ ਸ਼ਰਡ ਪਿਥਾ ਸ਼ਾਮਲ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ, ਤਾਂ ਜੋ ਓਵਰਰਾਈਟ ਲਿਖਾਈ ਤੋਂ ਬਾਅਦ ਪੁਰਾਣਾ ਮਾਹੌਲ ਨਾ ਪੜ੍ਹਿਆ ਜਾਵੇ।
+BToVobQvOJ2eIicmbQg8UA # ਵਰਤੋਂ
+FpRF_GkTUu4jefnd2_QYAA ਸੰਪੂਰਨ ਚੱਲਣਯੋਗ ਕੋਡ [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) ਵਿੱਚ ਦੇਖੋ।
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+ufmGmBfILNIUM_0y7gK3nQ use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};
+NXhM8wbGsxCNz9V7RgW7Vg struct EvictLogger;
+QhIQuF-iSvKOdmw_UyNUXg impl OnRm<String, Lhd<String, String, EvictLogger>> for EvictLogger {
+_mWu-dYjBR6LRiSNhJNsDg // ਹਟਾਅ ਤੋਂ ਪਹਿਲਾਂ ਹਟਾਉਣ ਵਾਲੀ ਮੁੱਲ ਪੜ੍ਹੀ ਜਾ ਸਕਦੀ ਹੈ
+FuO2QNUUY5BgCTrcn-OxbA fn call(&mut self, key: &String, cache: &Lhd<String, String, EvictLogger>) {
+j0Ku-JLtyUuQkypQ1G618w if let Some(val) = cache.peek(key) {
+lS0TIean9sc5OF915KteVA println!("ਹਟਾਇਆ ਗਿਆ key={key} val={val}");
+53yoarXKcgMFjPUtlkeeYw fn main() {
+eBTgQJEt1h3bMITUawAbKA let payload = 20;
+5Qodw-V7i4001mYNE1GQWw let max = 2 * (payload + ENTRY_OVERHEAD as usize);
+9I6FBXTeLCG327G3fvF9dw let mut cache: Lhd<String, String, EvictLogger> =
+bnGpVyMK4WCDsJ-yWvWz5w Lhd::with_on_rm(max, EvictLogger);
+LZskCV78Mj3L3FiOznNNZA let a = "a".repeat(payload);
+CicadNVLqNJXzzak4aG6fA let b = "b".repeat(payload);
+H6Zi7WqEQJsIXSq7jSfpUw cache.set("a".into(), a, payload as u32);
+mYgWjCAPFcAofEBV-YMaUQ cache.set("b".into(), b, payload as u32);
+l1VLHPM36_u6chPtuYZ7Wg assert_eq!(cache.get("a"), Some(&"a".repeat(payload)));
+wCWRKwh0Gc-UB55M0VQLng assert_eq!(cache.get("b"), Some(&"b".repeat(payload)));
+IfWVazyiwbkE8AoHRaB3tA // ਇੱਕ ਹੋਰ ਰਿਕਾਰਡ ਲਿਖ ਕੇ ਹਟਾਅ ਟ੍ਰਿੱਗਰ ਕਰੋ
+VyoF1uxU3VVtuH59uWBy_w cache.set("c".into(), "c".repeat(payload), payload as u32);
+mDlVXKy9vPm07gziUhrFiw assert_eq!(cache.len(), 2);
+ocT-zIqCT3gmYBNwsV21xg assert!(cache.size() <= max);
+j9puHgaNvpb1sY_XsgqlVw ```
+84MNbPqybBXcVFq6tDEmOA ```bash
+i1z0pQDDwMcU9V6xdDe-VA cargo run -p size_lru --example basic
+j9puHgaNvpb1sY_XsgqlVw ```
+McfP_S_pSVCx-WxQ8slXIA # ਸਾਈਜ਼ ਪੈਰਾਮੀਟਰ
+4DAgDUQVoa2az72K6AywlQ `set` ਦਾ `size` ਮੁੱਲ ਦੇ ਆਪਣੇ ਬਾਈਟਾਂ ਨੂੰ ਦਰਸਾਉਂਦਾ ਹੈ। ਕੈਸ਼ ਹਰ ਰਿਕਾਰਡ ਲਈ ਆਪਣੇ-ਆਪ `ENTRY_OVERHEAD` (96 ਬਾਈਟ) ਨਿਰਧਿਸ਼ ਖਰਚਾ ਸ਼ਾਮਲ ਕਰਦਾ ਹੈ ਅਤੇ ਬਜਟ ਵਿੱਚ ਗਿਣਦਾ ਹੈ।
+MbhPGPdH4NBWuQi1RPZ6RQ ਜੇਕਰ ਇੱਕ ਰਿਕਾਰਡ ਖਰਚੇ ਸਮੇਤ ਬਜਟ ਤੋਂ ਵੱਧ ਹੈ, ਤਾਂ ਇਹ ਨਹੀਂ ਲਿਖਿਆ ਜਾਂਦਾ। ਜੇਕਰ ਉਹ ਖੂੰਟ ਪਹਿਲਾਂ ਹੀ ਮੌਜੂਦ ਹੈ, ਤਾਂ ਪੁਰਾਣੀ ਐਂਟਰੀ ਹਟਾਈ ਜਾਂਦੀ ਹੈ ਅਤੇ ਕਾਲਬੈਕ ਟ੍ਰਿੱਗਰ ਹੁੰਦਾ ਹੈ।
+_BO2Y1HMyUZGBqwiehxl8Q ਬਜਟ ਸਿਰਫ਼ ਐਂਟਰੀ ਐਕਸ਼ ਦਾ ਕੁੱਲ ਰਕਮ ਨੂੰ ਸੀਮਤ ਕਰਦਾ ਹੈ। ਕੰਟੇਨਰ ਰਿਜ਼ਰਵ ਕੀਤੀ ਥਾਹ, ਅੰਕੜਾ ਟੇਬਲ ਅਤੇ ਅਣਘੋਸ਼ਿਤ ਡਿਅਾਲੋਕੇਸ਼ਨ ਅਸਲ ਮੈਮੋਰੀ ਵਰਤੋਂ ਨੂੰ ਪ੍ਰਭਾਵਿਤ ਕਰਦੇ ਹਨ। ਵੱਡੇ ਆਬਜੈਕਟ ਕੈਸ਼ ਕਰਦੇ ਸਮੇਂ ਸ਼ਰਡ ਅਨੁਸਾਰ ਚਾਰਜ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ, ਤਾਂ ਜੋ `u32` ਰੇਂਜ ਤੋਂ ਵੱਧ ਲੰਬਾਈ ਨੂੰ ਝੂਟੇ ਹੋਣ ਤੋਂ ਰੋਕਿਆ ਜਾ ਸਕੇ।
+R-Drzutsz04j0xDbhAAYxw # ਹਟਾਅ ਕਾਲਬੈਕ
+gj-ar-5cscrohwQCWkwGtg `OnRm` ਮਿਟਾਉਣ ਜਾਂ ਹਟਾਅ ਤੋਂ ਪਹਿਲਾਂ ਟ੍ਰਿੱਗਰ ਹੁੰਦਾ ਹੈ, `cache.peek(key)` ਰਾਹੀਂ ਹਟਾਉਣ ਵਾਲੀ ਮੁੱਲ ਪੜ੍ਹੀ ਜਾ ਸਕਦੀ ਹੈ। ਕਾਲਬੈਕ ਸਿਰਫ਼ ਰੀਡ-ਆਨਲੀ ਕੈਸ਼ ਰੈਫਰੈਂਸ ਪ੍ਰਾਪਤ ਕਰਦਾ ਹੈ, ਕੈਸ਼ ਸਟੇਟ ਬਦਲ ਨਹੀਂ ਸਕਦਾ। ਖਾਤਮਾ ਰੱਖੇ ਓਵਰਰਾਈਟ ਲਿਖਾਈ ਕਾਲਬੈਕ ਨਹੀਂ ਟ੍ਰਿੱਗਰ ਕਰਦੀ।
+T3FwT79GyykT0Es4bc_Bpw ਕਾਲਬੈਕ ਦੀ ਲੋੜ ਨਾ ਹੋਵੇ ਤਾਂ `Lhd::new(max)` ਵਰਤੋਂ, ਡਿਫ਼ੌਲਟ ਕਾਲਬੈਕ `NoOnRm` ਕੋਈ ਵਾਧੂ ਕਾਰਵਾਈ ਨਹੀਂ ਕਰਦਾ।
+chuYXfB1PfdE_QTkVw4REw # ਇੰਟਰਫੇਸ
+3vgGTXWrEbWRloDai2-jPw `Lhd::new(max)`: ਨਿਰਦਿਸ਼ਟ ਬਾਈਟ ਬਜਟ ਵਾਲਾ ਕੈਸ਼ ਬਣਾਉਂਦਾ ਹੈ।
+qP8a8fbMLFktCCoJ058pXA `Lhd::with_on_rm(max, on_rm)`: ਮਿਟਾਅ ਕਾਲਬੈਕ ਨਾਲ ਕੈਸ਼ ਬਣਾਉਂਦਾ ਹੈ।
+R-CkMbu0QvBde7YgIn5PUw `get(&mut self, key)`: ਮੁੱਲ ਪੜ੍ਹਦਾ ਹੈ ਅਤੇ ਹਿੱਟ ਸਟੈਟਿਸਟਿਕਸ ਅੱਪਡੇਟ ਕਰਦਾ ਹੈ।
+YRVtfsjCSLTSueQSeo7qpw `peek(&self, key)`: ਮੁੱਲ ਪੜ੍ਹਦਾ ਹੈ, ਹਿੱਟ ਸਟੈਟਿਸਟਿਕਸ ਨਹੀਂ ਅੱਪਡੇਟ ਕਰਦਾ।
+tf2gwvKUEg0VWLUa_rIqDw `set(&mut self, key, val, size)`: ਐਂਟਰੀ ਲਿਖਦਾ ਜਾਂ ਅੱਪਡੇਟ ਕਰਦਾ ਹੈ, ਬਜਟ ਓਵਰ ਆਉਣ 'ਤੇ ਹਟਾਅ ਕਰਦਾ ਹੈ।
+OuZprzvIAJdmoAiddPJtfA `rm(&mut self, key)`: ਖੂੰਟ ਅਨੁਸਾਰ ਮਿਟਾਉਂਦਾ ਹੈ।
+-7fmd6bHp4SalepZKtUTOA `size(&self)`, `max(&self)`, `set_max(&mut self, max)`, `len(&self)`, `is_empty(&self)`: ਬਾਈਟ ਬਜਟ ਦੇਖੋ ਜਾਂ ਡਾਇਨਾਮਿਕ ਤੌਰ 'ਤੇ ਅਨੁਕੂਲਿਤ ਕਰੋ (ਕੁੰਝ ਕਰਨ 'ਤੇ ਤੁਰੰਤ LHD ਅਨੁਸਾਰ ਹਟਾਅ ਅਤੇ `OnRm` ਟ੍ਰਿੱਗਰ ਹੁੰਦਾ ਹੈ), ਐਂਟਰੀ ਸੰਖਿਆ ਅਤੇ ਖਾਲੀ ਹੋਣ ਦੀ ਸਥਿਤੀ ਦੇਖੋ।
+maJATEYaVA4KtC9YOdr6Ag `MemProbe`, `SysMemProbe`, `AdaptiveCfg`, `AdaptiveBudget`: ਕ੍ਰਾਸ-ਪਲੈਟਫਾਰਮ ਆਜ਼ਾਦ ਮੈਮੋਰੀ ਨਮੂਨਾ (Linux: cgroup v2 ਅਤੇ `/proc/meminfo` ਦਾ ਮਿਲਾਪ, macOS: `host_statistics64` ਪੜ੍ਹਦਾ ਹੈ) ਅਤੇ ਉੱਪਰ/ਹੇਠਾਂ ਬਾਊਂਡ ਕਲੈਂਪਿੰਗ, ਸ਼ਰਡ ਬਰਾਬਰ ਵੰਡ ਅਤੇ ਹਿਸਟੈਰੀਸਿਸ ਡੀਬਾਉਂਸ ਵਾਲਾ ਅਡੈਪਟਿਵ ਸ਼ੈਪ ਕੰਟਰੋਲਰ।
+oxty_57mwjopfn0buwE-2A `SizeLru`: ਜਨਰਲ ਕੈਸ਼ ਇੰਟਰਫੇਸ, `Lhd` ਅਤੇ `NoCache` ਦੋਵੇਂ ਇੰਪਲੀਮੈਂਟ ਕੀਤੇ ਹੋਏ ਹਨ।
+1TmBQ5r1YG3Sl6W67G6DNg `NoCache`: ਨਾ-ਓਪਰੇਸ਼ਨ ਕੈਸ਼, ਜੈਨੇਰਿਕ ਕੋਡ ਵਿੱਚ ਕੈਸ਼ ਬੰਦ ਕਰਨ ਜਾਂ ਬੇਸਲਾਈਨ ਵਜੋਂ ਵਰਤ ਸਕਦਾ ਹੈ।
+4JpsQyDHUO6iHgN5wyFbEg `ENTRY_OVERHEAD`: ਹਰ ਰਿਕਾਰਡ ਲਈ ਨਿਰਧਿਸ਼ ਖਰਚਾ ਕਾਂਸਟੈਂਟ।
+R4p3V5-UleBIajsEpRnC7A # ਡਿਜ਼ਾਈਨ
+Hd3HZ6MQe5iudoJ9O_ar2Q ਗਰਮ ਮੈਟਾਡਾਟਾ ਅਤੇ ਠੰਢਾ ਪੇਲੋਡ ਵੱਖ ਕੀਤੇ ਹੁੰਦੇ ਹਨ। ਨਮੂਨਾ ਹਟਾਅ ਸਮੇਂ ਸਿਰਫ਼ 16 ਬਾਈਟ ਪ੍ਰਤੀ ਰਿਕਾਰਡ ਵਾਲਾ ਮੈਟਾਡਾਟਾ ਏਰੇ ਸਕੈਨ ਕੀਤਾ ਜਾਂਦਾ ਹੈ, ਕੈਸ਼ ਲਾਈਨ ਮਿਸ ਕਾਮੀਂ ਕਮੀ ਹੁੰਦੀ ਹੈ।
+uoJylBayEx8sQ-fBQf46-Q ਇੰਡੈਕਸ 32-ਬਿਟ ਹਾਸ਼ ਅਤੇ 32-ਬਿਟ ਸਲॉਟ ਇੱਕ `u64` ਵਿੱਚ ਪੈਕ ਕਰਦਾ ਹੈ, ਖੂੰਟ ਸਿਰਫ਼ ਪੇਲੋਡ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਦੁਹਰਾਈ ਕਲੋਨਿੰਗ ਤੋਂ ਬਚਦਾ ਹੈ। ਲੀਨੀਅਰ ਪ੍ਰੋਬਿੰਗ ਪਿੱਛੇ-ਸ਼ਿਫਟ ਮਿਟਾਅ ਨਾਲ, ਕੋਈ ਟਮਬਸਟੇਕ ਜਮ੍ਹਾਂ ਨਹੀਂ ਹੁੰਦਾ।
+cRrVNja73u2zBpMiDWJuuA ਪੇਲੋਡ ਖੂੰਟ ਦਾ ਹਾਸ਼ ਮੁੱਲ ਸੰਭਾਲਦਾ ਹੈ, ਹਟਾਅ ਅਤੇ ਆਖਰੀ ਐਂਟਰੀ ਨੂੰ ਹਲਦਾਉਣ ਸਮੇਂ ਆਬਜੈਕਟ ਪਾਠ ਦੁਬਾਰਾ ਸਕੈਨ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ ਪੈਂਦੀ।
+AizSUv2S7862Wqr6H9TXKg ਕੋਲ ਸਟਾਰਟ ਸਾਂਝਾ ਰੀਡ-ਆਨਲੀ ਡੈਨਸਿਟੀ ਟੇਬਲ ਵਰਤਦਾ ਹੈ। ਹਰ ਉਮਰ ਸ਼੍ਰੇਣੀ ਲਈ ਹਿੱਟ, ਹਟਾਅ ਅਤੇ ਡੈਨਸਿਟੀ ਏਰੇ ਡਿਮਾਂਡ ਅਨੁਸਾਰ ਅਲਾਕੇਟ ਕੀਤੇ ਜਾਂਦੇ ਹਨ। ਤਰਕਪੂਰਵਕ ਘਟਾਅ ਸਿਰਫ਼ ਸਰਗਰਮ ਸ਼੍ਰੇਣੀਆਂ 'ਤੇ ਲਾਗੂ ਹੁੰਦਾ ਹੈ।
+hMSH2cMxrk_0A3y9Nv04tw ਛੋਟਾ ਕੈਸ਼ ਕੈਂਡੀਡੇਟਾਂ ਦੀ ਖੋਜ ਕਰਦਾ ਹੈ, ਵੱਡਾ ਕੈਸ਼ ਰੈਂਡਮ ਨਮੂਨਾ ਲੈਂਦਾ ਹੈ, ਵੱਧ ਤੋਂ ਵੱਧ 256 ਐਂਟਰੀਆਂ ਦੀ ਤੁਲਨਾ। ਜ਼ੀਰੋ ਡੈਨਸਿਟੀ 'ਤੇ ਰੁਕ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ। ਮੌਜੂਦਾ ਐਂਟਰੀ ਵਧਾਉਣ ਸਮੇਂ ਪਹਿਲਾਂ ਉਸਨੂੰ ਕੈਂਡੀਡੇਟ ਸੈੱਟ ਤੋਂ ਹਟਾਓ, ਤਾਂ ਜੋ ਟੁਰੰਤ ਹਟਾਅ ਨਾ ਹੋਵੇ।
+6gsqUfkAZRwlosE93PY2mA # ਜਟਿਲਤਾ
+qf6hCbwTmLHxP6FYl2iMfw ਜਦੋਂ ਹਾਸ਼ ਵੰਡ ਬਰਾਬਰ ਹੋਵੇ ਅਤੇ ਖੂੰਟ ਦੀ ਲੰਬਾਈ ਨਿਰਧਿਸ਼ ਹੋਵੇ, ਤਾਂ ਕੁਝ ਅਤੇ ਮਿਟਾਅ ਦੀ ਉਮੀਦ ਸਮਾਂ O(1) ਹੁੰਦਾ ਹੈ। ਇੱਕ ਲਿਖਾਈ e ਐਂਟਰੀ ਹਟਾਉਂਦੀ ਹੈ, ਉਮੀਦ ਐਮਾਰਟਾਈਜ਼ਡ ਸਮਾਂ O(1 + e)। ਲੰਬੇ ਖੂੰਟ ਲਈ ਹਾਸ਼ ਅਤੇ ਤੁਲਨਾ ਕਸਟ ਵੀ ਜੋੜਿਆ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ, ਕਾਲਬੈਕ, ਡੈਸਟ੍ਰਕਟਰ ਅਤੇ ਤਰਕਪੂਰਵਕ ਸਟੈਟਿਸਟਿਕਸ ਅੱਪਡੇਟ ਵੀ ਇਕਲੋਟੇ ਰੁਕਾਵਟ ਨੂੰ ਪ੍ਰਭਾਵਿਤ ਕਰਦੇ ਹਨ।
+QRJjEiOG2PzBP6WBYa8_PA ਕੰਟੀਨਿਊਸ ਏਰੇ ਅਤੇ ਇੰਡੈਕਸ ਵਰਤੋਂ ਐਤਿਹਾਸਿਕ ਪਿੱਕ ਐਂਟਰੀ ਸੰਖਿਆ ਦੇ ਅਨੁਪਾਤੀ ਹੈ, ਮਿਟਾਅ ਤੋਂ ਬਾਅਦ ਕੈਪੈਸਿਟੀ ਰੱਖੀ ਜਾਂਦੀ ਹੈ। ਹਰ ਸਟੈਟਿਸਟਿਕਸ ਏਰੇ 16 KiB ਦਾ ਰੋਂਦਾ ਹੈ, ਸਾਰੇ ਚਾਲੂ ਹੋਣ 'ਤੇ ਹਰ ਇੰਸਟੈਂਸ ਲਈ ਕੁੱਲ 672 KiB।
+R7otsf5NcOPpiY6IcfdYRg [fastrand](https://crates.io/crates/fastrand) 'ਤੇ ਨਿਰਭਰ ਨਮੂਨਾ, [ihash](https://crates.io/crates/ihash) ਹਾਸ਼ ਗਣਨਾ।
+PjA0Cbc8gAVkjdN0rHpQ9w # ਪਿਛੋਕੜ
+6hnOSso16b0f0Hrh4FDdnw 1966 ਵਿੱਚ, László Bélády ਨੇ ਆਦਰਸ਼ ਕੈਸ਼ ਹਟਾਅ ਰਣਨੀਤੀ MIN/OPT ਪੇਸ਼ ਕੀਤੀ: ਭਵਿੱਖ ਵਿੱਚ ਸਭ ਤੋਂ ਪਿੱਛੇ ਤੋਂ ਆਉਣ ਵਾਲੀ ਐਂਟਰੀ ਹਟਾਉਣੀ ਹੈ। ਇਸ ਰਣਨੀਤੀ ਲਈ ਭਵਿੱਖ ਦੀਆਂ ਬੇਨਤੀਆਂ ਦਾ ਪਹਿਲਾਂ-ਹੀਂ ਪਤਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ, ਇਸਨੂੰ ਸਿੱਧਾ ਲਾਗੂ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।
+4KjPLOQzffZYIIG6FUi2EQ 2018 ਵਿੱਚ, Nathan Beckmann ਆਦਿ ਨੇ NSDI ਵਿੱਚ [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann) ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤਾ, ਜਿਸ ਵਿੱਚ ਕੈਸ਼ ਹਟਾਅ ਨੂੰ ਨਿਰਧਿਸ਼ਟ ਮੈਮੋਰੀ ਵਿੱਚ ਹਿੱਟਾਂ ਦੀ ਗਿਣਤੀ ਵੱਧ ਤੋਂ ਵੱਧ ਕਰਨ ਦੀ ਅਧਿਕਤਮੀਕਰਨ ਸਮੱਸਿਆ ਵਜੋਂ ਮਾਡਲ ਕੀਤਾ ਗਿਆ ਹੈ, ਇਤਿਹਾਸਿਕ ਐਕਸੈਸ ਤੋਂ ਉਮੀਦ ਹਿੱਟਾਂ ਦਾ ਅੰਦਾਜ਼ਾ ਲਾਇਆ ਜਾਂਦਾ ਹੈ, ਫਿਰ ਐਂਟਰੀ ਸਾਈਜ਼ ਨਾਲ ਭਾਗ ਕਰਕੇ ਹਿੱਟ ਡੈਨਸਿਟੀ ਪ੍ਰਾਪਤ ਕੀਤੀ ਜਾਂਦੀ ਹੈ, ਜਿਸ 'ਤੇ ਆਧਾਰਿਤ ਹਟਾਅ ਚੋਣ ਕੀਤੀ ਜਾਂਦੀ ਹੈ।
+@README.md/ta/5C2ZrimxPAlmOFVr41dbDA
+7LCg5AkkLdLwlvcxJBOvAw # size_lru
+fdTAl_5jOudQvncPGm5NIw பைட்டுப் பட்ஜெட்டின் அடிப்படையில் மாறுபட்ட நீளமுள்ள பொருட்களை கேஷ் செய்கிறது. சமீபத்திய அணுகல் இடைவெளி மற்றும் வரலாற்று முற்றிலும் பொருந்தும் தகவல்களின் அடிப்படையில், LHD ஒவ்வொரு பைட்டுக்கும் எதிர்பார்க்கப்படும் முற்றிலும் பொருந்தும் எண்ணிக்கை குறைவாக உள்ள பதிவுகளை முதலில் நீக்குகிறது.
+PuIanD1-WH0-oBm8G7Jvwg பொருள் சேமிப்பகம் மெட்டாடேட்டா அல்லது சூடான பிரிவுகளை கேஷ் செய்ய இதைப் பயன்படுத்தலாம். மேற்கோள் எழுத்துப்படிப்பு செய்த பிறகு பழைய உள்ளடக்கத்தைப் படிப்பதைத் தவிர்க்க, கேஷ் சாவி பொருளின் பதிப்பு மற்றும் பிரிவு இடத்தை உள்ளடக்க வேண்டும்.
+BToVobQvOJ2eIicmbQg8UA # பயன்பாடு
+FpRF_GkTUu4jefnd2_QYAA முழுமையாக இயங்கக்கூடிய குறியீட்டை [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) இல் பார்க்கவும்.
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+ufmGmBfILNIUM_0y7gK3nQ use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};
+NXhM8wbGsxCNz9V7RgW7Vg struct EvictLogger;
+QhIQuF-iSvKOdmw_UyNUXg impl OnRm<String, Lhd<String, String, EvictLogger>> for EvictLogger {
+_mWu-dYjBR6LRiSNhJNsDg // நீக்குவதற்கு முன் நீக்கப்படவிருக்கும் மதிப்பைப் படியலாம்
+FuO2QNUUY5BgCTrcn-OxbA fn call(&mut self, key: &String, cache: &Lhd<String, String, EvictLogger>) {
+j0Ku-JLtyUuQkypQ1G618w if let Some(val) = cache.peek(key) {
+lS0TIean9sc5OF915KteVA println!("நீக்கப்படும் key={key} val={val}");
+53yoarXKcgMFjPUtlkeeYw fn main() {
+eBTgQJEt1h3bMITUawAbKA let payload = 20;
+5Qodw-V7i4001mYNE1GQWw let max = 2 * (payload + ENTRY_OVERHEAD as usize);
+9I6FBXTeLCG327G3fvF9dw let mut cache: Lhd<String, String, EvictLogger> =
+bnGpVyMK4WCDsJ-yWvWz5w Lhd::with_on_rm(max, EvictLogger);
+LZskCV78Mj3L3FiOznNNZA let a = "a".repeat(payload);
+CicadNVLqNJXzzak4aG6fA let b = "b".repeat(payload);
+H6Zi7WqEQJsIXSq7jSfpUw cache.set("a".into(), a, payload as u32);
+mYgWjCAPFcAofEBV-YMaUQ cache.set("b".into(), b, payload as u32);
+l1VLHPM36_u6chPtuYZ7Wg assert_eq!(cache.get("a"), Some(&"a".repeat(payload)));
+wCWRKwh0Gc-UB55M0VQLng assert_eq!(cache.get("b"), Some(&"b".repeat(payload)));
+IfWVazyiwbkE8AoHRaB3tA // பின்னர் நீக்கத்தைத் தூண்டும் வகையில் மற்றொரு பதிவை எழுதவும்
+VyoF1uxU3VVtuH59uWBy_w cache.set("c".into(), "c".repeat(payload), payload as u32);
+mDlVXKy9vPm07gziUhrFiw assert_eq!(cache.len(), 2);
+ocT-zIqCT3gmYBNwsV21xg assert!(cache.size() <= max);
+j9puHgaNvpb1sY_XsgqlVw ```
+84MNbPqybBXcVFq6tDEmOA ```bash
+i1z0pQDDwMcU9V6xdDe-VA cargo run -p size_lru --example basic
+j9puHgaNvpb1sY_XsgqlVw ```
+McfP_S_pSVCx-WxQ8slXIA # அளவு அளவுருக்கள்
+4DAgDUQVoa2az72K6AywlQ `set` இன் `size` என்பது மதிப்பு தனியாகப் பயன்படுத்தும் பைட்டுகளின் எண்ணிக்கையைக் குறிக்கிறது. கேஷ் ஒவ்வொரு பதிவுக்கும் `ENTRY_OVERHEAD` (96 பைட்டுகள்) என்ற நிலையான செலவைத் தானாகச் சேர்த்து, அதைப் பட்ஜெட்டில் கணக்கிடுகிறது.
+MbhPGPdH4NBWuQi1RPZ6RQ ஒரு பதிவு செலவுடன் சேர்ந்து பட்ஜெட்டை மீறினால், அது எழுதப்படாது. அந்தச் சாவி ஏற்கெனவே இருந்தால், பழைய பதிவு நீக்கப்பட்டு கால்வழித் தூண்டல் செயல்படுத்தப்படும்.
+_BO2Y1HMyUZGBqwiehxl8Q பட்ஜெட் பதிவுகளின் மொத்தக் கணக்கீட்டை மட்டுமே கட்டுப்படுத்துகிறது. கொள்கலன் ஒதுக்கிய இடம், புள்ளிவிவர அட்டவணைகள் மற்றும் அறிவிக்கப்படாத ஹீப் ஒதுக்கீடுகள் உண்மையான நினைவகப் பயன்பாட்டைப் பாதிக்கும். பெரிய பொருட்களை கேஷ் செய்யும்போது, `u32` வரம்பை மீறும் நீளங்கள் வெட்டப்படாமல் இருக்க, பிரிவுகளின் அடிப்படையில் கட்டணம் விதிக்கலாம்.
+R-Drzutsz04j0xDbhAAYxw # நீக்கல் கால்வழித் தூண்டல்
+gj-ar-5cscrohwQCWkwGtg `OnRm` நீக்கம் அல்லது கேஷ் நீக்கத்திற்கு முன் செயல்படுத்தப்படுகிறது; `cache.peek(key)` மூலம் நீக்கப்படவிருக்கும் மதிப்பைப் படியலாம். கால்வழித் தூண்டல் படிப்பு மட்டுமே அனுமதிக்கப்படும் கேஷ் குறிப்பை மட்டுமே பெறுகிறது; கேஷ் நிலையை மாற்ற முடியாது. கொள்ளளவுக்குள் வரும் மேற்கோள் எழுத்துப்படிப்புகள் கால்வழித் தூண்டலைத் தூண்டாது.
+T3FwT79GyykT0Es4bc_Bpw கால்வழித் தூண்டல் தேவையில்லையெனில் `Lhd::new(max)` ஐப் பயன்படுத்தவும்; இயல்புநிலை `NoOnRm` கால்வழித் தூண்டல் கூடுதல் செயல்களை ஏற்படுத்தாது.
+chuYXfB1PfdE_QTkVw4REw # இடைமுகங்கள்
+3vgGTXWrEbWRloDai2-jPw `Lhd::new(max)`: குறிப்பிட்ட பைட்டுப் பட்ஜெட்டைக் கொண்ட கேஷை உருவாக்குகிறது.
+qP8a8fbMLFktCCoJ058pXA `Lhd::with_on_rm(max, on_rm)`: நீக்கல் கால்வழித் தூண்டலுடன் கூடிய கேஷை உருவாக்குகிறது.
+R-CkMbu0QvBde7YgIn5PUw `get(&mut self, key)`: மதிப்பைப் படித்து, முற்றிலும் பொருந்தும் புள்ளிவிவரங்களைப் புதுப்பிக்கிறது.
+YRVtfsjCSLTSueQSeo7qpw `peek(&self, key)`: மதிப்பைப் படிக்கிறது; முற்றிலும் பொருந்தும் புள்ளிவிவரங்களைப் புதுப்பிக்காது.
+tf2gwvKUEg0VWLUa_rIqDw உள்ளீட்டை எழுதவும் அல்லது புதுப்பிக்கவும்; பட்ஜெட்டை மிஞ்சினால் வெளியேற்றப்படும்.
+OuZprzvIAJdmoAiddPJtfA விசையின் அடிப்படையில் நீக்கும்.
+-7fmd6bHp4SalepZKtUTOA `size(&self)`, `max(&self)`, `set_max(&mut self, max)`, `len(&self)`, `is_empty(&self)`: பைட் பட்ஜெட்டைப் பார்க்கவும் அல்லது பரவரையாக சரிசெய்யவும் (குறுகும்போது உடனடியாக LHD அடிப்படையில் வெளியேற்றி `OnRm`-ஐத் தூண்டும்), உள்ளீடுகளின் எண்ணிக்கையையும் காலியாக உள்ளதா என்பதையும் பார்க்கவும்.
+maJATEYaVA4KtC9YOdr6Ag குறுக்கு-தளக் கட்டற்ற நினைவக மாதிரியெடுப்பு (Linux இல் cgroup v2 மற்றும் `/proc/meminfo`-ஐ இணைத்து, macOS இல் `host_statistics64`-ஐப் படிக்கும்) மற்றும் மேல்/கீழ் வரம்பு கிளாம்பிங், துண்டு சமமாகப் பங்கிடல் மற்றும் தாமதம் தடுக்கும் ஹிஸ்டெரிசிஸுடன் கூடிய தகவமைப்பு திறன் சரிசெய்தல் கட்டுப்படுத்தி.
+oxty_57mwjopfn0buwE-2A பொது தற்காலிகச் சேமிப்பு இடைமுகம்; `Lhd` மற்றும் `NoCache` இரண்டுமே இதைச் செயல்படுத்தியுள்ளன.
+1TmBQ5r1YG3Sl6W67G6DNg செயலற்ற தற்காலிகச் சேமிப்பு; ஜெனரிக் குறியீட்டில் தற்காலிகச் சேமிப்பை முடக்கவோ அல்லது அடிப்படைக் கோடாகவோ பயன்படுத்தலாம்.
+4JpsQyDHUO6iHgN5wyFbEg `ENTRY_OVERHEAD`: ஒவ்வொரு பதிவும் கொள்ளும் நிலையான செலவு மாறிலி.
+R4p3V5-UleBIajsEpRnC7A # வடிவமைப்பு
+Hd3HZ6MQe5iudoJ9O_ar2Q சூடான மெட்டாடேட்டாவும் குளிர்ந்த பேலோடும் பிரிக்கப்பட்டுள்ளன. மாதிரியெடுத்து வெளியேற்றும்போது 16 பைட் அளவுள்ள ஒரு உருப்படிக்கான மெட்டாடேட்டா வரிசையை மட்டுமே ஸ்கேன் செய்வதால், தற்காலிகச் சேமிப்பு வரிசைத் தவறுகள் குறையும்.
+uoJylBayEx8sQ-fBQf46-Q அட்டவணை 32-பிட் ஹாஷையும் 32-பிட் ஸ்லாட்டையும் ஒரே `u64`-இல் பொதி செய்கிறது; விசைகள் பேலோடில் மட்டுமே சேமிக்கப்படுவதால் மீண்டும் மீண்டும் குளோன் செய்வது தவிர்க்கப்படுகிறது. நேரியல் தேடலுடன் பின்னோக்கி நகர்த்தி நீக்குதல் இணைந்திருப்பதால், கல்லறைக் குறிகளின் குவியல் ஏற்படாது.
+cRrVNja73u2zBpMiDWJuuA கீ ஹாஷ் மதிப்பு பிளோட்மியில் சேமிக்கப்படுகிறது; ஒதுக்கவும் கடைசி நுட்பங்களை நகர்த்தவும் பொருள் பாதைகளை மீண்டும் ஸ்கேன் செய்ய தேவையில்லை
+AizSUv2S7862Wqr6H9TXKg குளிர் தொடக்கத்தில் படிப்பு-மட்டும் அடர்த்தி அட்டவளை பகிரப்பட்டுள்ளது. ஒவ்வொரு வயது வகுப்பும் தோல், ஒதுக்கல், அடர்த்தி கோப்பகங்களை தேவைக்கு ஏற்ப ஒதுக்கப்படுகிறது. சுழற்சி மரபுறுதல் இயக்கப்பட்ட வகுப்புகளை மட்டுமே செயலாக்குகிறது
+hMSH2cMxrk_0A3y9Nv04tw சிறிய கேஷ்கள் வேட்பாளர்களை முழுமையாக ஊர்வது; பெரிய கேஷ்கள் சீரற்ற மாதிரி எடுப்பது; அதிகபட்சம் 256 நுட்பங்களை ஒப்பிடப்படுகிறது. பூஜ்ஜிய அடர்த்தி சந்திக்கப்பட்டவுடன் நிறுத்தலாம். ஒரு நுட்பத்தை விரிவுபடுத்தும்போது முதலில் அதை வேட்பாளர் தொகுப்பிலிருந்து நீக்கு, உடனடியாக ஒதுக்கப்படுவதைத் தவிர்க்க
+6gsqUfkAZRwlosE93PY2mA # சிக்கல்தன்மை
+qf6hCbwTmLHxP6FYl2iMfw ஹாஷ் விநியோகம் சீரானதாகவும் கீ நீளம் நிலையானதாகவும் இருந்தால், விசாரணை மற்றும் அழித்தலின் எதிர்பார்க்கப்படும் நேரம் O(1). ஒரு எழுத்து e நுட்பங்களை ஒதுக்குகிறது; எதிர்பார்க்கப்படும் செலவு O(1 + e). நீளமான கீக்களுக்கு ஹாஷ் மற்றும் ஒப்பீட்டுச் செலவுகளும் கணக்கிடப்பட வேண்டும்; மீள்கொள்முதல், வெளியேற்றம் மற்றும் காலாச்சாரப் புள்ளிவிவரப் புதுப்பிப்புகளும் ஒருமுறைத் தாமதத்தைப் பாதிக்கும்
+QRJjEiOG2PzBP6WBYa8_PA தொடர்முறை கோப்பகங்கள் மற்றும் மூலதானிகள் வரலாற்று உச்ச நுட்ப எண்ணிக்கையுடன் ஆனூபத்தியமாக இடத்தைப் பயன்படுத்துகின்றன; அழித்த பிறகும் சக்தி வைத்திருக்கப்படுகிறது. ஒவ்வொரு புள்ளிவிவர கோப்பகமும் 16 KiB; எல்லாம் இயக்கப்பட்டால் ஒவ்வொரு நகலும் மொத்தம் 672 KiB
+R7otsf5NcOPpiY6IcfdYRg [fastrand](https://crates.io/crates/fastrand) மூலம் மாதிரி எடுக்கப்படுகிறது, [ihash](https://crates.io/crates/ihash) மூலம் ஹாஷ் கணக்கிடப்படுகிறது
+PjA0Cbc8gAVkjdN0rHpQ9w # பின்னணி
+6hnOSso16b0f0Hrh4FDdnw 1966-இல், László Bélády மிகச்சிறந்த கேஷ் ஒதுக்கல் முறையான MIN/OPT-ஐ முன்மொழிந்தார்: எதிர்காலத்தில் மிக நீண்ட நேரத்திற்குப் பிறகு மீண்டும் அணுகப்படும் நுட்பத்தை ஒதுக்குதல். இந்த முறை எதிர்காலக் கோரிக்கைகளை முன்கூட்டியே அறிந்திருக்க வேண்டியதால் நேரடியாக அமல்படுத்த முடியாது
+4KjPLOQzffZYIIG6FUi2EQ 2018-இல், Nathan Beckmann மற்றும் அவரது குழு NSDI-ல் [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann) என்ற கட்டுரையை வெளியிட்டனர்; நிலையான நினைவகத்தில் தோல் எண்ணிக்கையை அதிகரிக்கும் சிறப்புப்படுத்தல் பிரச்சினையாக கேஷ் ஒதுக்கலை மாதிரியாக்கினர்; வரலாற்று அணுகல்களைக் கொண்டு எதிர்பார்க்கப்படும் தோல் எண்ணிக்கையை மதிப்பிட்டு, அதை நுட்ப அளவால் வகுத்து தோல் அடர்த்தியைப் பெற்று, அதன் அடிப்படையில் ஒதுக்கப்பட வேண்டிய பொருளைத் தேர்ந்தெடுக்கிறார்கள்
+@README.md/eu/5C2ZrimxPAlmOFVr41dbDA
+7LCg5AkkLdLwlvcxJBOvAw # size_lru
+fdTAl_5jOudQvncPGm5NIw Objektu aldakorrak byte-aurrekontuaren arabera cachean gorde. LHDk azken sarbideen tartea eta historialeko hit-en egoera kontuan hartuta, byte bakoitzeko espero den hit kopuru txikiagoa duten sarrerak baztertzen ditu lehenengo.
+PuIanD1-WH0-oBm8G7Jvwg Objektu-biltegiak metadatuak edo zati beroak cacheatzeko erabil dezake. Cache-gakoak objektuaren bertsioa eta zatiaren kokapena eduki behar ditu, gainidazketa idatzi ondoren eduki zaharra irakurtzea saihesteko.
+BToVobQvOJ2eIicmbQg8UA # Erabilera
+FpRF_GkTUu4jefnd2_QYAA Kode oso eta exekutagarria [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) fitxategian dago.
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+ufmGmBfILNIUM_0y7gK3nQ use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};
+NXhM8wbGsxCNz9V7RgW7Vg struct EvictLogger;
+QhIQuF-iSvKOdmw_UyNUXg impl OnRm<String, Lhd<String, String, EvictLogger>> for EvictLogger {
+_mWu-dYjBR6LRiSNhJNsDg // Baztertu aurretik, kentzeko dagoen balioa irakur daiteke
+FuO2QNUUY5BgCTrcn-OxbA fn call(&mut self, key: &String, cache: &Lhd<String, String, EvictLogger>) {
+j0Ku-JLtyUuQkypQ1G618w if let Some(val) = cache.peek(key) {
+lS0TIean9sc5OF915KteVA println!("Baztertu key={key} val={val}");
+53yoarXKcgMFjPUtlkeeYw fn main() {
+eBTgQJEt1h3bMITUawAbKA let payload = 20;
+5Qodw-V7i4001mYNE1GQWw let max = 2 * (payload + ENTRY_OVERHEAD as usize);
+9I6FBXTeLCG327G3fvF9dw let mut cache: Lhd<String, String, EvictLogger> =
+bnGpVyMK4WCDsJ-yWvWz5w Lhd::with_on_rm(max, EvictLogger);
+LZskCV78Mj3L3FiOznNNZA let a = "a".repeat(payload);
+CicadNVLqNJXzzak4aG6fA let b = "b".repeat(payload);
+H6Zi7WqEQJsIXSq7jSfpUw cache.set("a".into(), a, payload as u32);
+mYgWjCAPFcAofEBV-YMaUQ cache.set("b".into(), b, payload as u32);
+l1VLHPM36_u6chPtuYZ7Wg assert_eq!(cache.get("a"), Some(&"a".repeat(payload)));
+wCWRKwh0Gc-UB55M0VQLng assert_eq!(cache.get("b"), Some(&"b".repeat(payload)));
+IfWVazyiwbkE8AoHRaB3tA // Ondoren, beste sarrera bat idatzi baztertzea eragiteko
+VyoF1uxU3VVtuH59uWBy_w cache.set("c".into(), "c".repeat(payload), payload as u32);
+mDlVXKy9vPm07gziUhrFiw assert_eq!(cache.len(), 2);
+ocT-zIqCT3gmYBNwsV21xg assert!(cache.size() <= max);
+j9puHgaNvpb1sY_XsgqlVw ```
+84MNbPqybBXcVFq6tDEmOA ```bash
+i1z0pQDDwMcU9V6xdDe-VA cargo run -p size_lru --example basic
+j9puHgaNvpb1sY_XsgqlVw ```
+McfP_S_pSVCx-WxQ8slXIA # Tamaina-parametroak
+4DAgDUQVoa2az72K6AywlQ `set`-eko `size` balioak balioak berak okupatzen duen byte-kopurua adierazten du. Cacheak automatikoki `ENTRY_OVERHEAD` (96 byte) kostu finkoa gehitzen dio erregistro bakoitzari eta aurrekontuan sartzen du.
+MbhPGPdH4NBWuQi1RPZ6RQ Erregistro bakarra gainkargarekin batera aurrekontua gainditzen duenean, ez da idatziko. Gakoa lehendik badago, sarrera zaharra kendu eta callbacka abiaraziko da.
+@README.md/uz/5C2ZrimxPAlmOFVr41dbDA
+7LCg5AkkLdLwlvcxJBOvAw # size_lru
+fdTAl_5jOudQvncPGm5NIw Oʻzgaruvchan uzunlikdagi obyektlarni bayt byudjeti boʻyicha keshlaydi. LHD soʻnggi kirish oraligʻi va hit tarixiga asoslanib, har bir baytga toʻgʻri keladigan kutilgan hitlar soni pastroq boʻlgan yozuvlarni birinchi navbatda chiqarib tashlaydi.
+PuIanD1-WH0-oBm8G7Jvwg Obyekt saqlash xizmati undan metamaʼlumotlar yoki faol boʻlaklarni keshlash uchun foydalanishi mumkin. Kesh kaliti obyekt versiyasi va boʻlak joylashuvini oʻz ichiga olishi kerak, shunda ustiga yozgandan keyin eski mazmun oʻqilmasin.
+BToVobQvOJ2eIicmbQg8UA # Foydalanish
+FpRF_GkTUu4jefnd2_QYAA Toʻliq ishlaydigan kod [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) da keltirilgan.
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+ufmGmBfILNIUM_0y7gK3nQ use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};
+NXhM8wbGsxCNz9V7RgW7Vg struct EvictLogger;
+QhIQuF-iSvKOdmw_UyNUXg impl OnRm<String, Lhd<String, String, EvictLogger>> for EvictLogger {
+_mWu-dYjBR6LRiSNhJNsDg // Chiqarib tashlashdan oldin olib tashlanadigan qiymatni oʻqish mumkin
+FuO2QNUUY5BgCTrcn-OxbA fn call(&mut self, key: &String, cache: &Lhd<String, String, EvictLogger>) {
+j0Ku-JLtyUuQkypQ1G618w if let Some(val) = cache.peek(key) {
+lS0TIean9sc5OF915KteVA println!("chiqarib tashlash key={key} val={val}");
+53yoarXKcgMFjPUtlkeeYw fn main() {
+eBTgQJEt1h3bMITUawAbKA let payload = 20;
+5Qodw-V7i4001mYNE1GQWw let max = 2 * (payload + ENTRY_OVERHEAD as usize);
+9I6FBXTeLCG327G3fvF9dw let mut cache: Lhd<String, String, EvictLogger> =
+bnGpVyMK4WCDsJ-yWvWz5w Lhd::with_on_rm(max, EvictLogger);
+LZskCV78Mj3L3FiOznNNZA let a = "a".repeat(payload);
+CicadNVLqNJXzzak4aG6fA let b = "b".repeat(payload);
+H6Zi7WqEQJsIXSq7jSfpUw cache.set("a".into(), a, payload as u32);
+mYgWjCAPFcAofEBV-YMaUQ cache.set("b".into(), b, payload as u32);
+l1VLHPM36_u6chPtuYZ7Wg assert_eq!(cache.get("a"), Some(&"a".repeat(payload)));
+wCWRKwh0Gc-UB55M0VQLng assert_eq!(cache.get("b"), Some(&"b".repeat(payload)));
+IfWVazyiwbkE8AoHRaB3tA // Chiqarib tashlashni ishga tushirish uchun yana bitta yozuv yozing
+VyoF1uxU3VVtuH59uWBy_w cache.set("c".into(), "c".repeat(payload), payload as u32);
+mDlVXKy9vPm07gziUhrFiw assert_eq!(cache.len(), 2);
+ocT-zIqCT3gmYBNwsV21xg assert!(cache.size() <= max);
+j9puHgaNvpb1sY_XsgqlVw ```
+84MNbPqybBXcVFq6tDEmOA ```bash
+i1z0pQDDwMcU9V6xdDe-VA cargo run -p size_lru --example basic
+j9puHgaNvpb1sY_XsgqlVw ```
+McfP_S_pSVCx-WxQ8slXIA # Hajm parametrlari
+4DAgDUQVoa2az72K6AywlQ `set` ning `size` qiymati qiymatning oʻzi egallagan baytlar sonini bildiradi. Kesh har bir yozuv uchun avtomatik ravishda `ENTRY_OVERHEAD` (96 bayt) doimiy qoʻshimcha xarajatini qoʻshadi va uni byudjetga kiritadi.
+MbhPGPdH4NBWuQi1RPZ6RQ Bitta yozuv qoʻshimcha xarajat bilan birga byudjetdan oshsa, yozilmaydi. Agar bu kalit allaqachon mavjud boʻlsa, eski yozuv olib tashlanadi va callback ishga tushiriladi.
+_BO2Y1HMyUZGBqwiehxl8Q Byudjet faqat yozuvlarning hisobga olingan umumiy hajmini cheklaydi. Konteynerning zaxiralangan joyi, statistika jadvallari va eʼlon qilinmagan heap ajratmalari haqiqiy xotira sarfiga taʼsir qiladi. Katta obyektlarni keshlashda boʻlaklar boʻyicha hisob-kitob qilish mumkin, bu `u32` oraligʻidan oshadigan uzunliklarni kesib tashlashning oldini oladi.
+R-Drzutsz04j0xDbhAAYxw # Chiqarib tashlash callbacki
+gj-ar-5cscrohwQCWkwGtg `OnRm` oʻchirish yoki chiqarib tashlashdan oldin ishga tushadi; u orqali `cache.peek(key)` yordamida olib tashlanadigan qiymatni oʻqish mumkin. Callback faqat keshning faqat oʻqish uchun moʻljallangan havolasini oladi va kesh holatini oʻzgartira olmaydi. Sigʻadigan ustiga yozish callbackni ishga tushirmaydi.
+T3FwT79GyykT0Es4bc_Bpw Callback kerak boʻlmaganda `Lhd::new(max)` dan foydalaniladi; standart callback `NoOnRm` hech qanday qoʻshimcha harakat qilmaydi.
+chuYXfB1PfdE_QTkVw4REw # Interfeys
+3vgGTXWrEbWRloDai2-jPw `Lhd::new(max)`：belgilangan bayt byudjetiga ega kesh yaratadi.
+qP8a8fbMLFktCCoJ058pXA `Lhd::with_on_rm(max, on_rm)`：oʻchirish callbackiga ega kesh yaratadi.
+R-CkMbu0QvBde7YgIn5PUw `get(&mut self, key)`：qiymatni oʻqiydi va hit statistikasini yangilaydi.
+YRVtfsjCSLTSueQSeo7qpw `peek(&self, key)`：qiymatni oʻqiydi, hit statistikasini yangilamaydi.
+tf2gwvKUEg0VWLUa_rIqDw `set(&mut self, key, val, size)`: yozuvni yozish yoki yangilash, byudjetdan oshganda chiqarib tashlash.
+OuZprzvIAJdmoAiddPJtfA `rm(&mut self, key)`: kalit bo'yicha o'chirish.
+-7fmd6bHp4SalepZKtUTOA `size(&self)`, `max(&self)`, `set_max(&mut self, max)`, `len(&self)`, `is_empty(&self)`: bayt byudjetini ko'rish yoki dinamik sozlash (hajmni qisqartirishda darhol LHD bo'yicha chiqarib tashlash va `OnRm` ni ishga tushirish), yozuvlar soni va bo'shligini ko'rish.
+maJATEYaVA4KtC9YOdr6Ag `MemProbe`, `SysMemProbe`, `AdaptiveCfg`, `AdaptiveBudget`: platformalararo bo'sh xotira namunalarini olish (Linux cgroup v2 va `/proc/meminfo` ni birlashtiradi, macOS `host_statistics64` ni o'qiydi) hamda quyi va yuqori chegaralar bilan cheklash, bo'laklar bo'yicha teng taqsimlash va gisterezis orqali tebranishni oldini olishga ega adaptiv sig'im kontrolleri.
+oxty_57mwjopfn0buwE-2A `SizeLru`: umumiy kesh interfeysi, `Lhd` va `NoCache` ikkalasi ham amalga oshirilgan.
+1TmBQ5r1YG3Sl6W67G6DNg `NoCache`: bo'sh operatsiyali kesh, generik kodda keshni o'chirish yoki asosiy chiziq sifatida foydalanish mumkin.
+4JpsQyDHUO6iHgN5wyFbEg `ENTRY_OVERHEAD`: har bir yozuvning doimiy xarajat konstantasi.
+R4p3V5-UleBIajsEpRnC7A # Dizayn
+Hd3HZ6MQe5iudoJ9O_ar2Q Issiq metadata va sovuq yuklama ajratilgan. Namuna olish asosidagi chiqarib tashlashda faqat har biri 16 baytlik metadata massivi skanerlanadi, bu kesh qatori misslarini kamaytiradi.
+uoJylBayEx8sQ-fBQf46-Q Indeks 32 bitli xeshni va 32 bitli slotni bitta `u64` ga joylashtiradi, kalitlar faqat yuklamada saqlanadi, takroriy klonlashdan qochiladi. Chiziqli zondlash orqaga siljitish orqali o'chirish bilan birgalikda ishlaydi, tombstone'lar to'planmaydi.
+cRrVNja73u2zBpMiDWJuuA foydali yuk saqlash kalitining xesh qiymati; evict qilish va oxirgi yozuvlarni ko‘chirishda obyekt yo‘lini qayta skanerlash shart emas.
+AizSUv2S7862Wqr6H9TXKg Sovuq ishga tushirishda faqat o‘qish uchun mo‘ljallangan zichlik jadvali umumiy ishlatiladi. Har bir yosh toifasi uchun hit, evict va zichlik massivlari talab bo‘yicha ajratiladi. Davriy pasaytirish faqat yoqilgan toifalarni qayta ishlaydi.
+hMSH2cMxrk_0A3y9Nv04tw Kichik kesh nomzodlarni aylanib chiqadi, katta kesh tasodifiy tanlab oladi, ko‘pi bilan 256 ta yozuvni taqqoslaydi. Nol zichlikka duch kelinganda to‘xtash mumkin. Mavjud yozuvni kengaytirishda avval uni nomzodlar to‘plamidan chiqarib tashlang, darhol evict qilinishining oldini olish uchun.
+6gsqUfkAZRwlosE93PY2mA # Murakkablik
+qf6hCbwTmLHxP6FYl2iMfw Xesh taqsimoti bir xil va kalit uzunligi qat’iy bo‘lganda, qidirish va o‘chirishning kutilayotgan vaqti O(1). Bir marta yozishda e ta yozuv evict qilinadi, kutilayotgan amortizatsiyalangan vaqt O(1 + e). Uzun kalitlar uchun xeshlash va taqqoslash xarajatlari ham hisobga olinadi; callbacklar, destruktorlar va davriy statistika yangilanishlari ham bitta kechikishga ta’sir qiladi.
+QRJjEiOG2PzBP6WBYa8_PA Uzluksiz massivlar va indekslar egallagan joy tarixiy eng yuqori yozuvlar soniga proporsional, o'chirilgandan keyin sig'im saqlanadi. Har bir statistika massivi 16 KiB egallaydi, barchasi yoqilganda har bir nusxa uchun jami 672 KiB.
+R7otsf5NcOPpiY6IcfdYRg Namuna olish uchun [fastrand](https://crates.io/crates/fastrand) ga, xesh hisoblash uchun [ihash](https://crates.io/crates/ihash) ga bog'liq.
+PjA0Cbc8gAVkjdN0rHpQ9w # Fon
+6hnOSso16b0f0Hrh4FDdnw 1966-yilda László Bélády optimal kesh chiqarish strategiyasi MIN/OPT ni taklif qildi: kelajakda eng oxirida murojaat qilinadigan yozuvni chiqarib tashlash. Bu strategiya kelajakdagi soʻrovlarni oldindan bilishni talab qiladi va toʻgʻridan-toʻgʻri amalga oshirib boʻlmaydi.
+4KjPLOQzffZYIIG6FUi2EQ 2018-yilda Nathan Beckmann va boshqalar NSDI da [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann) maqolasini chop etishdi, unda keshdan chiqarish qatʼiy xotira hajmida hitlar sonini maksimallashtirish optimallashtirish masalasi sifatida modellashtiriladi: tarixiy murojaatlar asosida kutilayotgan hitlar soni baholanadi, soʻngra u yozuv oʻlchamiga boʻlinib hit zichligi aniqlanadi va shu asosda chiqarib tashlanadigan obyekt tanlanadi.

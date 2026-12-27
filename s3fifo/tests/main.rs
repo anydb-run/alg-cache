@@ -1,5 +1,12 @@
-use core::sync::atomic::{AtomicUsize, Ordering};
-use std::rc::Rc;
+use core::{
+  cell::Cell,
+  hash::{Hash, Hasher},
+  sync::atomic::{AtomicUsize, Ordering},
+};
+use std::{
+  panic::{AssertUnwindSafe, catch_unwind},
+  rc::Rc,
+};
 
 use aok::{OK, Void};
 use ihash::{HashMap, HashMapExt};
@@ -612,4 +619,160 @@ fn small_cache_ghost_stays_proportional_and_blocks_scan_promotion() -> Void {
     cache.len()
   );
   OK
+}
+
+struct Probe<'a> {
+  id: usize,
+  count: Option<&'a Cell<usize>>,
+  fail: bool,
+}
+
+impl Probe<'_> {
+  fn plain(id: usize) -> Self {
+    Self {
+      id,
+      count: None,
+      fail: false,
+    }
+  }
+}
+
+impl PartialEq for Probe<'_> {
+  fn eq(&self, other: &Self) -> bool {
+    self.id == other.id
+  }
+}
+
+impl Eq for Probe<'_> {}
+
+impl Hash for Probe<'_> {
+  fn hash<H: Hasher>(&self, state: &mut H) {
+    self.id.hash(state);
+  }
+}
+
+impl Drop for Probe<'_> {
+  fn drop(&mut self) {
+    if let Some(counter) = self.count {
+      counter.set(counter.get() + 1);
+      assert!(!self.fail || counter.get() != 1, "injected drop failure");
+    }
+  }
+}
+
+#[test]
+fn clear_recovers_after_key_or_value_drop_panics() {
+  for cap in [1, 3] {
+    for fail_at in 0..2 * cap {
+      let count = vec![Cell::new(0); 2 * cap];
+      let tracked = |id| Probe {
+        id,
+        count: Some(&count[id]),
+        fail: id == fail_at,
+      };
+      let mut cache = S3Fifo::new(cap);
+      // Evict a full queue to seed ghost history, then leave one free slot.
+      for id in 0..cap {
+        assert!(cache.insert(Probe::plain(100 + id), Probe::plain(id), 1));
+      }
+      for id in 0..cap {
+        assert!(cache.insert(tracked(2 * id), tracked(2 * id + 1), 1));
+      }
+      assert!(cache.insert(Probe::plain(99), Probe::plain(99), 0));
+      assert!(cache.remove(&Probe::plain(99)).is_some());
+      assert!(cache.ghost_len() > 0);
+
+      assert!(catch_unwind(AssertUnwindSafe(|| cache.clear())).is_err());
+      assert!(cache.is_empty());
+      assert_eq!(cache.used_byte(), 0);
+      assert_eq!(cache.ghost_len(), 0);
+      for id in 0..cap {
+        let key = Probe::plain(2 * id);
+        assert!(cache.peek(&key).is_none());
+        assert!(cache.get(&key).is_none());
+      }
+      assert!(count.iter().all(|v| v.get() == 1));
+
+      assert!(cache.insert(Probe::plain(0), Probe::plain(1), cap));
+      assert!(cache.insert(Probe::plain(2), Probe::plain(3), cap));
+      assert!(cache.peek(&Probe::plain(0)).is_none());
+      assert_eq!(cache.peek(&Probe::plain(2)).map(|v| v.id), Some(3));
+      cache.clear();
+      drop(cache);
+      assert!(count.iter().all(|v| v.get() == 1));
+    }
+  }
+}
+
+#[test]
+fn replacement_restores_old_slot_if_another_drop_panics() {
+  for main in [false, true] {
+    for fail_at in 2..6 {
+      let counts = [const { Cell::new(0) }; 8];
+      let tracked = |id| Probe {
+        id,
+        count: Some(&counts[id]),
+        fail: id == fail_at,
+      };
+      let mut cache = S3Fifo::new(3);
+      assert!(cache.insert(tracked(0), tracked(1), 1));
+      if main {
+        // One hit moves the target to Main when a cold key is evicted.
+        assert!(cache.get(&Probe::plain(0)).is_some());
+        for id in 10..13 {
+          assert!(cache.insert(Probe::plain(id), Probe::plain(id), 1));
+        }
+        assert!(cache.remove(&Probe::plain(10)).is_none());
+        assert!(cache.remove(&Probe::plain(11)).is_some());
+        assert!(cache.remove(&Probe::plain(12)).is_some());
+      }
+      assert!(cache.insert(tracked(2), tracked(3), 1));
+      assert!(cache.insert(tracked(4), tracked(5), 1));
+      let result = catch_unwind(AssertUnwindSafe(|| {
+        cache.insert(Probe::plain(0), tracked(6), 3)
+      }));
+      assert!(result.is_err());
+      assert_eq!(cache.peek(&Probe::plain(0)).map(|v| v.id), Some(1));
+      assert_eq!(cache.len(), 3 - fail_at / 2);
+      assert_eq!(cache.used_byte(), cache.len());
+      assert_eq!(counts[6].get(), 1);
+      assert!(cache.insert(Probe::plain(8), tracked(7), 2));
+      assert_eq!(cache.remove(&Probe::plain(0)).map(|v| v.id), Some(1));
+      cache.set_max_byte(1);
+      assert_eq!(cache.used_byte(), 0);
+      assert!(cache.is_empty());
+      assert!(cache.get(&Probe::plain(8)).is_none());
+      assert!(cache.insert(Probe::plain(0), Probe::plain(9), 1));
+      cache.clear();
+      assert!(counts.iter().all(|n| n.get() == 1));
+    }
+  }
+}
+
+#[test]
+fn shrink_commits_budget_only_after_victim_drops_succeed() {
+  for fail_at in 0..4 {
+    let counts = [const { Cell::new(0) }; 6];
+    let tracked = |id| Probe {
+      id,
+      count: Some(&counts[id]),
+      fail: id == fail_at,
+    };
+    let mut cache = S3Fifo::new(100);
+    for id in 0..3 {
+      assert!(cache.insert(tracked(2 * id), tracked(2 * id + 1), 30));
+    }
+    assert!(catch_unwind(AssertUnwindSafe(|| cache.set_max_byte(1))).is_err());
+    assert_eq!(cache.max_byte(), 100);
+    assert_eq!(cache.len(), 2 - fail_at / 2);
+    assert_eq!(cache.used_byte(), 30 * cache.len());
+    assert_eq!(cache.peek(&Probe::plain(4)).map(|v| v.id), Some(5));
+    cache.set_max_byte(1);
+    assert_eq!(cache.max_byte(), 1);
+    assert_eq!(cache.used_byte(), 0);
+    assert!(cache.is_empty());
+    assert!(counts.iter().all(|n| n.get() == 1));
+    assert!(cache.insert(Probe::plain(4), Probe::plain(9), 1));
+    assert_eq!(cache.get(&Probe::plain(4)).map(|v| v.id), Some(9));
+  }
 }
