@@ -3313,3 +3313,198 @@ R7otsf5NcOPpiY6IcfdYRg Tha e an urra ri [fastrand](https://crates.io/crates/fast
 PjA0Cbc8gAVkjdN0rHpQ9w # Cùl-fhiosrachadh
 6hnOSso16b0f0Hrh4FDdnw Ann an 1966, dhearbh László Bélády poileasaidh sgioblachaidh as fheàrr MIN/OPT: sgaoil an clàrach as fhaide air adhart a gheibh cothrom air. Feumaidh a' phoileasaidh seo fios mu dh'fhaighnealan san àm ri teachd, chan urrainnte a cur an gnìomh gu dìreach.
 4KjPLOQzffZYIIG6FUi2EQ Ann an 2018, dh'fhoillsich Nathan Beckmann is com-pàirtichean [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann) aig NSDI, a' modalachadh sgioblachadh còrachaidh mar cheist optamachaidh airson an àireamh de bhuaidhean a mheasgachadh fo chumantas stèidhichte, a' cleachdadh ùine roimhe gus an àireamh dùil de bhuaidhean a thuairme, an uairsin a' roinn le meud a' chlàraich gus dùmhlachd buaidh fhaighinn, leis sin taghadh an t-siubhalaiche.
+$5C2ZrimxPAlmOFVr41dbDA
+7LCg5AkkLdLwlvcxJBOvAw # size_lru
+fdTAl_5jOudQvncPGm5NIw 按字节预算缓存变长对象。LHD 根据最近的访问间隔和历史命中情况，优先淘汰每字节预期命中次数较低的条目。
+PuIanD1-WH0-oBm8G7Jvwg 对象存储可用它缓存元数据或热点分片。缓存键应包含对象版本和分片位置，避免覆盖写后读到旧内容。
+BToVobQvOJ2eIicmbQg8UA # 使用
+FpRF_GkTUu4jefnd2_QYAA 完整可运行代码见 [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs)。
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+ufmGmBfILNIUM_0y7gK3nQ use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};
+NXhM8wbGsxCNz9V7RgW7Vg struct EvictLogger;
+QhIQuF-iSvKOdmw_UyNUXg impl OnRm<String, Lhd<String, String, EvictLogger>> for EvictLogger {
+_mWu-dYjBR6LRiSNhJNsDg // 淘汰前可读取即将移除的值
+FuO2QNUUY5BgCTrcn-OxbA fn call(&mut self, key: &String, cache: &Lhd<String, String, EvictLogger>) {
+j0Ku-JLtyUuQkypQ1G618w if let Some(val) = cache.peek(key) {
+lS0TIean9sc5OF915KteVA println!("淘汰 key={key} val={val}");
+53yoarXKcgMFjPUtlkeeYw fn main() {
+eBTgQJEt1h3bMITUawAbKA let payload = 20;
+5Qodw-V7i4001mYNE1GQWw let max = 2 * (payload + ENTRY_OVERHEAD as usize);
+9I6FBXTeLCG327G3fvF9dw let mut cache: Lhd<String, String, EvictLogger> =
+bnGpVyMK4WCDsJ-yWvWz5w Lhd::with_on_rm(max, EvictLogger);
+LZskCV78Mj3L3FiOznNNZA let a = "a".repeat(payload);
+CicadNVLqNJXzzak4aG6fA let b = "b".repeat(payload);
+H6Zi7WqEQJsIXSq7jSfpUw cache.set("a".into(), a, payload as u32);
+mYgWjCAPFcAofEBV-YMaUQ cache.set("b".into(), b, payload as u32);
+l1VLHPM36_u6chPtuYZ7Wg assert_eq!(cache.get("a"), Some(&"a".repeat(payload)));
+wCWRKwh0Gc-UB55M0VQLng assert_eq!(cache.get("b"), Some(&"b".repeat(payload)));
+IfWVazyiwbkE8AoHRaB3tA // 再写入一条触发淘汰
+VyoF1uxU3VVtuH59uWBy_w cache.set("c".into(), "c".repeat(payload), payload as u32);
+mDlVXKy9vPm07gziUhrFiw assert_eq!(cache.len(), 2);
+ocT-zIqCT3gmYBNwsV21xg assert!(cache.size() <= max);
+j9puHgaNvpb1sY_XsgqlVw ```
+84MNbPqybBXcVFq6tDEmOA ```bash
+i1z0pQDDwMcU9V6xdDe-VA cargo run -p size_lru --example basic
+j9puHgaNvpb1sY_XsgqlVw ```
+McfP_S_pSVCx-WxQ8slXIA # 大小参数
+4DAgDUQVoa2az72K6AywlQ `set` 的 `size` 表示值本身占用的字节数。缓存自动为每条记录增加 `ENTRY_OVERHEAD`（96 字节）固定开销并计入预算。
+MbhPGPdH4NBWuQi1RPZ6RQ 单条记录连同开销超出预算时不会写入。若该键已存在，则移除旧条目并触发回调。
+_BO2Y1HMyUZGBqwiehxl8Q 预算只约束条目记账总额。容器预留空间、统计表和未申报的堆分配会影响实际内存占用。缓存大对象时可按分片计费，避免把超过 `u32` 范围的长度截断。
+R-Drzutsz04j0xDbhAAYxw # 淘汰回调
+gj-ar-5cscrohwQCWkwGtg `OnRm` 在删除或淘汰前触发，可通过 `cache.peek(key)` 读取即将移除的值。回调只拿到只读缓存引用，不能修改缓存状态。可容纳的覆盖写不触发回调。
+T3FwT79GyykT0Es4bc_Bpw 不需要回调时使用 `Lhd::new(max)`，默认回调 `NoOnRm` 不产生额外动作。
+chuYXfB1PfdE_QTkVw4REw # 接口
+3vgGTXWrEbWRloDai2-jPw `Lhd::new(max)`：创建指定字节预算的缓存。
+qP8a8fbMLFktCCoJ058pXA `Lhd::with_on_rm(max, on_rm)`：创建带删除回调的缓存。
+R-CkMbu0QvBde7YgIn5PUw `get(&mut self, key)`：读取值并更新命中统计。
+YRVtfsjCSLTSueQSeo7qpw `peek(&self, key)`：读取值，不更新命中统计。
+tf2gwvKUEg0VWLUa_rIqDw `set(&mut self, key, val, size)`：写入或更新条目，超出预算时淘汰。
+OuZprzvIAJdmoAiddPJtfA `rm(&mut self, key)`：按键删除。
+-7fmd6bHp4SalepZKtUTOA `size(&self)`、`max(&self)`、`set_max(&mut self, max)`、`len(&self)`、`is_empty(&self)`：查看或动态调整字节预算（缩容时立即按 LHD 淘汰并触发 `OnRm`），查看条目数与是否为空。
+maJATEYaVA4KtC9YOdr6Ag `MemProbe`、`SysMemProbe`、`AdaptiveCfg`、`AdaptiveBudget`：跨平台空闲内存采样（Linux 综合 cgroup v2 与 `/proc/meminfo`，macOS 读取 `host_statistics64`）与带上下界钳位、分片均分及迟滞防抖的自适应调容控制器。
+oxty_57mwjopfn0buwE-2A `SizeLru`：通用缓存接口，`Lhd` 与 `NoCache` 均已实现。
+1TmBQ5r1YG3Sl6W67G6DNg `NoCache`：空操作缓存，可在泛型代码中关闭缓存或作为基线。
+4JpsQyDHUO6iHgN5wyFbEg `ENTRY_OVERHEAD`：每条记录的固定开销常量。
+R4p3V5-UleBIajsEpRnC7A # 设计
+Hd3HZ6MQe5iudoJ9O_ar2Q 热元数据与冷载荷分离。采样淘汰时只扫描 16 字节一条的元数据数组，减少缓存行未命中。
+uoJylBayEx8sQ-fBQf46-Q 索引把 32 位哈希与 32 位槽位打包进一个 `u64`，键只保存在载荷中，避免重复克隆。线性探测配合后移删除，无墓碑堆积。
+cRrVNja73u2zBpMiDWJuuA 载荷保存键的哈希值，淘汰和移动末尾条目时无需重新扫描对象路径。
+AizSUv2S7862Wqr6H9TXKg 冷启动共用只读密度表。各年龄类别按需分配命中、淘汰和密度数组。周期性衰减仅处理已启用的类别。
+hMSH2cMxrk_0A3y9Nv04tw 小缓存遍历候选，大缓存随机采样，最多比较 256 个条目。遇到零密度即可停止。扩大已有条目时先将它移出候选集，避免立即被淘汰。
+6gsqUfkAZRwlosE93PY2mA # 复杂度
+qf6hCbwTmLHxP6FYl2iMfw 哈希分布均匀且键长固定时，查询和删除的期望时间为 O(1)。一次写入淘汰 e 个条目，期望摊还时间为 O(1 + e)。长键还需计入哈希和比较成本，回调、析构和周期性统计更新也会影响单次延迟。
+QRJjEiOG2PzBP6WBYa8_PA 连续数组和索引占用与历史峰值条目数成正比，删除后保留容量。每个统计数组占 16 KiB，全部启用时每个实例合计 672 KiB。
+R7otsf5NcOPpiY6IcfdYRg 依赖 [fastrand](https://crates.io/crates/fastrand) 采样，[ihash](https://crates.io/crates/ihash) 计算哈希。
+PjA0Cbc8gAVkjdN0rHpQ9w # 背景
+6hnOSso16b0f0Hrh4FDdnw 1966 年，László Bélády 提出最优缓存淘汰策略 MIN/OPT：淘汰未来最晚被访问的条目。该策略需要预知未来请求，无法直接实现。
+4KjPLOQzffZYIIG6FUi2EQ 2018 年，Nathan Beckmann 等人在 NSDI 发表 [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann)，把缓存淘汰建模为固定内存下最大化命中数的优化问题，用历史访问估计期望命中数，再除以条目大小得到命中密度，据此选择淘汰对象。
+@README.md/lv/5C2ZrimxPAlmOFVr41dbDA
+7LCg5AkkLdLwlvcxJBOvAw # size_lru
+fdTAl_5jOudQvncPGm5NIw Kešatmi mainīga garuma objektus saskaņā ar baitu budžetu. LHD, balstoties uz nesenajiem piekļuves intervāliem un iepriekšējo trāpījumu statistiku, prioritāri izgrūž ierakstus ar zemāko gaidāmo trāpījumu skaitu uz baitu.
+PuIanD1-WH0-oBm8G7Jvwg Objekta uzglabāšana to var izmantot metadatu vai karsto šķēlu kešatmi. Kešatmi atslēgai jāietver objekta versija un šķeļa pozīcija, lai izvairītos no veca satura lasīšanas pēc pārrakstīšanas.
+BToVobQvOJ2eIicmbQg8UA # Lietošana
+FpRF_GkTUu4jefnd2_QYAA Pilnu darbot spējīgo kodu skatīt [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+ufmGmBfILNIUM_0y7gK3nQ use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};
+NXhM8wbGsxCNz9V7RgW7Vg struct EvictLogger;
+QhIQuF-iSvKOdmw_UyNUXg impl OnRm<String, Lhd<String, String, EvictLogger>> for EvictLogger {
+_mWu-dYjBR6LRiSNhJNsDg // Pirms izgrūšanas var izlasīt vērtību, kas tiks noņemta
+FuO2QNUUY5BgCTrcn-OxbA fn call(&mut self, key: &String, cache: &Lhd<String, String, EvictLogger>) {
+j0Ku-JLtyUuQkypQ1G618w if let Some(val) = cache.peek(key) {
+lS0TIean9sc5OF915KteVA println!("Izgrūst key={key} val={val}");
+53yoarXKcgMFjPUtlkeeYw fn main() {
+eBTgQJEt1h3bMITUawAbKA let payload = 20;
+5Qodw-V7i4001mYNE1GQWw let max = 2 * (payload + ENTRY_OVERHEAD as usize);
+9I6FBXTeLCG327G3fvF9dw let mut cache: Lhd<String, String, EvictLogger> =
+bnGpVyMK4WCDsJ-yWvWz5w Lhd::with_on_rm(max, EvictLogger);
+LZskCV78Mj3L3FiOznNNZA let a = "a".repeat(payload);
+CicadNVLqNJXzzak4aG6fA let b = "b".repeat(payload);
+H6Zi7WqEQJsIXSq7jSfpUw cache.set("a".into(), a, payload as u32);
+mYgWjCAPFcAofEBV-YMaUQ cache.set("b".into(), b, payload as u32);
+l1VLHPM36_u6chPtuYZ7Wg assert_eq!(cache.get("a"), Some(&"a".repeat(payload)));
+wCWRKwh0Gc-UB55M0VQLng assert_eq!(cache.get("b"), Some(&"b".repeat(payload)));
+IfWVazyiwbkE8AoHRaB3tA // Uzzīst vēl vienu, lai izraisītu izgrūšanu
+VyoF1uxU3VVtuH59uWBy_w cache.set("c".into(), "c".repeat(payload), payload as u32);
+mDlVXKy9vPm07gziUhrFiw assert_eq!(cache.len(), 2);
+ocT-zIqCT3gmYBNwsV21xg assert!(cache.size() <= max);
+j9puHgaNvpb1sY_XsgqlVw ```
+84MNbPqybBXcVFq6tDEmOA ```bash
+i1z0pQDDwMcU9V6xdDe-VA cargo run -p size_lru --example basic
+j9puHgaNvpb1sY_XsgqlVw ```
+McfP_S_pSVCx-WxQ8slXIA # Izmēra parametri
+4DAgDUQVoa2az72K6AywlQ `set` funkcijas `size` apzīmē paša vērtība aizņemto baitu skaitu. Kešatmi automātiski katram ierakstam pievieno `ENTRY_OVERHEAD` (96 baiti) fiksētās izmaksas un iekļauj tās budžetā.
+MbhPGPdH4NBWuQi1RPZ6RQ Ja viena ieraksta kopā ar izmaksām pārsniedz budžetu, tas netiek rakstīts. Ja šī atslēga jau pastāv, vecais ieraksts tiek noņemts un aktivizēts atpakaļsaucējs.
+_BO2Y1HMyUZGBqwiehxl8Q Budžets ierobežo tikai ierakstu kopējo grāmatvedību. Konteineru rezervētā vieta, statistikas tabulas un nesaziņotās krūtes atmiņas piešķirtās ietekmē faktisko atmiņas lietojumu. Kešatmo lielus objektus var aprēķināt pēc šķelām, lai izvairītos no garuma truncēšanas, kas pārsniedz `u32` diapazonu.
+R-Drzutsz04j0xDbhAAYxw # Izgrūšanas atpakaļsaucējs
+gj-ar-5cscrohwQCWkwGtg `OnRm` tiek aktivizēts pirms dzēšanas vai izgrūšanas; ar `cache.peek(key)` var izlasīt vērtību, kas tiks noņemta. Atpakaļsaucējs saņem tikai lasāmo kešatmi atsauces, nevar mainīt kešatmi stāvokli. Ietilpam pārrakstīšanas nerada atpakaļsaucēju.
+T3FwT79GyykT0Es4bc_Bpw Ja atpakaļsaucējs nav nepieciešams, izmanto `Lhd::new(max)`, noklusējuma atpakaļsaucējs `NoOnRm` nerada papildu darbības.
+chuYXfB1PfdE_QTkVw4REw # Interfeiss
+3vgGTXWrEbWRloDai2-jPw `Lhd::new(max)`: izveido kešatmi ar norādīto baitu budžetu.
+qP8a8fbMLFktCCoJ058pXA `Lhd::with_on_rm(max, on_rm)`: izveido kešatmi ar dzēšanas atpakaļsaucēju.
+R-CkMbu0QvBde7YgIn5PUw `get(&mut self, key)`: izlasa vērtību un atjaunina trāpījumu statistiku.
+YRVtfsjCSLTSueQSeo7qpw `peek(&self, key)`: izlasa vērtību, neatjauninot trāpījumu statistiku.
+tf2gwvKUEg0VWLUa_rIqDw `set(&mut self, key, val, size)`: raksta vai atjaunina ierakstu, izgrūžot, ja pārsniedz budžetu.
+OuZprzvIAJdmoAiddPJtfA `rm(&mut self, key)`: dzēš pēc atslēgas.
+-7fmd6bHp4SalepZKtUTOA `size(&self)`, `max(&self)`, `set_max(&mut self, max)`, `len(&self)`, `is_empty(&self)`: skatīt vai dinamiski pielāgot baitu budžetu (samazinot, nekavējoties izgrūst pēc LHD un aktivizē `OnRm`), skatīt ierakstu skaitu un vai ir tukša.
+maJATEYaVA4KtC9YOdr6Ag `MemProbe`, `SysMemProbe`, `AdaptiveCfg`, `AdaptiveBudget`: starplatformu brīvās atmiņas paraugu ņemšana (Linux kombinē cgroup v2 un `/proc/meminfo`, macOS lasa `host_statistics64`) un adaptīvais kapacitātes pielāgošanas kontrolētājs ar augšā/apakšā robežas ierobežošanu, šķēlu vienādošanu un histerēzes notīrīšanu.
+oxty_57mwjopfn0buwE-2A `SizeLru`: vispārējs kešatmi interfeiss, kuram gan `Lhd`, gan `NoCache` ir realizēti.
+1TmBQ5r1YG3Sl6W67G6DNg `NoCache`: tukšdarbības kešatmi, ko var izmantot, lai izslēgtu kešatmi ģenētiskā kodā vai kā bāzes līniju.
+4JpsQyDHUO6iHgN5wyFbEg `ENTRY_OVERHEAD`: katra ieraksta fiksētās izmaksas konstante.
+R4p3V5-UleBIajsEpRnC7A # Dizains
+Hd3HZ6MQe5iudoJ9O_ar2Q Karstās metadates un aukstā kravu ir atdalītas. Paraugu izgrūšanas laikā tiek skenēts tikai 16 baitu liels metadatu masīvs, samazinot kešatmi rindu ne-trāpījumus.
+uoJylBayEx8sQ-fBQf46-Q Indekss ieliek 32 bitu hešu un 32 bitu spraugu vienu `u64`, atslēga saglabāta tikai kravā, izvairoties no dubultas klonēšanas. Lineāra pēta ar aizmugurējās pārvietošanas dzēšanu, bez tumulām uzkrāšanās.
+cRrVNja73u2zBpMiDWJuuA Kravā saglabāta atslēgas heša vērtība, izgrūšanas un beigās esošo ierakstu pārvietošanas laikā nav nepieciešams atkārtoti skenēt objektu ceļu.
+AizSUv2S7862Wqr6H9TXKg Aukstā starts lieto kopīgu lasāmo blīvuma tabulu. Katra vecuma kategorija pēc pieprasījuma piešķir trāpījumu, izgrūšanas un blīvuma masīvus. Periodiskā attālināšana apstrādā tikai iekļautās kategorijas.
+hMSH2cMxrk_0A3y9Nv04tw Maza kešatmi iterē kandidātus, liela kešatmi izmanto nejautu paraugu ņemšanu, salīdzinot ne vairāk kā 256 ierakstus. Sastopot nullas blīvumu, var apstāties. Palielinot esošu ierakstu, vispirms to izņem no kandidate, izvairoties no nekavēšanās izgrūšanas.
+6gsqUfkAZRwlosE93PY2mA # Sarežģītība
+qf6hCbwTmLHxP6FYl2iMfw Ja hešu sadale ir vienmērīga un atslēgu garums fiksēts, vaicājumu un dzēšanas gaidāmais laiks ir O(1). Viena rakstīšana izgrūž e ierakstus, gaidāmais izlīdzinātais laiks ir O(1 + e). Garām atslēgām jāiekļauj arī heša un salīdzināšanas izmaksas; atpakaļsaucēji, destruktori un periodiski statistikas atjauninājumi arī ietekmē viena reizes aizkuli.
+QRJjEiOG2PzBP6WBYa8_PA Kontinuālie masīvi un indeksi aizņem vietas, kas ir proporcionāla vēsturiskajam maksimālajam ierakstu skaitam; pēc dzēšanas kapacitāte tiek saglabāta. Katrs statistikas masīvs aizņem 16 KiB, un, visiem aktivizētiem, katra instancs kopā 672 KiB.
+R7otsf5NcOPpiY6IcfdYRg Atkarīgs no [fastrand](https://crates.io/crates/fastrand) paraugu ņemšanai un [ihash](https://crates.io/crates/ihash) heša aprēķināšanai.
+PjA0Cbc8gAVkjdN0rHpQ9w # Vēsture
+6hnOSso16b0f0Hrh4FDdnw gadā László Bélády piedzima optimālo kešatmi izgrūšanas stratēģiju MIN/OPT: izgrūst ierakstu, kurš tiktu apmeklēts vēlākajā nākotnē. Šai stratēģijai ir nepieciešama nākotnes pieprasījumu zināšana, un to nav iespējams tieši realizēt.
+4KjPLOQzffZYIIG6FUi2EQ gadā Natienss Bekmens u.c. NSDI publicēja [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann), modelējot kešatmi izgrūšanu kā optimizācijas problēmu ar fiksētu atmiņu, maksimizējot trāpījumu skaitu, izmantojot iepriekšējo piekļuvi gaidāmo trāpījumu skaita novērtēšanai, pēc tam dalot ar ieraksta izmēru, lai iegūtu trāpījumu blīvumu, pēc kura izvēlas izgrūšanas objektu.
+@README.md/et/5C2ZrimxPAlmOFVr41dbDA
+7LCg5AkkLdLwlvcxJBOvAw # size_lru
+fdTAl_5jOudQvncPGm5NIw Puhverda muutuvate pikkustega objekte baasieelarve järgi. LHD eelistab eemaldada kirjeid, mille oodatav tabamustihedus baasi kohta on madal, lähtudes hiljutistest juurdepääsuvaheaegadest ja ajaloolistest tabamustest.
+PuIanD1-WH0-oBm8G7Jvwg Objektipuhvrit saab kasutada metandmete või kuumade fragmentide puhverdamiseks. Puhvri võti peab sisaldama objekti versiooni ja fragmendi asukohta, et vältida ülekirjutamise järel vanade andmete lugemist.
+BToVobQvOJ2eIicmbQg8UA # Kasutamine
+FpRF_GkTUu4jefnd2_QYAA Terve töötav kood: [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+ufmGmBfILNIUM_0y7gK3nQ use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};
+NXhM8wbGsxCNz9V7RgW7Vg struct EvictLogger;
+QhIQuF-iSvKOdmw_UyNUXg impl OnRm<String, Lhd<String, String, EvictLogger>> for EvictLogger {
+_mWu-dYjBR6LRiSNhJNsDg // Enne e
+FuO2QNUUY5BgCTrcn-OxbA fn call(&mut self, key: &String, cache: &Lhd<String, String, EvictLogger>) {
+j0Ku-JLtyUuQkypQ1G618w if let Some(val) = cache.peek(key) {
+lS0TIean9sc5OF915KteVA println!("淘汰 key={key} val={val}");
+53yoarXKcgMFjPUtlkeeYw fn main() {
+eBTgQJEt1h3bMITUawAbKA let payload = 20;
+5Qodw-V7i4001mYNE1GQWw let max = 2 * (payload + ENTRY_OVERHEAD as usize);
+9I6FBXTeLCG327G3fvF9dw let mut cache: Lhd<String, String, EvictLogger> =
+bnGpVyMK4WCDsJ-yWvWz5w Lhd::with_on_rm(max, EvictLogger);
+LZskCV78Mj3L3FiOznNNZA let a = "a".repeat(payload);
+CicadNVLqNJXzzak4aG6fA let b = "b".repeat(payload);
+H6Zi7WqEQJsIXSq7jSfpUw cache.set("a".into(), a, payload as u32);
+mYgWjCAPFcAofEBV-YMaUQ cache.set("b".into(), b, payload as u32);
+l1VLHPM36_u6chPtuYZ7Wg assert_eq!(cache.get("a"), Some(&"a".repeat(payload)));
+wCWRKwh0Gc-UB55M0VQLng assert_eq!(cache.get("b"), Some(&"b".repeat(payload)));
+IfWVazyiwbkE8AoHRaB3tA // Kirjuta veel üks kirje, et vallandada eemaldamine
+VyoF1uxU3VVtuH59uWBy_w cache.set("c".into(), "c".repeat(payload), payload as u32);
+mDlVXKy9vPm07gziUhrFiw assert_eq!(cache.len(), 2);
+ocT-zIqCT3gmYBNwsV21xg assert!(cache.size() <= max);
+j9puHgaNvpb1sY_XsgqlVw ```
+84MNbPqybBXcVFq6tDEmOA ```bash
+i1z0pQDDwMcU9V6xdDe-VA cargo run -p size_lru --example basic
+j9puHgaNvpb1sY_XsgqlVw ```
+McfP_S_pSVCx-WxQ8slXIA # Suuruse parameetrid
+4DAgDUQVoa2az72K6AywlQ `set`-i `size` tähistab väärtuse enda hõivatud baitide arvu. Vahemälu lisab automaatselt igale kirjele `ENTRY_OVERHEAD`-i (96 baiti) fikseeritud kulu ja arvestab selle eelarvesse.
+MbhPGPdH4NBWuQi1RPZ6RQ Kui üks kirje koos kuluga ületab eelarvet, seda ei kirjutata. Kui võti on juba olemas, eemaldatakse vana kirje ja vallandatakse tagasiside.
+_BO2Y1HMyUZGBqwiehxl8Q Eelarve piirab ainult kirjete arvestatud kogusummat. Konteineri varutud ruum, statistikatabelid ja deklareerimata heap-jaotused mõjutavad tegelikku mälukasutust. Suurte objektide vahemällu salvestamisel saab arvestada fragmentide kaupa, et vältida `u32` vahemikust väljuvate pikkuste kärpimist.
+R-Drzutsz04j0xDbhAAYxw # Eemaldamise tagasiside
+gj-ar-5cscrohwQCWkwGtg `OnRm` vallandub enne kustutamist või eemaldamist ning `cache.peek(key)` abil saab lugeda eemaldatava väärtuse. Tagasiside saab ainult vahemälu lugemisviite ega saa vahemälu olekut muuta. Mahtuvuse piires tehtud ülekirjutamine tagasisidet ei vallanda.
+T3FwT79GyykT0Es4bc_Bpw Kui tagasisidet ei vaja, kasuta `Lhd::new(max)`; vaiketalitus `NoOnRm` ei tee täiendavaid toiminguid.
+chuYXfB1PfdE_QTkVw4REw # Liidesed
+3vgGTXWrEbWRloDai2-jPw `Lhd::new(max)` loob määratud baitideelarvega vahemälu.
+qP8a8fbMLFktCCoJ058pXA `Lhd::with_on_rm(max, on_rm)` loob kustutamise tagasisidega vahemälu.
+R-CkMbu0QvBde7YgIn5PUw `get(&mut self, key)` loeb väärtuse ja uuendab tabamuste statistikat.
+YRVtfsjCSLTSueQSeo7qpw `peek(&self, key)` loeb väärtuse, ilma tabamuste statistikat uuendamata.
+tf2gwvKUEg0VWLUa_rIqDw `set(&mut self, key, val, size)` kirjutab või uuendab kirjet ning eemaldab vajaduse korral eelarve ületamisel vanu kirjeid.
+OuZprzvIAJdmoAiddPJtfA `rm(&mut self, key)` kustutab kirje võtme järgi.
+-7fmd6bHp4SalepZKtUTOA `size(&self)`, `max(&self)`, `set_max(&mut self, max)`, `len(&self)`, `is_empty(&self)` võimaldavad vaadata või dünaamiliselt muuta baitideelarvet (suuruse vähendamisel eemaldatakse kohe LHD järgi ja vallandub `OnRm`), samuti kontrollida kirjete arvu ja tühjuse olekut.
+maJATEYaVA4KtC9YOdr6Ag `MemProbe`, `SysMemProbe`, `AdaptiveCfg`, `AdaptiveBudget` võimaldavad platvormidevahelist vaba mälu proovivõtmist (Linuxis kombineeritakse cgroup v2 ja `/proc/meminfo`, macOSis luetakse `host_statistics64`) ning pakuvad kohandatava suuruse reguleerimise kontrollerit, mis kasutab alumist ja ülemist piiri, fragmentide võrdset jaotust ning viivitusega pöörangutõrjet.
+oxty_57mwjopfn0buwE-2A `SizeLru` on universaalne vahemälu liides, mida on rakendatud nii `Lhd` kui ka `NoCache`.
+1TmBQ5r1YG3Sl6W67G6DNg `NoCache` on tühja tegevusega vahemälu, mida saab üldkoodis vahemälu keelata või baasversioonina kasutada.
+4JpsQyDHUO6iHgN5wyFbEg `ENTRY_OVERHEAD` on iga kirje fikseeritud kulu konstant.
+R4p3V5-UleBIajsEpRnC7A # Disain
+Hd3HZ6MQe5iudoJ9O_ar2Q Kuumad metaandmed ja külm kandmeosa on eraldatud. Proovivõtmisel eemaldamiseks skaneeritakse ainult 16-baidiseid metaandmeridu, et vähendada vahemälu ridade tabamata jäämist.
+uoJylBayEx8sQ-fBQf46-Q Indeks pakib 32-bitise häši ja 32-bitise pesa ühte `u64`-sse; võtit hoitakse ainult kandmeosas, et vältida korduvaid kloonimisi. Lineaarne otsing koos tagapool nihutatud kustutamistega väldib hauakivide kuhjumist.
+cRrVNja73u2zBpMiDWJuuA Kandmeosal salvestatakse võtme häšiväärtus, mistõttu eemaldamisel või viimase kirje liigutamisel pole objekti teed uuesti skaneerida vaja.
+AizSUv2S7862Wqr6H9TXKg Külma käivituse ajal kasutatakse ühist ainult lugemisega tihedustabelit. Iga vanusekategooria jaoks eraldatakse vajaduse järgi tabamuste, eemaldamiste ja tiheduse massiivid. Perioodiline vähenemine käsitleb ainult aktiveeritud kategooriaid.
+hMSH2cMxrk_0A3y9Nv04tw Väikese vahemälu puhul läbikäidakse kandidaadid järjest, suure vahemälu puhul võetakse juhuslik proov, võrreldes maksimaalselt 256 kirjet. Nulltiheduse korral võib protsessi lõpetada. Olemasoleva kirje suurendamisel eemaldatakse see esmalt kandidaadihulgast, et vältida kohest eemaldamist.
+6gsqUfkAZRwlosE93PY2mA # Tõhusus
+qf6hCbwTmLHxP6FYl2iMfw Kui häšid on ühtlaselt jaotatud ja võtmete pikkus on fikseeritud, on päringute ja kustutamiste oodatav aeg O(1). Üks kirjutamine eemaldab e kirjet ning oodatav amortiseeritud aeg on O(1 + e). Pikkade võtmete puhul tuleb arvestada ka häšimise ja võrdlemise kulu; tagasiside, destruktorid ning perioodilised statistikaülesanded mõjutavad samuti ühe toimingu viivitust.
+QRJjEiOG2PzBP6WBYa8_PA Järjestikused massiivid ja indeksid hõivavad ruumi, mis on proportsionaalne ajaloolise maksimaalse kirjete arvuga; pärast kustutamist säilitatakse see maht. Iga statistika-massiiv hõivab 16 KiB ning kõigi korraga lubamisel kulutab iga instants kokku 672 KiB.
+R7otsf5NcOPpiY6IcfdYRg Sõltub proovivõtmiseks [fastrand](https://crates.io/crates/fastrand) -ist ja häšimiseks [ihash](https://crates.io/crates/ihash) -ist.
+PjA0Cbc8gAVkjdN0rHpQ9w # Taust
+6hnOSso16b0f0Hrh4FDdnw aastal pakkus László Bélády välja optimaalse vahemälu eemaldamise strateegia MIN/OPT: eemaldada kirje, mida külastatakse tulevikus kõige hiljem. See strateegia eeldab tulevaste päringute teadmist ja pole seetõttu vahetult rakendatav.
+4KjPLOQzffZYIIG6FUi2EQ aastal avaldasid Nathan Beckmann ja teised NSDI konverentsil artikli [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann), milles modelleeriti vahemälu eemaldamist optimeerimisülesandena, mille eesmärk on fikseeritud mälu korral maksimeerida tabamuste arv. Oodatavat tabamuste arvu hinnati ajalooliste juurdepääsude põhjal ning seejärel jagati see kirje suurusega, et saada tabamustihedus, mille alusel valiti eemaldatav objekt.
