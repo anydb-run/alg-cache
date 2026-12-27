@@ -6,6 +6,7 @@ use core::{
 use std::{
   panic::{AssertUnwindSafe, catch_unwind},
   rc::Rc,
+  thread,
 };
 
 use aok::{OK, Void};
@@ -337,8 +338,8 @@ fn usize_max_budget_evicts_without_overflow() -> Void {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 struct SameHashKey(u32);
 
-impl core::hash::Hash for SameHashKey {
-  fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
+impl Hash for SameHashKey {
+  fn hash<H: Hasher>(&self, state: &mut H) {
     0xDEAD_BEEF_u64.hash(state);
   }
 }
@@ -480,7 +481,7 @@ fn drop_panic_in_evict_slot_maintains_index_and_prevents_uaf_or_double_drop() ->
   impl Drop for DropGuard {
     fn drop(&mut self) {
       self.drops.fetch_add(1, Ordering::Relaxed);
-      if self.panic_id == Some(self.id) && !std::thread::panicking() {
+      if self.panic_id == Some(self.id) && !thread::panicking() {
         panic!("simulated drop panic for {}", self.id);
       }
     }
@@ -508,7 +509,7 @@ fn drop_panic_in_evict_slot_maintains_index_and_prevents_uaf_or_double_drop() ->
   ));
 
   // Inserting key 2 forces eviction of key 0, whose Drop panics.
-  let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+  let res = catch_unwind(AssertUnwindSafe(|| {
     cache.insert(
       2_u32,
       DropGuard {

@@ -1,4 +1,4 @@
-use core::fmt;
+use core::{error, fmt};
 
 /// Errors returned when constructing or mutating a [`crate::WSieve`] cache.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -25,4 +25,4 @@ impl fmt::Display for Error {
   }
 }
 
-impl core::error::Error for Error {}
+impl error::Error for Error {}
