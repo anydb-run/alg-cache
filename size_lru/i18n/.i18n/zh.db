@@ -8679,3 +8679,68 @@ R7otsf5NcOPpiY6IcfdYRg Namuna olish uchun [fastrand](https://crates.io/crates/fa
 PjA0Cbc8gAVkjdN0rHpQ9w # Fon
 6hnOSso16b0f0Hrh4FDdnw 1966-yilda László Bélády optimal kesh chiqarish strategiyasi MIN/OPT ni taklif qildi: kelajakda eng oxirida murojaat qilinadigan yozuvni chiqarib tashlash. Bu strategiya kelajakdagi soʻrovlarni oldindan bilishni talab qiladi va toʻgʻridan-toʻgʻri amalga oshirib boʻlmaydi.
 4KjPLOQzffZYIIG6FUi2EQ 2018-yilda Nathan Beckmann va boshqalar NSDI da [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann) maqolasini chop etishdi, unda keshdan chiqarish qatʼiy xotira hajmida hitlar sonini maksimallashtirish optimallashtirish masalasi sifatida modellashtiriladi: tarixiy murojaatlar asosida kutilayotgan hitlar soni baholanadi, soʻngra u yozuv oʻlchamiga boʻlinib hit zichligi aniqlanadi va shu asosda chiqarib tashlanadigan obyekt tanlanadi.
+@README.md/eu/5C2ZrimxPAlmOFVr41dbDA
+7LCg5AkkLdLwlvcxJBOvAw # size_lru
+fdTAl_5jOudQvncPGm5NIw Objektu aldakorrak byte-aurrekontuaren arabera cachean gorde. LHDk azken sarbideen tartea eta historialeko hit-en egoera kontuan hartuta, byte bakoitzeko espero den hit kopuru txikiagoa duten sarrerak baztertzen ditu lehenengo.
+PuIanD1-WH0-oBm8G7Jvwg Objektu-biltegiak metadatuak edo zati beroak cacheatzeko erabil dezake. Cache-gakoak objektuaren bertsioa eta zatiaren kokapena eduki behar ditu, gainidazketa idatzi ondoren eduki zaharra irakurtzea saihesteko.
+BToVobQvOJ2eIicmbQg8UA # Erabilera
+FpRF_GkTUu4jefnd2_QYAA Kode oso eta exekutagarria [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) fitxategian dago.
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+ufmGmBfILNIUM_0y7gK3nQ use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};
+NXhM8wbGsxCNz9V7RgW7Vg struct EvictLogger;
+QhIQuF-iSvKOdmw_UyNUXg impl OnRm<String, Lhd<String, String, EvictLogger>> for EvictLogger {
+_mWu-dYjBR6LRiSNhJNsDg // Baztertu aurretik, kentzeko dagoen balioa irakur daiteke
+FuO2QNUUY5BgCTrcn-OxbA fn call(&mut self, key: &String, cache: &Lhd<String, String, EvictLogger>) {
+j0Ku-JLtyUuQkypQ1G618w if let Some(val) = cache.peek(key) {
+lS0TIean9sc5OF915KteVA println!("Baztertu key={key} val={val}");
+53yoarXKcgMFjPUtlkeeYw fn main() {
+eBTgQJEt1h3bMITUawAbKA let payload = 20;
+5Qodw-V7i4001mYNE1GQWw let max = 2 * (payload + ENTRY_OVERHEAD as usize);
+9I6FBXTeLCG327G3fvF9dw let mut cache: Lhd<String, String, EvictLogger> =
+bnGpVyMK4WCDsJ-yWvWz5w Lhd::with_on_rm(max, EvictLogger);
+LZskCV78Mj3L3FiOznNNZA let a = "a".repeat(payload);
+CicadNVLqNJXzzak4aG6fA let b = "b".repeat(payload);
+H6Zi7WqEQJsIXSq7jSfpUw cache.set("a".into(), a, payload as u32);
+mYgWjCAPFcAofEBV-YMaUQ cache.set("b".into(), b, payload as u32);
+l1VLHPM36_u6chPtuYZ7Wg assert_eq!(cache.get("a"), Some(&"a".repeat(payload)));
+wCWRKwh0Gc-UB55M0VQLng assert_eq!(cache.get("b"), Some(&"b".repeat(payload)));
+IfWVazyiwbkE8AoHRaB3tA // Ondoren, beste sarrera bat idatzi baztertzea eragiteko
+VyoF1uxU3VVtuH59uWBy_w cache.set("c".into(), "c".repeat(payload), payload as u32);
+mDlVXKy9vPm07gziUhrFiw assert_eq!(cache.len(), 2);
+ocT-zIqCT3gmYBNwsV21xg assert!(cache.size() <= max);
+j9puHgaNvpb1sY_XsgqlVw ```
+84MNbPqybBXcVFq6tDEmOA ```bash
+i1z0pQDDwMcU9V6xdDe-VA cargo run -p size_lru --example basic
+j9puHgaNvpb1sY_XsgqlVw ```
+McfP_S_pSVCx-WxQ8slXIA # Tamaina-parametroak
+4DAgDUQVoa2az72K6AywlQ `set`-eko `size` balioak balioak berak okupatzen duen byte-kopurua adierazten du. Cacheak automatikoki `ENTRY_OVERHEAD` (96 byte) kostu finkoa gehitzen dio erregistro bakoitzari eta aurrekontuan sartzen du.
+MbhPGPdH4NBWuQi1RPZ6RQ Erregistro bakarra gainkargarekin batera aurrekontua gainditzen duenean, ez da idatziko. Gakoa lehendik badago, sarrera zaharra kendu eta callbacka abiaraziko da.
+_BO2Y1HMyUZGBqwiehxl8Q Aurrekontuak sarreren kontu guztizkoa mugatzen du besterik ez. Kontaineraren babes-leia, taula estatistikoak eta deklaratu gabeko pila-asesioek memoria erreal erabileran eragin dezakete. Cache handiagoak gordetzen badira, zatika kalkula daiteke, `u32` tartea gainditzen duen luzera moztea saihatzeko.
+R-Drzutsz04j0xDbhAAYxw # Ezabatze-itulera
+gj-ar-5cscrohwQCWkwGtg `OnRm` giltza ezabatzean edo lagineko ezabatzean aurretik aktibatzen da; `cache.peek(key)` erabilita ezabatuko den balioa irakur daiteke. Itulerak cache murriztuko irakurketa erreferentzia hartzen du soilik; cache egoera aldatu ezin da. Aurrekontuan sartzen diren gainidazketek itulerarik ez dute aktibatzen.
+T3FwT79GyykT0Es4bc_Bpw Ez da itulera beharrenean `Lhd::new(max)` erabil daiteke; lehenetsitako `NoOnRm` itulerak ekintza gehiagorik ez du sortzen.
+chuYXfB1PfdE_QTkVw4REw # Interfazea
+3vgGTXWrEbWRloDai2-jPw `Lhd::new(max)`: byte aurrekontu zehaztutako cachea sortzen du.
+qP8a8fbMLFktCCoJ058pXA `Lhd::with_on_rm(max, on_rm)`: ezabatze-itulerarekin cachea sortzen du.
+R-CkMbu0QvBde7YgIn5PUw `get(&mut self, key)`: balioa irakurten du eta eraso estatistikak eguneratzen ditu.
+YRVtfsjCSLTSueQSeo7qpw `peek(&self, key)`: balioa irakurten du, eraso estatistikak eguneratu gabe.
+tf2gwvKUEg0VWLUa_rIqDw `set(&mut self, key, val, size)`: sarrera idazten edo eguneratzen du; aurrekontua gainditzen bada ezabatzen du.
+OuZprzvIAJdmoAiddPJtfA `rm(&mut self, key)`: giltzarekin ezabatzen du.
+-7fmd6bHp4SalepZKtUTOA `size(&self)`, `max(&self)`, `set_max(&mut self, max)`, `len(&self)`, `is_empty(&self)`: byte aurrekontua ikusteko edo dinamikoki doitzeko (txikitzean berehala LHDz ezabatzen eta `OnRm` aktibatzen du), sarrera kopurua eta hutsik egoten den jakiteko.
+maJATEYaVA4KtC9YOdr6Ag `MemProbe`, `SysMemProbe`, `AdaptiveCfg`, `AdaptiveBudget`: plataforma-arteko memoria aske neurtzea (Linux-en cgroup v2 eta `/proc/meminfo` konbinatuta; macOS-en `host_statistics64` irakurrita) eta muga goiko/beherako murrizketak, zatika banaketa eta histeresi anti-azkurak dituen auto-moldagarren doiketa-kontrolaria.
+oxty_57mwjopfn0buwE-2A `SizeLru`: cache interfaze orokorra; `Lhd` eta `NoCache` biak inplementatuta.
+1TmBQ5r1YG3Sl6W67G6DNg `NoCache`: ekintzarik gabeko cachea; kode orokorrean cachea desaktibatzeko edo oinarritzat erabiltzeko.
+4JpsQyDHUO6iHgN5wyFbEg `ENTRY_OVERHEAD`: erregistro bakoitzaren finko gastu konstantea.
+R4p3V5-UleBIajsEpRnC7A # Diseinua
+Hd3HZ6MQe5iudoJ9O_ar2Q Datu meto beroak eta karga hotzak bereizita. Lagineko ezabatzean, 16 byte/sarreren metadatu taula soilik eskaneatzen da, cache lerroen akatsak murrizteko.
+uoJylBayEx8sQ-fBQf46-Q Indizeak 32 bit-eko hasha eta 32 bit-eko tarte-bidea `u64` batean elkartzen ditu; giltzak kargan soilik gordetzen dira, klonatze bikoiztatzailea saihatzeko. Bilaketa lineala ezabatze mugimenduarekin (back-shift deletion), tombstone akumelarik gabe.
+cRrVNja73u2zBpMiDWJuuA Kargak giltzaren balore hasha gordetzen du; ezabatzean eta azken sarrera mugitzean ez da beharrezkoa objektu bidea berriro eskaneatzea.
+AizSUv2S7862Wqr6H9TXKg Abiapen hotzak irakurketa soilik duen dentsitate taula partekatua erabiltzen du. Adin-kategoriak behar bezala banatzen dituz eraso, ezabatze eta dentsitate taulak. Dekaimentzio periodikoak aktibatutako kategoriak soilik prozesatzen ditu.
+hMSH2cMxrk_0A3y9Nv04tw Cache txikietan hautagaia biraka egiten da; handietan, lagin aleatorioa erabiltzen da, gehienez 256 sarrera konparatuz. Dentsitate zeroa aurkitzean, gelditu daiteke. Sarrera handitzen bada, lehenik hautaketa-multzoa kanpora ateratzen da, berehalako ezabatzea saihatzeko.
+6gsqUfkAZRwlosE93PY2mA # Konplexutasuna
+qf6hCbwTmLHxP6FYl2iMfw Hash banaketa uniformea eta giltza luzera finkoa baldintzatzean, bilaketa eta ezabatzearen espero den denbora O(1) da. Idazketa batek e sarrera ezabatzen dituenean, espero den amortizatu denbora O(1 + e) da. Giltza luzeek hash eta konparaketa gastua ere kontuan hartu behar dute; itulerek, suntsitzaileek (destructors) eta estatistika eguneratze periodikoek ere eragin dezakete eragiketa bakoitzaren atzerpenean.
+QRJjEiOG2PzBP6WBYa8_PA Matrize jarraien eta indizien okupazioa historian zehar sarrera goi-mailarekin proportzionala da; ezabatzean gaitasuna mantentzen da. Estatistika taula bakoitzak 16 KiB okupatzen du; guztia aktibatzean, instantzia bakoitzak 672 KiB guztira.
+R7otsf5NcOPpiY6IcfdYRg [fastrand](https://crates.io/crates/fastrand) dependendua laginak hartzeko eta [ihash](https://crates.io/crates/ihash) hashak kalkulatzea.
+PjA0Cbc8gAVkjdN0rHpQ9w # Atzerrera
+6hnOSso16b0f0Hrh4FDdnw 1966an, László Béládyk MIN/OPT cache ezabatze estrategia optimoa proposatu zuen: etorkizunean gehien begituta den sarrera ezabatu. Estrategia hori etorkizuneko eskaerak aurreikusten ditu; ezin da zuzenean inplementatu.
+4KjPLOQzffZYIIG6FUi2EQ 2018an, Nathan Beckmann eta bere taldeak NSDI-n argitaratu zuten [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann); cache ezabatzea memoria finkoan eraso kopurua maximizatzeko optimizazio-problma gisa modelatu zuten, sarbide historikoak erabiliz espero erasok kalkulatuz, sarrera tamainaz zatituz eraso-dentsitatea lortuz, eta horrela ezabatu beharrekoa aukeratzeko.
