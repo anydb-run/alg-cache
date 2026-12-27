@@ -6,7 +6,7 @@ Objectopslag kan ermee metadata of populaire shards cachen. De cachesleutel moet
 
 ## Gebruik
 
-De volledige, uitvoerbare code staat in [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+De volledige, uitvoerbare code is te vinden in [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

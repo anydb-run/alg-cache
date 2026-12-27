@@ -6,7 +6,7 @@ Pohrana objekata može ga koristiti za predmemoriranje metapodataka ili popularn
 
 ## Korištenje
 
-Cjelovit izvršni kod nalazi se u [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Potpuni izvršiv kod nalazi se u [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

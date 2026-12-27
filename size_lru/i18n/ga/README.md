@@ -6,7 +6,7 @@ Féadfaidh stóras réad é a úsáid chun meiteashonraí nó blúirí te a chac
 
 ## Úsáid
 
-Tá an cód iomlán inrite le fáil ag [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Feiceann tú an cód iomlán in oibríocht in [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

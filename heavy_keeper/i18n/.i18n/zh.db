@@ -3635,3 +3635,2115 @@ DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`：4.70 ns/op، p99 4.77 ns، توانای
 n0Aml40LFP6EkSmNnh1OdQ ڕێڕەوی ڤێکتەری `decay_all`：0.05 ns/slot، توانای گواستنەوە 19786.60 M op/s
 KedxQtPCj_Mssv9r7zbA3g ڕێڕەوی سکالەری `decay_all`：0.05 ns/slot، توانای گواستنەوە 20125.91 M op/s (کۆمپایلەرەکە بە شێوەی خۆکار ڤێکتەرکردنی کردووە؛ هەردووشیان بە پانی باندی کاشی ئاستی یەکەم سنووردار کراون)
 bC5wZNTdybfRtFZaISIppA بەکارهێنانی هەمیشەیی بیرگە: 34816 B
+@bench.md/hy/MjzpQxVGDH7RNJDsi2XOPQ
+hSPAURM6WzjoR7hZLeSyMA # Փորձարկման արդյունավետություն
+e_1dsQEp9exnUdqLSAN-EA Փորձարկման միջավայրը՝ Apple M2 Max, օգտագործված է `bench` կարգավորումների ֆայլը (ամբողջական կապի դեպքում օպտիմալացված)՝ իրական չափումների համար, բոլոր ուղիները հաստատվել են որոշակի արդյունքների մատնագրով։
+PYYh2E6a_hb0KtIxyuxGyA `record_hash`՝ 8.24 ns/op, p99՝ 9.58 ns, արտադրողականություն՝ 121.35 M op/s
+DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`՝ 4.70 ns/op, p99՝ 4.77 ns, արտադրողականություն՝ 212.62 M op/s
+5rvtTBzHCUJTo0FnxRBMxw `estimate_batch`՝ 2.47 ns/op, p99՝ 2.60 ns, արտադրողականություն՝ 404.99 M op/s
+n0Aml40LFP6EkSmNnh1OdQ `decay_all` վեկտորային ուղի՝ 0.05 ns/slot, արտադրողականություն՝ 19786.60 M op/s
+KedxQtPCj_Mssv9r7zbA3g `decay_all` սկալյար ուղի՝ 0.05 ns/slot, արտադրողականություն՝ 20125.91 M op/s (կոմպիլյատորն ինքնաբերաբար վեկտորացնում է, երկուսն էլ սահմանափակված են առաջին մակարդակի կաշիի թողունակությամբ)
+bC5wZNTdybfRtFZaISIppA Հաստատուն հիշողության ծախս՝ 34816 B
+@README.md/fa/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw ردیاب کلیدهای داغ با حافظهٔ اقامتی برای محیط‌های `no_std`، پیاده‌سازی الگوریتم کاهش نمایی HeavyKeeper
+Ef9-0XmFtgBJn229DH99Mw ذخیرهٔ اثرانگشت و شمارنده‌ها در جدول سطلی SoA با حجم ثابت، حفظ Top-K با هیپ حداقلیِ محدود، و تخصیص صفر روی هیپ برای نوشتن کلیدهای سرد
+qbuDbHndIx7s5FmWlhoFaA شتاب‌دهی به کاهش گروهی و برآورد گروهی از طریق [fearless_simd](https://crates.io/crates/fearless_simd)، محاسبهٔ هش با [ihash](https://crates.io/crates/ihash)
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # ویژگی‌ها
+124f-9z7Wz-hRfnVGx4cyA اشغال حافظهٔ ثابت: جدول سطلی `fp_li` و `count_li` را به‌طور مجزا ذخیره می‌کند، ظرفیت جدول و اسلات‌های Top-K هنگام ایجاد تعیین می‌شوند
+3O_iMJ86Ov4IsP7SiV91tQ کاهش نمایی: محاسبهٔ احتمال کاهش از طریق جدول‌یابی نقطهٔ ثابت در زمان کامپایل، منبع شبه‌تصادفی قطعی `xorshift64*` داخلی، بدون عملیات نقطهٔ شناور در زمان اجرا
+y7imxlPzu-JiGE9uE6TJoA تخصیص صفر برای کلیدهای سرد: کپی بایت کلید تنها هنگام ورود یا جایگزینی در هیپ حداقلیِ محدود تخصیص می‌یابد
+Mq-tHg0yE2YI1-taZmIUag برداری‌سازی قابل‌انتقال: اجرای کاهش نیمه‌سکون گروهی و برآورد فراوانی گروهی از طریق `fearless_simd`، بازگشت خودکار به پیاده‌سازی اسکالری هنگام غیرفعال بودن `std`
+3xkZ1VWd2lOTZxPHjOUiHg بدون کد ناامن: نوشته‌شده با Rust ایمن خالص، پارامترهای خارج از بازهٔ مجاز به‌صورت خودکار محدود می‌شوند، هیچ پنیک‌ای رخ
+d43qQInY_dId-WEfcYtS-g # نمایش استفاده
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // نمایش ظرفیت ثابت جدول، آستانهٔ هیپ و مقدار تخمینی تک‌کلید
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // تخمین دسته‌ای مجموعه‌ای از هش‌های ازپیش‌محاسبه‌شده
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // نمایش کلیدهای داغ به ترتیب نزولی مقدار شمارش
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // نیم‌عمر کلی و خالی‌سازی برای استفادهٔ مجدد
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # توضیحات رابط
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: ایجاد ردیاب با سقف Top-K، عرض سطل و تعداد سطر مشخص‌شده؛ عرض و تعداد سطر به‌طور خودکار محدود می‌شوند و عرض به‌صورت بالاگرد به توانی از دو گرد می‌شود
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: ایجاد ردیاب با پیکربندی پیش‌فرض ماندگاری L1
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: محاسبهٔ هش و ثبت یک رخداد کلید؛ برگشت فرکانس تخمینی فعلی
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: ثبت رخداد کلید با هش ازپیش‌محاسبه‌شده؛ دسترسی به هیپ حداقلی تنها در صورت امکان ورود به Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: تنها به‌روزرسانی شمارنده‌های جدول سطل؛ بدون لمس هیپ Top-K
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: برگشت فرکانس تخمینی فعلی کلید
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: برگشت فرکانس تخمینی بر اساس هش ازپیش‌محاسبه‌شده
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: تخمین برداری و دسته‌ای فرکانس هش‌ها در محدودهٔ پیش‌افیکس مشترک
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: با استفاده از `fearless_simd`، جابه‌جایی کلی شمارنده‌های سطل و Top-K به‌راست (ریت‌شفت) و کاهش به نصف، و حذف ورودی‌های صفرشده
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: نیم‌عمر کلی در پیاده‌سازی مرجع اسکالر؛ برای اعتبارسنجی تطبیقی
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: برگشت برش کلیدهای داغ به ترتیب نزولی فرکانس تخمینی به‌همراه شمارنده‌ها
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: برگشت حداقل شمارندهٔ هیپ حداقلی پرشده؛ اگر پر نشده باشد یا سقف صفر باشد، صفر
+V_ubmReschXuWZVe1qKMBw `clear()`: خالی‌سازی جدول سطل، Top-K و وضعیت منبع تصادفی
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: برگشت ظرفیت بایتی ثابت جدول سطل و اسلات‌های Top-K؛ شامل محتوای بایتی متغیر کلیدهای داغ ذخیره‌شده نیست
+@README.md/mr/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` वातावरणासाठी स्थायी मेमरीतील हॉट कीजचा ट्रॅकर, जो HeavyKeeper चा एक्स्पोनेन्शियल डिके अल्गोरिदम अंमलबजावणीत आणतो.
+Ef9-0XmFtgBJn229DH99Mw फिक्स्ड आकाराच्या SoA बकेट तालिकेत फिंगरप्रिंट्स आणि काउंट्स संग्रहित करते, बाउंडेड मिन-हीपद्वारे Top-K राखून ठेवते आणि कोल्ड कीजसाठी शून्य-हीप अलोकेशन वापरते.
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) वापरून बॅच डिके आणि बॅच एस्टिमेशनला वेगवान करते, हॅशिंग गणनासाठी [ihash](https://crates.io/crates/ihash) वापरतो.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # वैशिष्ट्ये
+124f-9z7Wz-hRfnVGx4cyA फिक्स्ड मेमरी वापर: बकेट तालिका `fp_li` आणि `count_li` स्वतंत्रपणे संग्रहित करते; तालिकेची क्षमता आणि Top-K स्लॉट्स निर्मितीवेळीच निश्चित केले जातात
+3O_iMJ86Ov4IsP7SiV91tQ एक्स्पोनेन्शियल डिके: कंपाइल-टाइमवर फिक्स्ड-पॉइंट लुकअप टेबलद्वारे डिके संभाव्यतांची गणना; अंतर्निहित निश्चित `xorshift64*` प्सूडो-रँडम सोर्स; रनटाइमवर कोणतीही फ्लोटिंग-पॉइंट गणना करत नाही
+y7imxlPzu-JiGE9uE6TJoA कोल्ड कीजसाठी शून्य अलोकेशन: की बाउंडेड मिन-हीपमध्ये प्रवेश करताना किंवा तिला बदलतानाच की-बाइट्सची प्रत अलोकेट केली जाते
+Mq-tHg0yE2YI1-taZmIUag पोर्टेबल व्हेक्टराइझेशन: `fearless_simd` वापरून बॅच हाफ-लाइफ डिके आणि बॅच फ्रिक्वेन्सी एस्टिमेशन करते; `std` बंद असताना स्वयंचलितपणे स्केलर अंमलबजावणीवर परतते
+3xkZ1VWd2lOTZxPHjOUiHg शून्य अनसेफ कोड: पूर्णपणे सुरक्षित Rust मध्ये लिहिलेले; एक्सेप्शनल बाउंड्री पॅरामीटर्स स्वयंचलितपणे क्लॅम्प केले जातात आणि पॅनिक होत नाही
+d43qQInY_dId-WEfcYtS-g # वापराचे उदाहरण
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // फिक्स्ड तालिका क्षमता, हीप थ्रेशोल्ड आणि प्रत्येक कीचे अंदाजित मूल्य आउटपुट करा
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // पूर्वगणना केलेल्या हॅशेसच्या संचाचे बॅच एस्टिमेशन करा
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // काउंटनुसार उतरत्या क्रमाने हॉट कीज आउटपुट करा
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // संपूर्ण हाफ-लाइफ लागू करून अवस्था साफ करा आणि पुनर्वापर करा
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # इंटरफेस स्पष्टीकरण
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: निर्दिष्ट Top-K मर्यादा, बकेट विड्थ आणि रो काउंट असलेला ट्रॅकर तयार करते; विड्थ आणि रो काउंट स्वयंचलितपणे क्लॅम्प केले जातात, विड्थला वरच्या दिशेने 2 च्या घातात राउंड केले जाते
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: डिफॉल्ट L1 रेजिडेंसी कॉन्फिगरेशन वापरून ट्रॅकर तयार करते
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: हॅश काढून कीचा एक उल्लेख नोंदवते आणि सध्याचे अंदाजित फ्रिक्वेन्सी मूल्य परत करते
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: पूर्वगणना केलेला हॅश वापरून कीचा उल्लेख नोंदवते; केवळ Top-K मध्ये प्रवेश होऊ शकत असल्यास मिन-हीपमध्ये प्रवेश करते
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: केवळ बकेट तालिकेचे काउंट अपडेट करते, Top-K हीपमध्ये कोणताही बदल करत नाही
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: कीचे सध्याचे अंदाजित फ्रिक्वेन्सी मूल्य परत करते
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: पूर्वगणना केलेल्या हॅशनुसार अंदाजित फ्रिक्वेन्सी परत करते
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: व्हेक्टराइझ्ड पद्धतीने सामान्य प्रीफिक्स रेंजमधील हॅशेसच्या फ्रिक्वेन्सीचे बॅच एस्टिमेशन करते
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: `fearless_simd` वापरून बकेट काउंट्स आणि Top-K काउंट्स दोन्हींना एकत्रितपणे अर्ध्यावर शिफ्ट करते आणि शून्य झालेल्या एंट्रीज काढून टाकते
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: तुलनात्मक पडताळणीसाठी स्केलर रेफरन्स अंमलबजावणीतील संपूर्ण हाफ-लाइफ डिके
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: अंदाजित फ्रिक्वेन्सीनुसार उतरत्या क्रमाने क्रमबद्ध केलेले हॉट कीजचा स्लाइस आणि त्यांचे काउंट्स परत करते
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: पूर्णपणे भरलेल्या मिन-हीपमधील किमान काउंट परत करते; हीप भरलेली नसल्यास किंवा मर्यादा शून्य असल्यास शून्य परत करते
+V_ubmReschXuWZVe1qKMBw `clear()`: बकेट तालिका, Top-K आणि रँडम सोर्सची अवस्था साफ करते
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: बकेट तालिका आणि Top-K स्लॉट्ससाठीची फिक्स्ड बाइट क्षमता परत करते; आधीच राखून ठेवलेल्या हॉट कीजच्या व्हेरिएबल-लेंथ बाइट्सचा यात समावेश नसतो
+@bench.md/am/MjzpQxVGDH7RNJDsi2XOPQ
+hSPAURM6WzjoR7hZLeSyMA # የአፈጻጸም ግምገማ
+e_1dsQEp9exnUdqLSAN-EA የግምገማው አካባቢ Apple M2 Max ሲሆን፣ `bench` የቅንብር ፋይልን (ሙሉ ሊንክን ሲያስነቃ ለማሻሻል) በመጠቀም በተግባር ተፈትሷል፤ ሁሉም መንገዶች የወሰነኛ ውጤት ማረጋገጫ ፊንገር ማንነት አረጋግጠዋል።
+PYYh2E6a_hb0KtIxyuxGyA `record_hash`፡ 8.24 ns/op፣ p99 9.58 ns፣ ማስተላለፊያ 121.35 M op/s
+DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`፡ 4.70 ns/op፣ p99 4.77 ns፣ ማስተላለፊያ 212.62 M op/s
+5rvtTBzHCUJTo0FnxRBMxw `estimate_batch`፡ 2.47 ns/op፣ p99 2.60 ns፣ ማስተላለፊያ 404.99 M op/s
+n0Aml40LFP6EkSmNnh1OdQ `decay_all` የቬክተር መንገድ፡ 0.05 ns/slot፣ ማስተላለፊያ 19786.60 M op/s
+KedxQtPCj_Mssv9r7zbA3g `decay_all` የስካላር መንገድ፡ 0.05 ns/slot፣ ማስተላለፊያ 20125.91 M op/s (የኮምፓይለሩ በራሱ ቬክተራይዝ ሲያደርግ፣ ሁለቱም በመጀመሪያ ደረጃ ካሽ ባንድዊዝ ስለተገደቡ ነው)
+bC5wZNTdybfRtFZaISIppA ቋሚ የሜሞሪ ጥቀም፡ 34816 B
+@README.md/tg/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw Пайгиркунандаи доимии хотира барои калидҳои гарм дар муҳити `no_std`, ки алгоритми коҳиши экспоненсиалии HeavyKeeper-ро амалӣ мекунад.
+Ef9-0XmFtgBJn229DH99Mw Амсолҳо ва шумораҳо дар ҷадвали SoA-и андозааш доимӣ нигоҳ дошта мешаванд, бо тӯби минималии маҳдуд барои нигоҳ доштани Top-K ҳамкорӣ мекунад; навиштани калидҳои сард бо тақсимоти сифрӣ ба тӯб иҷро мешавад.
+qbuDbHndIx7s5FmWlhoFaA Бо ёрии [fearless_simd](https://crates.io/crates/fearless_simd) коҳиши дастаҷамъона ва баҳогузории дастаҷамъонаро суръатбахшӣ мекунад; барои ҳисоб кардани хеш [ihash](https://crates.io/crates/ihash) истифода мешавад.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Хусусиятҳо
+124f-9z7Wz-hRfnVGx4cyA Иқтидори доимии хотира: ҷадвали сатҳҳо аз рӯи `fp_li` ва `count_li` ҷудо нигоҳ дошта мешавад; иқтидори ҷадвал ва ҷойҳои Top-K ҳангоми сохтан муайян карда мешаванд
+3O_iMJ86Ov4IsP7SiV91tQ Коҳиши экспоненсиалӣ: эҳтимолияти коҳиш дар давраи тарҷума бо ҷадвали нуқтаи шиновар ҳисоб карда мешавад; манбаи тасодуфии муайяни `xorshift64*` дохилӣ буда, ҳангоми иҷро ҳисобҳои нуқтаи шиновар иҷро намешаванд
+y7imxlPzu-JiGE9uE6TJoA Тақсимоти сифрӣ барои калидҳои сард: нусхаи байтҳои калид танҳо ҳангоми ворид шудан ё иваз кардани калид дар тӯби минималии маҳдуд тақсим карда мешавад
+Mq-tHg0yE2YI1-taZmIUag Векторизатсияи мутобиқшаванда: бо `fearless_simd` коҳиши нимаумрии дастаҷамъона ва баҳогузории басомади дастаҷамъона иҷро мешавад; ҳангоми хомӯш кардани `std` ба иҷрои скалярии муқобил худкор гузашта мешавад
+3xkZ1VWd2lOTZxPHjOUiHg Бе ягон коди ғайриэмин: пурра бо Rust-и бехатар навишта шудааст; параметрҳои канории хато ба таври худкор маҳдуд карда мешаванд ва ба ҳолати паник намебаранд
+d43qQInY_dId-WEfcYtS-g # Намоиши истифода
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Иқтидори доимии ҷадвал, остонаи тӯб ва қимати баҳогузории як калидро баровардан
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Баҳогузории дастаҷамъонаи як гурӯҳ хешҳои пешакӣ ҳисобшуда
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Калидҳои гармро мувофиқи қимати шумора ба тартиби коҳишӣ баровардан
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Нимаумри умумӣ ва холӣ кардан барои истифодаи такрорӣ
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Шарҳи интерфейсҳо
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: пайгиркунандаеро бо ҳадди болоии Top-K, паҳнои сатҳ ва шумораи сатрҳои муайяншуда меофарад; паҳно ва шумораи сатрҳо ба таври худкор маҳдуд карда мешаванд, паҳно ба қудрати ду болоӣ пур карда мешавад
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: пайгиркунандаро бо конфигуратсияи пешфарзи нигоҳдории L1 меофарад
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: хешро ҳисоб карда, як пайдоиши калидро сабт мекунад ва басомади баҳогузории ҳозираро бармегардонад
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: пайдоиши калидро бо хеши пешакӣ ҳисобшуда сабт мекунад ва ба тӯби минималӣ танҳо ҳангоми эҳтимоли ворид шудан ба Top-K дастрасӣ мекунад
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: танҳо шумораи ҷадвали сатҳҳоро навсозӣ мекунад ва ба тӯби Top-K дастрасӣ намекунад
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: басомади баҳогузории ҳозираи калидро бармегардонад
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: мувофиқи хеши пешакӣ ҳисобшуда басомади баҳогузориро бармегардонад
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: баҳогузории векторизатсияшудаи басомади хешҳоро дар доираи префиксҳои муштараки дастаҷамъона иҷро мекунад
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: бо `fearless_simd` шумораи сатҳҳо ва шумораҳои Top-K-ро ба таври умумӣ ба ду тақсим карда, сатрҳои ба сифр расидаро нест мекунад
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: иҷрои скалярии муқобили нимаумри умумӣ барои санҷиши муқоисавӣ
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: тасвири калидҳои гарм ва шумораҳоро мувофиқи басомади баҳогузорӣ ба тартиби коҳишӣ бармегардонад
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: минималии шумораи тӯби минималии пуршударо бармегардонад; агар тӯб пур нашуда бошад ё ҳадди болоӣ сифр бошад, сифрро бармегардонад
+V_ubmReschXuWZVe1qKMBw `clear()`: ҷадвали сатҳҳо, Top-K ва ҳолати манбаи тасодуфиро холӣ мекунад
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: иқтидори доимии байти ҷадвали сатҳҳо ва ҷойҳои Top-K-ро бармегардонад; байтҳои дарозии тағйирёбандаи калидҳои гарми пешакӣ захирашударо дар бар намегирад
+@README.md/mk/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw Тракер на популарни клучеви со постојано мемориско зафаќање за `no_std` средини, со имплементација на алгоритмот за експоненцијално опаѓање на HeavyKeeper.
+Ef9-0XmFtgBJn229DH99Mw Користи SoA-табела со фиксна големина за складирање отпечатоци и броеви, со ограничена минимална хипа за одржување на Top-K; пишувањето на студени клучеви не аллоцира меморија на хипата.
+qbuDbHndIx7s5FmWlhoFaA Поддржува забрзување на групното опаѓање и групното проценување преку [fearless_simd](https://crates.io/crates/fearless_simd), додека за пресметка на хешови се користи [ihash](https://crates.io/crates/ihash).
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Карактеристики
+124f-9z7Wz-hRfnVGx4cyA Фиксно мемориско зафаќање: табелата со бочеви ги складира `fp_li` и `count_li` одделно; капацитетот на табелата и слотовите за Top-K се определуваат при создавањето
+3O_iMJ86Ov4IsP7SiV91tQ Експоненцијално опаѓање: веројатноста за опаѓање се пресметува преку табела со фиксна запирка при компајлирање; вградениот детерминистички извор `xorshift64*` не користи операции со подвижна запирка за време на извршување
+y7imxlPzu-JiGE9uE6TJoA Нула алокација за студени клучеви: копија од бајтовите на клучот се алоцира само кога клучот влезе во ограничената минимална хипа или кога го заменува некој постоен клуч
+Mq-tHg0yE2YI1-taZmIUag Портативна векторизација: преку `fearless_simd` се извршува групно намалување на половина и групно проценување на фреквенцијата; кога `std` е исклучен, автоматски се користи скаларна имплементација
+3xkZ1VWd2lOTZxPHjOUiHg Нула небезбеден код: целосно напишано во безбеден Rust; параметрите на граничните вредности автоматски се ограничуваат и не предизвикуваат паника
+d43qQInY_dId-WEfcYtS-g # Пример за употреба
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Прикажување на фиксниот капацитет на табелата, прагот на хипата и проценетата вредност за еден клуч
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Групно проценување на збирка однапред пресметани хешови
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Прикажување на популарните клучеви по опаѓачки редослед на бројот
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Општо намалување на половина и празнење за повторна употреба
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Опис на интерфејсот
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: создава тракер со зададен горен лимит за Top-K, ширина на бочета и број на редици; ширината и бројот на редици автоматски се ограничуваат, а ширината се заокружува нагоре на степен на два
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: создава тракер со стандардна конфигурација за престој во L1
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: го пресметува хешот и бележи една појава на клучот, враќајќи ја тековната проценета фреквенција
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: бележи појава на клучот со однапред пресметан хеш; минималната хипа се користи само ако клучот може да влезе во Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: го ажурира само бројот во табелата со бочеви, без да ја допре хипата на Top-K
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: ја враќа тековната проценета фреквенција на клучот
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: ја враќа проценетата фреквенција според однапред пресметаниот хеш
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: векторизира групно проценување на фреквенциите на хешовите во опсегот на заеднички префикс
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: со `fearless_simd` ги поместува броевите во бочетата и броевите во Top-K за една позиција надесно (намалување на половина) и ги отстранува ставките што се израмнети на нула
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: скаларна референтна имплементација на општото намалување на половина, наменета за споредбена проверка
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: враќа сечиво со популарни клучеви и нивни броеви, подредени по опаѓачка проценета фреквенција
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: го враќа најмалиот број во целосно пополнетата минимална хипа; ако хипата не е полна или горниот лимит е нула, враќа нула
+V_ubmReschXuWZVe1qKMBw `clear()`: ја празни табелата со бочеви, Top-K и состојбата на изворот на случајни броеви
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: ја враќа фиксната капацитетна вредност во бајтови за табелата со бочеви и слотовите на Top-K, без да ги вклучува променливите бајтови за веќе зачуваните популарни клучеви
+@bench.md/my/MjzpQxVGDH7RNJDsi2XOPQ
+hSPAURM6WzjoR7hZLeSyMA # စွမ်းဆောင်ရည် အကဲဖြတ်မှု
+e_1dsQEp9exnUdqLSAN-EA အကဲဖြတ်ပတ်ဝန်းကျင်မှာ Apple M2 Max ကိုသုံးထားပြီး `bench` ကွန်ဖစ်ဖိုင် (full link ဖွင့်ထားချိန် အကောင်းဆုံးဖြစ်အောင်ပြုပြင်) နဲ့ တိုက်ရိုက်စမ်းသပ်ထားတယ်၊ လမ်းကြောင်းအားလုံးက deterministic result fingerprint တူညီမှု စစ်ဆေးမှုကို အောင်မြင်ပါတယ်။
+PYYh2E6a_hb0KtIxyuxGyA `record_hash`：8.24 ns/op၊ p99 9.58 ns၊ စွမ်းဆောင်နိုင်မှုနှုန်း 121.35 M op/s
+DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`：4.70 ns/op၊ p99 4.77 ns၊ စွမ်းဆောင်နိုင်မှုနှုန်း 212.62 M op/s
+5rvtTBzHCUJTo0FnxRBMxw `estimate_batch`：2.47 ns/op၊ p99 2.60 ns၊ စွမ်းဆောင်နိုင်မှုနှုန်း 404.99 M op/s
+n0Aml40LFP6EkSmNnh1OdQ `decay_all` ဗက်တာလမ်းကြောင်း：0.05 ns/slot၊ စွမ်းဆောင်နိုင်မှုနှုန်း 19786.60 M op/s
+KedxQtPCj_Mssv9r7zbA3g `decay_all` စကေလာလမ်းကြောင်း：0.05 ns/slot၊ စွမ်းဆောင်နိုင်မှုနှုန်း 20125.91 M op/s (ကွန်ပိုင်လာက အလိုအလျောက် vectorize လုပ်ထားပြီး၊ နှစ်ခုလုံးက L1 cache bandwidth နဲ့ ကန့်သတ်ခံရတယ်)
+bC5wZNTdybfRtFZaISIppA တည်ငြိမ်တဲ့ memory footprint：34816 B
+@bench.md/tg/MjzpQxVGDH7RNJDsi2XOPQ
+hSPAURM6WzjoR7hZLeSyMA # Арзёбии самаранокӣ
+e_1dsQEp9exnUdqLSAN-EA Муҳити санҷиш Apple M2 Max аст; бо файли танзимоти `bench` (беҳтарсозӣ ҳангоми фаъол кардани пайвастсозии пурра) санҷишҳои амалӣ анҷом дода шуданд. Ҳамаи роҳҳо тавассути санҷиши натиҷаҳои муайян ба мутобиқати нишонпартоҳо тасдиқ гардиданд.
+PYYh2E6a_hb0KtIxyuxGyA `record_hash`: 8.24 ns/op, p99 9.58 ns, зарбпастӣ 121.35 M op/s
+DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`: 4.70 ns/op, p99 4.77 ns, зарбпастӣ 212.62 M op/s
+5rvtTBzHCUJTo0FnxRBMxw `estimate_batch`: 2.47 ns/op, p99 2.60 ns, зарбпастӣ 404.99 M op/s
+n0Aml40LFP6EkSmNnh1OdQ Роҳи вектории `decay_all`: 0.05 ns/slot, зарбпастӣ 19786.60 M op/s
+KedxQtPCj_Mssv9r7zbA3g Роҳи скалярии `decay_all`: 0.05 ns/slot, зарбпастӣ 20125.91 M op/s (компйлятор худкор векторизатсия мекунад; ҳар ду аз паҳнои банди кэши дараҷаи якум маҳдуд шудаанд)
+bC5wZNTdybfRtFZaISIppA Истеъмоли доимии хотира: 34816 B
+@README.md/gu/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` વાતાવરણ માટેનો સ્થાયી-મેમરી હોટ-કી ટ્રેકર, જે HeavyKeeper ઘાતાંકીય ક્ષય એલ્ગોરિધમ અમલમાં મૂકે છે.
+Ef9-0XmFtgBJn229DH99Mw નિશ્ચિત કદની SoA બકેટ-ટેબલમાં ફિંગરપ્રિન્ટ અને ગણતરીઓ સંગ્રહિત કરે છે; સીમિત મિનિમમ-હીપ દ્વારા Top-K જાળવે છે અને કોલ્ડ કી લેખન માટે શૂન્ય-હીપ એલોકેશન છે.
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) દ્વારા બેચ ક્ષય અને બેચ અંદાજને ઝડપી બનાવવાનું સમર્થન આપે છે; હેશ ગણતરી માટે [ihash](https://crates.io/crates/ihash)નો ઉપયોગ કરે છે.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # સુવિધાઓ
+124f-9z7Wz-hRfnVGx4cyA નિશ્ચિત મેમરી વપરાશ: બકેટ-ટેબલ `fp_li` અને `count_li` પ્રમાણે અલગ સંગ્રહિત કરે છે; ટેબલ ક્ષમતા અને Top-K સ્લોટ સર્જન સમયે નક્કી થાય છે
+3O_iMJ86Ov4IsP7SiV91tQ ઘાતાંકીય ક્ષય: કમ્પાઇલ-ટાઇમ પર ફિક્સ્ડ-પોઇન્ટ લુકઅપ-ટેબલથી ક્ષય-સંભાવનાની ગણતરી કરે છે; અંતર્નિહિત નિર્ધારિત `xorshift64*` સ્યુડો-રેન્ડમ સોર્સ ધરાવે છે; રનટાઇમ પર કોઈ ફ્લોટિંગ-પોઇન્ટ ગણતરી થતી નથી
+y7imxlPzu-JiGE9uE6TJoA કોલ્ડ કી શૂન્ય એલોકેશન: કી માત્ર સીમિત મિનિમમ-હીપમાં પ્રવેશે અથવા તેનામાં બદલી જાય ત્યારે જ કી-બાઇટ્સની નકલ એલોકેટ થાય છે
+Mq-tHg0yE2YI1-taZmIUag પોર્ટેબલ વેક્ટરાઇઝેશન: `fearless_simd` દ્વારા બેચ હાફ-લાઇફ ક્ષય અને બેચ ફ્રીક્વન્સી અંદાજ ચલાવે છે; `std` અક્ષમ હોય ત્યારે સ્વચાલિત રીતે સ્કેલર અમલમાં પાછું ફેરે છે
+3xkZ1VWd2lOTZxPHjOUiHg શૂન્ય અસુરક્ષિત કોડ: સંપૂર્ણપણે સેફ Rustમાં લખાયેલ છે; અસામાન્ય બાઉન્ડ્રી પેરામીટરો સ્વચાલિત રીતે ક્લેમ્પ થાય છે અને કોઈ પેનિક ટ્રિગર થતું નથી
+d43qQInY_dId-WEfcYtS-g # ઉપયોગનું પ્રદર્શન
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // નિશ્ચિત ટેબલ ક્ષમતા, હીપ થ્રેશોલ્ડ અને એકલ કી અંદાજિત મૂલ્ય આઉટપુટ કરે છે
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // પૂર્વ-ગણિત હેશના સમૂહનો બેચ અંદાજ કરે છે
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // ગણતરી મૂલ્ય પ્રમાણે ઊતરતા ક્રમમાં હોટ કીઓ આઉટપુટ કરે છે
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // સમગ્ર હાફ-લાઇફ કરીને ખાલી કરી પુનઃઉપયોગ માટે તૈયાર કરે છે
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ઇન્ટરફેસ વિવરણ
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: નિર્દિષ્ટ Top-K મર્યાદા, બકેટ-વિડ્થ અને રો-કાઉન્ટ ધરાવતો ટ્રેકર સર્જે છે; વિડ્થ અને રો-કાઉન્ટ સ્વચાલિત રીતે ક્લેમ્પ થાય છે, વિડ્થને નજીકના મોટા 2ની શક્તિ તરફ રાઉન્ડ-અપ કરવામાં આવે છે
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: ડિફૉલ્ટ L1 રિઝિડન્ટ કન્ફિગરેશન સાથે ટ્રેકર સર્જે છે
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: હેશ ગણીને કીનો એક પ્રગટિતિ રેકોર્ડ કરે છે; વર્તમાન અંદાજિત ફ્રીક્વન્સી પાછી આપે છે
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: પૂર્વ-ગણિત હેશનો ઉપયોગ કરીને કીની પ્રગટિતિ રેકોર્ડ કરે છે; માત્ર કી Top-Kમાં પ્રવેશી શકે તેવું હોય ત્યારે જ મિનિમમ-હીપનો ઍક્સેસ કરે છે
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: માત્ર બકેટ-ટેબલ ગણતરી અપડેટ કરે છે; Top-K હીપને સ્પર્શતું નથી
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: કીની વર્તમાન અંદાજિત ફ્રીક્વન્સી પાછી આપે છે
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: પૂર્વ-ગણિત હેશ પ્રમાણે અંદાજિત ફ્રીક્વન્સી પાછી આપે છે
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: સામાન્ય પ્રીફિક્સ-પરાસમાં હેશ ફ્રીક્વન્સી માટે વેક્ટરાઇઝ્ડ બેચ અંદાજ કરે છે
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: `fearless_simd`નો ઉપયોગ કરીને બકેટ ગણતરીઓ અને Top-K ગણતરીઓને સમગ્ર રીતે જમણી તરફ શિફ્ટ-ધી કરે છે અને શૂન્ય થયેલા એન્ટ્રી દૂર કરે છે
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: સ્કેલર રેફરન્સ અમલનો સમગ્ર હાફ-લાઇફ ક્ષય, જે સરખામણી અને સત્યાપન માટે છે
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: અંદાજિત ફ્રીક્વન્સી પ્રમાણે ઊતરતા ક્રમમાં ગોઠવાયેલી હોટ કી સ્લાઇસ અને તેમની ગણતરીઓ પાછી આપે છે
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: ભરેલી મિનિમમ-હીપની ન્યૂનતમ ગણતરી પાછી આપે છે; હીપ ભરાયેલી ન હોય અથવા મર્યાદા શૂન્ય હોય તો શૂન્ય પાછી આપે છે
+V_ubmReschXuWZVe1qKMBw `clear()`: બકેટ-ટેબલ, Top-K અને રેન્ડમ-સોર્સ સ્થિતિ ખાલી કરે છે
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: બકેટ-ટેબલ અને Top-K સ્લોટની નિશ્ચિત બાઇટ ક્ષમતા પાછી આપે છે; પહેલેથી સંગ્રહિત હોટ કીઓના વેરિએબલ-લેન્થ બાઇટ્સનો સમાવેશ થતો નથી
+@README.md/be/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw Нязменны сачыльнік гарачых ключоў у памяці для асяроддзяў `no_std`, які рэалізуе алгарытм экспаненцыяльнага згасання HeavyKeeper.
+Ef9-0XmFtgBJn229DH99Mw Адбіткі і лічбы запісваюцца ў табліцу асобных масіваў (SoA) фіксаванага памеру; для падтрымкі Top-K выкарыстоўваецца абмежаваная мінімальная куча, а запіс халодных ключоў не патрабуе выдзялення ў куче.
+qbuDbHndIx7s5FmWlhoFaA Падтрымліваецца паскарэнне пакетнага згасання і пакетнай ацэнкі з дапамогай [fearless_simd](https://crates.io/crates/fearless_simd), а для вылічэння хэш-кадаў выкарыстоўваецца [ihash](https://crates.io/crates/ihash).
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Асаблівасці
+124f-9z7Wz-hRfnVGx4cyA Фіксаванае спажыванне памяці: табліца захоўвае `fp_li` і `count_li` асобна, а яе ёмістасць і колькасць ячэек Top-K вызначаюцца пры стварэнні
+3O_iMJ86Ov4IsP7SiV91tQ Экспаненцыяльнае згасанне: імавернасць згасання вылічваецца па табліцы фіксаванай коскі на этапе кампіляцыі; убудаваная дэтэрмінаваная крыніца псеўдавыпадковых лікаў `xorshift64*`; падчас выканання няма аперацый з плаваючай коскай
+y7imxlPzu-JiGE9uE6TJoA Нулявое выдзяленне для халодных ключоў: копія байтаў ключа выдзяляецца толькі тады, калі ключ трапляе ў абмежаваную мінімальную кучу або замяняе элемент у ёй
+Mq-tHg0yE2YI1-taZmIUag Партатыўная вектарызацыя: пакетнае згасанне з паўжыццём і пакетная ацэнка частаты выконваюцца праз `fearless_simd`; пры адключаным `std` аўтаматычна пераключаецца скалярная рэалізацыя
+3xkZ1VWd2lOTZxPHjOUiHg Нуль небяспечнага кода: поўная рэалізацыя на бяспечным Rust; межавыя параметры аўтаматычна абмяжоўваюцца, паніка не выклікаецца
+d43qQInY_dId-WEfcYtS-g # Прыклад выкарыстання
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Вывад фіксаванай ёмістасці табліцы, парога кучы і ацэначнага значэння для аднаго ключа
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Пакетная ацэнка набору загадзя вылічаных хэш-кадаў
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Вывад гарачых ключоў у парадку змяншэння лічбаў
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Агульнае згасанне з паўжыццём і ачыстка для паўторнага выкарыстання
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Апісанне інтэрфейсу
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: стварае сачыльнік з зададзенымі верхняй мяжой Top-K, шырынёй табліцы і колькасцю радкоў; шырыня і колькасць радкоў аўтаматычна абмяжоўваюцца, прычым шырыня акругляецца ўверх да ступені двойкі
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: стварае сачыльнік з канфігурацыяй L1 па змаўчанні
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: вылічвае хэш і фіксуе адно з'яўленне ключа, вяртаючы бягучую ацэначную частату
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: фіксуе з'яўленне ключа з загадзя вылічаным хэш-кодам; мінімальная куча апрацоўваецца толькі калі ключ можа трапіць у Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: абнаўляе толькі лічбы ў табліцы, не закранаючы кучу Top-K
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: вяртае бягучую ацэначную частату ключа
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: вяртае ацэначную частату паводле загадзя вылічанага хэш-коду
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: вектарна выконвае пакетную ацэнку частат хэш-кадаў у дыяпазоне агульных прыставак
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: з дапамогай `fearless_simd` зрушвае ўсе лічбы ў табліцы і кучы Top-K направа на адзін разрад (падвойнае змяншэнне) і выдаляе элементы, якія сталі нулявымі
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: скалярная эталонная рэалізацыя агульнага згасання з паўжыццём, выкарыстоўваецца для параўнальнай праверкі
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: вяртае зрэз гарачых ключоў і іх лічбаў, упарадкаваных па змяншэнні ацэначнай частаты
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: вяртае найменшую лічбу ў поўнай мінімальнай кучы; калі куча не запаўнена або верхняя мяжа роўная нулю, вяртае нуль
+V_ubmReschXuWZVe1qKMBw `clear()`: ачышчае табліцу, Top-K і стан крыніцы выпадковых лікаў
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: вяртае фіксаваную ёмістасць табліцы і ячэек Top-K у байтах, без уліку зменнага аб'ёму байтаў ужо захаваных гарачых ключоў
+@README.md/ky/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` чөйрөсүнө арналган, туруктуу эстеликте иштеген активдүү ачкычтарды изилдөөчү трекер; HeavyKeeper'дин экспоненциалдык басаңдоо алгоритмин ишке ашырат.
+Ef9-0XmFtgBJn229DH99Mw Өлчөмү туруктуу SoA уячалар таблицасында фингерпринттер менен санактарды сактайт; чектелген минималдык куйку менен Top-K'ны кармайт; суук ачкычтар нөл куйкуга бөлүштүрүлөт.
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) аркылуу топтук басаңдоону жана топтук баалоону ылдамдатууну колдойт; хеш эсептөө үчүн [ihash](https://crates.io/crates/ihash) колдонулат.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Өзгөчөлүктөр
+124f-9z7Wz-hRfnVGx4cyA Туруктуу эстелик сарптоо: уячалар таблицасы `fp_li` менен `count_li` боюнча бөлүнүп сакталат; таблицанын сыйымдуулугу жана Top-K уячалары түзүлгөндө аныкталат
+3O_iMJ86Ov4IsP7SiV91tQ Экспоненциалдык басаңдоо: басаңдоо ыктымалдыгын компиляция учурунда бекитилген маанилер таблицасы аркылуу эсептейт; ичинен детерминдүү `xorshift64*` жасалма кокустук булагы бар жана иштөө учурунда сандуу үтүрдүү эсептөөлөр жүргүзүлбөйт
+y7imxlPzu-JiGE9uE6TJoA Суук ачкычтар үчүн нөл бөлүштүрүү: ачкычтын байттык көчүрмөсү аны чектелген минималдык куйкуга киргенде же алмаштырганда гана бөлүштүрүлөт
+Mq-tHg0yE2YI1-taZmIUag Портативдүү векторлоштуруу: `fearless_simd` аркылуу топтук жарым өмүрлүк басаңдоону жана топтук жыштыкты баалоону аткарат; `std` өчүрүлсө, автоматтык түрдө скалярдык ишке ашырууга өтөт
+3xkZ1VWd2lOTZxPHjOUiHg Коопсуздукту бузган код жок: толугу менен коопсуз Rust тилинде жазылган; четке чыккан параметрлер автоматтык түрдө чектелип, паника жаралбайт
+d43qQInY_dId-WEfcYtS-g # Колдонуу мисалы
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Таблицанын туруктуу сыйымдуулугун, куйкунун босогосун жана бир ачкычтын бааланган маанисин чыгарат
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Алдын ала эсептелген хештер топтомун топтук баалайт
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Санак боюнча төмөндөгөн ирет менен активдүү ачкычтарды чыгарат
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Жалпы жарым өмүрдү эсептеп, таблицаны бошотуп, кайра колдонууга даярдайт
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Интерфейске түшүндүрмө
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: Top-K чеги, уячалардын туурасы жана саптары белгиленген трекерди түзөт; туурасы менен саптардын саны автоматтык түрдө чектелип, туура экинин даражасына жогору тегерлетилет
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: L1 туруктуу конфигурациясын колдонуп трекерди түзөт
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: хешти эсептеп, ачкычтын бир жолу кездешкенин каттайт жана азыркы бааланган жыштыкты кайтарат
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: алдын ала эсептелген хешти колдонуп, ачкычтын кездешкенин каттайт; минималдык куйкуга кайрылуу Top-K'га кирүү мүмкүн болгондо гана жүргүзүлөт
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: уячалар таблицасынын санактарын гана жаңыртат, Top-K куйкусуна тийбейт
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: ачкычтын азыркы бааланган жыштыгын кайтарат
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: алдын ала эсептелген хеш боюнча бааланган жыштыкты кайтарат
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: жалпы префикстердин чегиндеги хештердин жыштыгын векторлоштурулган түрдө топтук баалайт
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: `fearless_simd` аркылуу уячалардын жана Top-K'нун санактарын жалпысынан экиге бөлүп, нөлгө түшкөн элементтерди алып салат
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: салыштырып текшерүү үчүн колдонулуучу скалярдык референдик ишке ашыруу аркылуу жалпы жарым өмүрдү эсептейт
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: бааланган жыштык боюнча төмөндөгөн ирет менен жайгаштырылган активдүү ачкычтардын слайсын жана санактарын кайтарат
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: толгон минималдык куйкунун эң кичине санактын маанисин кайтарат; куйку толбогондо же чек нөл болгондо нөлдү кайтарат
+V_ubmReschXuWZVe1qKMBw `clear()`: уячалар таблицасын, Top-K'ну жана кокустук булагынын абалын бошотот
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: уячалар таблицасы менен Top-K уячаларынын туруктуу байттык сыйымдуулугун кайтарат; алдын ала сакталган активдүү ачкычтардын өзгөрмө узундуктагы байттары мунуна кирбейт
+@README.md/ug/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` مۇھىتىغا يۆنىلىشكەن، مەڭگۈ ئىشلىتىلىدىغان ئىچكى ساقلىغۇچتىكى قىزىق ئاچقۇچلارنى ئىز قوغلايدىغان قورال بولۇپ، HeavyKeeper نىڭ كۆرسەتكۈچلۈك سۇسلاشۇش ئالگورىزىمىنى ئەمەلگە ئاشۇرىدۇ.
+Ef9-0XmFtgBJn229DH99Mw مۇقىم چوڭلۇقتىكى SoA ھەجۋىل جەدۋىلى ئارقىلىق بارماق ئىزى ۋە ساناقنى ساقلاپ، چەكلىك ئەڭ كىچىك دۆۋە بىلەن Top-K نى ساقلايدۇ؛ سوغۇق ئاچقۇچلارنى يېزىشتا نۆل دۆۋە ئايرىلىشى بولىدۇ.
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) ئارقىلىق توپلاملىق سۇسلاشۇش ۋە توپلاملىق مۆلچەرلەشنى تېزلىتىشنى قوللايدۇ؛ ھاش ھېسابلاشتا [ihash](https://crates.io/crates/ihash) ئىشلىتىلىدۇ.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # ئالاھىدىلىكلەر
+124f-9z7Wz-hRfnVGx4cyA مۇقىم ئىچكى ساقلىغۇچ ئىشلىتىلىشى: ھەجۋىل جەدۋىلى `fp_li` ۋە `count_li` بويىچە ئايرىم ساقلىنىدۇ، جەدۋەل سىغىمى بىلەن Top-K ئورۇنلىرى يارىتىلغاندا بەلگىلىنىدۇ
+3O_iMJ86Ov4IsP7SiV91tQ كۆرسەتكۈچلۈك سۇسلاشۇش: تەھرىرلەش مەزگىلىدە مۇقىم نۇقتىلىق جەدۋەل ئارقىلىق سۇسلاشۇش ئېھتىماللىقى ھېسابلىنىدۇ، ئىچكى قۇرۇلما بەلگىلەنگەن `xorshift64*` ساختا تاسادىپىي مەنبە ئىشلىتىلىدۇ، يۈرۈش مەزگىلىدە ئۈزۈك نۇقتىلىق ھېسابلاش بولمايدۇ
+y7imxlPzu-JiGE9uE6TJoA سوغۇق ئاچقۇچلاردا نۆل ئايرىلىش: پەقەت ئاچقۇچ چەكلىك ئەڭ كىچىك دۆۋىگە كىرگەندە ياكى ئورنىنى باسقاندا ئاندىن ئاچقۇچ بايتلىرىنىڭ كۆچۈرمىسى ئايرىلىدۇ
+Mq-tHg0yE2YI1-taZmIUag كۆچۈرۈشكە بولىدىغان ۋېكتورلاشتۇرۇش: `fearless_simd` ئارقىلىق توپلاملىق يېرىم ئۆمرۈ سۇسلاشۇشى بىلەن توپلاملىق يىشلىك مۆلچەرلەش ئىجرا قىلىنىدۇ، `std` ئۆچۈرۈلگەندە ئاپتوماتىك ھالدا سكالار ئەمەلگە ئۆتىدۇ
+3xkZ1VWd2lOTZxPHjOUiHg نۆل بىخەتەر ئەمەس كود: پۈتۈنلەي بىخەتەر Rust تىلىدا يېزىلغان، ئادەتتىن تاشقىرى چېگرا پارامېتىرلىرى ئاپتوماتىك چەكلەنىدۇ، قورقۇش ھادىسىسى كەلتۈرۈپ چىقارمايدۇ
+d43qQInY_dId-WEfcYtS-g # ئىشلىتىش كۆرسىتىشى
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // مۇقىم جەدۋەل سىغىمى، دۆۋە چېگراسى بىلەن بىر ئاچقۇچنىڭ مۆلچەر قىممىتىنى چىقىرىدۇ
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // ئالدىن ھېسابلانغان بىر توپ ھاشنى توپلاملىق مۆلچەرلەيدۇ
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // ساناق قىممىتى بويىچە چوڭدىن كىچىككە قاراپ قىزىق ئاچقۇچلارنى چىقىرىدۇ
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // پۈتكۈل يېرىم ئۆمرۈ سۇسلاشتۇرۇپ، بوشىتىپ قايتا ئىشلىتىدۇ
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ئارايۈز چۈشەندۈرۈشى
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: بەلگىلەنگەن Top-K چەك قىممىتى، ھەجۋىل كەڭلىكى ۋە قۇر سانى بويىچە ئىز قوغلاغۇچ يارىتىدۇ؛ كەڭلىك ۋە قۇر سانى ئاپتوماتىك چەكلەنىدۇ، كەڭلىك ئىككىنىڭ دەرىجىسىگە يۇقىرىغا يۇمىلاقلىنىدۇ
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: كۆڭۈلدىكى L1 داۋالغۇش تەڭشەكلى بويىچە ئىز قوغلاغۇچ يارىتىدۇ
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: ھاشنى ھېسابلاپ، ئاچقۇچنىڭ بىر قېتىم پەيدا بولۇشىنى خاتىرىلەيدۇ، ھازىرقى مۆلچەرلەنگەن يىشلىكنى قايتۇرىدۇ
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: ئالدىن ھېسابلانغان ھاش ئارقىلىق ئاچقۇچنىڭ پەيدا بولۇشىنى خاتىرىلەيدۇ، پەقەت Top-K غا كىرىش ئېھتىمالى بولغاندا ئەڭ كىچىك دۆۋىگە مۇراجىئەت قىلىدۇ
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: پەقەت ھەجۋىل جەدۋىلىدىكى ساناقنى يېڭىلايدۇ، Top-K دۆۋىسىگە تەگكۈزمەيدۇ
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: ئاچقۇچنىڭ ھازىرقى مۆلچەرلەنگەن يىشلىكىنى قايتۇرىدۇ
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: ئالدىن ھېسابلانغان ھاش بويىچە مۆلچەرلەنگەن يىشلىكنى قايتۇرىدۇ
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: ۋېكتورلاشتۇرۇلغان ھالدا ئورتاق ئالدىقى قىسىم دائىرىسىدىكى ھاشلارنىڭ يىشلىكىنى توپلاملىق مۆلچەرلەيدۇ
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: `fearless_simd` ئارقىلىق ھەجۋىل ساناقلىرى بىلەن Top-K ساناقلىرىنى پۈتكۈل ھالدا ئوڭغا سۈرۈپ يېرىمىغا كەلتۈرىدۇ، نۆلگە تەڭ بولغان ماددىلارنى ئۆچۈرىدۇ
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: سېلىشتۇرۇپ تەكشۈرۈش ئۈچۈن ئىشلىتىلىدىغان، سكالار ئاساسىدىكى پۈتكۈل يېرىم ئۆمرۈ سۇسلاشۇش ئەمەلچانى
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: مۆلچەرلەنگەن يىشلىك بويىچە چوڭدىن كىچىككە تەرتىپلەنگەن قىزىق ئاچقۇچلار تىزىقى بىلەن ساناقلىرىنى قايتۇرىدۇ
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: تولۇپ كەتكەن ئەڭ كىچىك دۆۋىنىڭ ئەڭ كىچىك سانىنى قايتۇرىدۇ، دۆۋە تولمىغان ياكى چەك قىممىتى نۆل بولغاندا نۆلنى قايتۇرىدۇ
+V_ubmReschXuWZVe1qKMBw `clear()`: ھەجۋىل جەدۋىلى، Top-K بىلەن تاسادىپىي مەنبە ھالىتىنى بوشىتىدۇ
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: ھەجۋىل جەدۋىلى بىلەن Top-K ئورۇنلىرىنىڭ مۇقىم بايت سىغىمىنى قايتۇرىدۇ، ئاللىقاچان ساقلىنىپ قالغان قىزىق ئاچقۇچلارنىڭ ئۆزگىرىشچان ئۇزۇنلۇقتىكى بايت مەزمۇنى بۇنىڭغا كىرمەيدۇ
+@README.md/tt/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` мохиты өчен даими хәтердә эшләүче популяр ачкычларны күзәтүче, HeavyKeeper экспоненциаль сүрелү алгоритмын гамәлгә ашыра.
+Ef9-0XmFtgBJn229DH99Mw Даими зурлыктагы SoA мискәләр таблицасы аша бармак эзләрен һәм саннарны саклый; чикләнгән минималь күтәрелеш белән Top-Kны тота, салкын ачкычларны теркәгәндә күтәрелешкә бүленеш бирми.
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) ярдәмендә күпләп сүрелүне һәм күпләп бәяләүне тизләтә; хэш исәпләү өчен [ihash](https://crates.io/crates/ihash) куллана.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Мөмкинлекләр
+124f-9z7Wz-hRfnVGx4cyA Даими хәтер куллануы: мискәләр таблицасы `fp_li` белән `count_li` буенча аерым саклана, таблицаның сыйдырышлыгы һәм Top-K урыннары булдыру вакытында билгеләнә
+3O_iMJ86Ov4IsP7SiV91tQ Экспоненциаль сүрелү: сүрелү ихтималлыгы компиляция вакытында даими нокталы таблица аша исәпләнә; эчке детерминистик `xorshift64*` ялган очраклылык чыганагы бар, эш вакытында йөзле сан операцияләре башкарылмый
+y7imxlPzu-JiGE9uE6TJoA Салкын ачкычлар өчен нульле бүленеш: ачкыч байтларының күчермәсе чикләнгән минималь күтәрелешкә кергәндә яки анда алмаштырылганда гына бүленә
+Mq-tHg0yE2YI1-taZmIUag Портатив векторлаштыру: `fearless_simd` ярдәмендә ярымсүрелүне һәм ешлыкны күпләп
+3xkZ1VWd2lOTZxPHjOUiHg Хәвефсез кодтан башка юк: тулысынча хәвефсез Rust белән язылган, чиктән чыккан параметрлар автоматик рәвештә чиккә китерелә, panic килеп чыкмый
+d43qQInY_dId-WEfcYtS-g # Куллану мисалы
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Даими таблицаның сыйдырышын, калдык бусагасын һәм бер ачкычның бәяләнгән кыйммәтен чыгару
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Алдан исәпләнгән хэшләр җыелмасын күпләп бәяләү
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Саннар буенча кимү тәртибендә популяр ачкычларны чыгару
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Гомуми яртылану һәм кабат куллану өчен бушату
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Интерфейс аңлатмасы
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`：Top-K өstenчelige, бакча киңлеге һәм юллар саны күрсәтелгән күзәтүчене булдыра; киңлек һәм юллар саны автоматик рәвештә чиккә китерелә, киңлек ике дәрәҗәсенә югары якка түгәрәкләнә
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`：L1 өчен стандарт урнашу көйләнмәләре белән күзәтүчене булдыра
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`：хэшне исәпләп, ачкычның бер тапкыр очравын теркәү һәм хәзерге бәяләнгән ешлыкны кайтару
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`：алдан исәпләнгән хэш белән ачкычның очравын теркәү; Top-K калдыгына керү ихтималы булганда гына аңа мөрәҗәгать итү
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`：бакча таблицасы саннарын гына яңарту, Top-K калдыгына кагылмау
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`：ачкычның хәзерге бәяләнгән ешлеген кайтару
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`：алдан исәпләнгән хэш буенча бәяләнгән ешлыкны кайтару
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`：уртак префикс аралыгындагы хэш ешлыкларын векторлаштырып күпләп бәяләү
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`：`fearless_simd` ярдәмендә бакча саннарын һәм Top-K саннарын уңга бер позициягә күчереп ике тапкыр киметү, шулай ук нульгә әйләнгән кертемнәрне бетерү
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`：салыштыру һәм тикшерү өчен гомуми яртылануның скаляр референс гамәлгә ашырылышы
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`：бәяләнгән ешлык буенча кимү тәртибендә тәртипкә китерелгән популяр ачкычлар слайсы белән саннарын кайтару
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`：тулы калдыкның иң кечкенә санын кайтару; калдык тулы булмаса яки өstenчelige нульгә тигез булса, нуль кайтару
+V_ubmReschXuWZVe1qKMBw `clear()`：бакча таблицасын, Top-Kны һәм очраклы саннар чыганагы халәтен бушату
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`：бакча таблицасы һәм Top-K урыннарының даими байт сыйдырышын кайтару; алдан сакланган популяр ачкычларның үзгәрүчән озынлыктагы байтларын кертми
+@README.md/ckb/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw ڕەنتەرێکی تۆمارکردنی کلە گەرمەکان لە بیرگەی هەمیشەیی بۆ ژینگەی `no_std`، کە ئەلگۆریتمی دابەزینی ئەکسپۆنەنسیەلی HeavyKeeper جێبەجێ دەکات.
+Ef9-0XmFtgBJn229DH99Mw خشتەی سطلەکانی SoA بە قەبارەی جێگیر نیشانی پەنجە و ژماردنەکان هەڵدەگرێت، لەگەڵ کەم‌کۆمەڵەی سنووردار Top-K پاراستن دەکات؛ نووسینی کلە ساردەکان هیچ دابەشکردنێکی کۆمەڵەی سەرەوە لێناکەوێت.
+qbuDbHndIx7s5FmWlhoFaA پشتگیری لە خێراکردنی دابەزین و خەمڵاندنی کۆمەڵەیی بە [fearless_simd](https://crates.io/crates/fearless_simd) دەکات؛ هەژمارکردنی هاش بە [ihash](https://crates.io/crates/ihash) ئەنجام دەدرێت.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # تایبەتمەندییەکان
+124f-9z7Wz-hRfnVGx4cyA بەکارهێنانی بیرگەی جێگیر: خشتەی سطلەکان بە جیاوازی `fp_li` و `count_li` هەڵدەگیرێت؛ توانای خشتە و خانەکانی Top-K لە کاتی دروستکردندا دیاری دەکرێن
+3O_iMJ86Ov4IsP7SiV91tQ دابەزینی ئەکسپۆنەنسیەلی: لە کاتی کۆمپایلدا بە خشتەی پێش‌حسابکراوی جێگیر ئەگەری دابەزین هەژمار دەکرێت؛ سەرچاوەیەکی هەڕەمەکی جێگیری `xorshift64*` لەخۆدەگرێت و لە کاتی جێبەجێکردندا هیچ هەژمارکردنێکی خاڵی جووڵاوی بەکارناهێنێت
+y7imxlPzu-JiGE9uE6TJoA دابەشکردنی سفر بۆ کلە ساردەکان: تەنها کاتێک کلێک دەچێتە ناو کەم‌کۆمەڵەی سنووردار یان جێگای هەڵدەگرێت، کۆپییەکی بایتی کل دابەش دەکرێت
+Mq-tHg0yE2YI1-taZmIUag ڤێکتەرکردنی گواستنەوەپذیر: بە `fearless_simd` دابەزینی نیوە-تەمەنی کۆمەڵەیی و خەمڵاندنی فرێکوێنسیی کۆمەڵەیی ئەنجام دەدات؛ کاتێک `std` داخراوە، بە شێوەی خۆکار دەگەڕێتەوە بۆ جێبەجێکردنی سکالاری
+3xkZ1VWd2lOTZxPHjOUiHg کۆدی نائەمنی سفر: بە Rustی تەواو ئاسایشنووسراوە؛ پارامەتەرەکانی سنووری هەڵە بە شێوەی خۆکار سنووردار دەکرێن و هیچ ترسێک دروست ناکات
+d43qQInY_dId-WEfcYtS-g # نموونەی بەکارهێنان
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // توانای جێگیری خشتە، ئاستی سنووری کۆمەڵە و بەهای خەمڵاندنی هەر کلێک دەردەخات
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // کۆمەڵەیەک هاشی پێش‌حسابکراو بە شێوەی کۆمەڵەیی خەمڵاندن دەکات
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // کلە گەرمەکان بە پێی بەهای ژماردن بە ڕیزبەندی دابەزاندن دەردەخات
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // نیوە-تەمەنی گشتی جێبەجێ دەکات و بۆ دووبارە بەکارهێنان پاک دەکاتەوە
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ڕوونکردنەوەی ڕووکار
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: ڕەنتەرێکی بە سنووری سەرەوەی Top-K، پانیی سطل و ژمارەی ڕیزە دیاریکراوەکان دروست دەکات؛ پانی و ژمارەی ڕیزەکان بە شێوەی خۆکار سنووردار دەکرێن و پانی بەرەو سەرەوە بۆ هێزی دوو دەبەرزێندرێتەوە
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: بە ڕێکخستنی جێگیربوونی L1ی بنەڕەتی ڕەنتەرێک دروست دەکات
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: هاشەکە هەژمار دەکات و یەک جار ڕوودانی کلەکە تۆمار دەکات؛ فرێکوێنسیی خەمڵاندراوی ئێستا دەگەڕێنێتەوە
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: بە هاشی پێش‌حسابکراو ڕوودانی کلەکە تۆمار دەکات؛ تەنها کاتێک ئەگەری چوونە ناو Top-K هەبێت، دەست بە کەم‌کۆمەڵە بچووکەکە دەدات
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: تەنها ژماردنی خشتەی سطلەکان نوێ دەکاتەوە و دەست بە کەم‌کۆمەڵەی Top-K نادات
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: فرێکوێنسیی خەمڵاندراوی ئێستای کلەکە دەگەڕێنێتەوە
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: بە هاشی پێش‌حسابکراو فرێکوێنسیی خەمڵاندراو دەگەڕێنێتەوە
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: بە شێوەی ڤێکتەری فرێکوێنسیی هاشەکان لە مەودای پێشگرە هاوبەشەکان بە کۆمەڵە خەمڵاندن دەکات
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: بە `fearless_simd` ژماردنی سطلەکان و ژماردنی Top-K بە گشتی بە دوو دابەش دەکات و خانەکانی سفرکراو لابەردەبات
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: جێبەجێکردنی سکالاری سەرچاوەی نیوە-تەمەنی گشتی، بۆ بەراورد و پشتڕاستکردنەوە
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: برشێکی کلە گەرمەکان بە پێی فرێکوێنسیی خەمڵاندراو بە ڕیزبەندی دابەزاندن و ژماردنەکانیان دەگەڕێنێتەوە
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: کەمترین ژماردنی کەم‌کۆمەڵەی پڕکراو دەگەڕێنێتەوە؛ ئەگەر کەم‌کۆمەڵەکە پڕ نەبێت یان سنووری سەرەوە سفر بێت، سفر دەگەڕێنێتەوە
+V_ubmReschXuWZVe1qKMBw `clear()`: خشتەی سطلەکان، Top-K و دۆخی سەرچاوەی هەڕەمەکی پاک دەکاتەوە
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: توانای جێگیری بایتی خشتەی سطلەکان و خانەکانی Top-K دەگەڕێنێتەوە؛ بایتە درێژایی گۆڕاوی کلە گەرمە پێش‌پارێزراوەکان لەخۆناگرێت
+@README.md/te/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` వాతావరణాల కోసం రూపొందించిన, స్థిర మెమరీలో నిరంతరం ఉండే హాట్-కీ ట్రాకర్; HeavyKeeper ఘాతీయ క్షయ అల్గారిథమ్‌ను అమలు చేస్తుంది.
+Ef9-0XmFtgBJn229DH99Mw స్థిర పరిమాణం గల SoA బకెట్ టేబుల్‌లో ఫింగర్‌ప్రింట్‌లు మరియు లెక్కలను నిల్వ చేసి, పరిమిత కనిష్ఠ హీప్‌తో కలిపి Top-Kను నిర్వహిస్తుంది; చల్లని కీలు శూన్య హీప్ అల్లోకేషన్‌తో రాస్తాయి.
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) ద్వారా బ్యాచ్ క్షయం మరియు బ్యాచ్ అంచనాలను వేగవంతం చేయడానికి మద్దతు ఇస్తుంది; హ్యాష్ గణనకు [ihash](https://crates.io/crates/ihash)ను ఉపయోగిస్తుంది.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # ఫీచర్లు
+124f-9z7Wz-hRfnVGx4cyA స్థిర మెమరీ వినియోగం: బకెట్ టేబుల్‌ను `fp_li` మరియు `count_li`గా వేర్వేరుగా నిల్వ చేస్తుంది; టేబుల్ సామర్థ్యం మరియు Top-K స్లాట్‌లు సృష్టి సమయంలోనే నిర్ణయించబడతాయి
+3O_iMJ86Ov4IsP7SiV91tQ ఘాతీయ క్షయం: కంపైల్ సమయంలో ఫిక్స్డ్-పాయింట్ టేబుల్ లుకప్ ద్వారా క్షయ సంభావ్యతను గణిస్తుంది; నిర్ణీత `xorshift64*` ప్సూడో-ర్యాండమ్ సోర్స్‌ను అంతర్నిర్మితంగా కలిగి ఉండి, రన్‌టైమ్‌లో ఫ్లోటింగ్-పాయింట్ ఆపరేషన్‌లు జరగవు
+y7imxlPzu-JiGE9uE6TJoA చల్లని కీలకు శూన్య అల్లోకేషన్: కీ పరిమిత కనిష్ఠ హీప్‌లోకి ప్రవేశించినప్పుడు లేదా అక్కడి కీని భర్తీ చేసినప్పుడు మాత్రమే కీ బైట్‌ల కాపీకి అల్లోకేషన్ జరుగుతుంది
+Mq-tHg0yE2YI1-taZmIUag పోర్టబుల్ వెక్టరైజేషన్: `fearless_simd` ద్వారా బ్యాచ్ హాఫ్-లైఫ్ క్షయం మరియు బ్యాచ్ ఫ్రీక్వెన్సీ అంచనాలను నిర్వహిస్తుంది; `std` నిలిపివేసినప్పుడు స్వయంచాలకంగా స్కాలర్ అమలుకు తిరిగి మారుతుంది
+3xkZ1VWd2lOTZxPHjOUiHg శూన్య అసురక్షిత కోడ్: పూర్తిగా సురక్షిత Rustలో రాసబడింది; అసాధారణ సరిహద్దు పారామీటర్లు స్వయంచాలకంగా క్లిప్ చేయబడతాయి, ప్యానిక్‌లు సంభవించవు
+d43qQInY_dId-WEfcYtS-g # ఉపయోగ ఉదాహరణ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // స్థిర టేబుల్ సామర్థ్యం, హీప్ థ్రెషోల్డ్ మరియు ఒక్కో కీ అంచనా విలువను ప్రదర్శిస్తుంది
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // ముందుగా గణించిన హ్యాష్‌ల సమూహానికి బ్యాచ్ అంచనా చేస్తుంది
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // లెక్క విలువ ఆధారంగా హాట్-కీలను అవరోహణ క్రమంలో ప్రదర్శిస్తుంది
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // మొత్తం హాఫ్-లైఫ్‌ను అమలు చేసి, ఖాళీ చేసి మళ్లీ ఉపయోగిస్తుంది
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ఇంటర్‌ఫేస్ వివరణ
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: నిర్దేశిత Top-K పరిమితి, బకెట్ వెడల్పు మరియు వరుసల సంఖ్యతో ట్రాకర్‌ను సృష్టిస్తుంది; వెడల్పు మరియు వరుసల సంఖ్య స్వయంచాలకంగా క్లిప్ చేయబడతాయి, వెడల్పును రెండు ఘాతాలకు పైకి రౌండ్ చేస్తుంది
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: డిఫాల్ట్ L1 రెసిడెన్సీ కాన్ఫిగరేషన్‌తో ట్రాకర్‌ను సృష్టిస్తుంది
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: హ్యాష్‌ను గణించి కీ ఒకసారి కనిపించినట్లు నమోదు చేసి, ప్రస్తుత అంచనా ఫ్రీక్వెన్సీని తిరిగి ఇస్తుంది
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: ముందుగా గణించిన హ్యాష్‌తో కీ కనిపించినట్లు నమోదు చేస్తుంది; Top-Kలోకి ప్రవేశించే అవకాశం ఉన్నప్పుడు మాత్రమే కనిష్ఠ హీప్‌ను యాక్సెస్ చేస్తుంది
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: బకెట్ టేబుల్ లెక్కను మాత్రమే నవీకరిస్తుంది, Top-K హీప్‌ను తాకదు
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: కీ యొక్క ప్రస్తుత అంచనా ఫ్రీక్వెన్సీని తిరిగి ఇస్తుంది
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: ముందుగా గణించిన హ్యాష్ ఆధారంగా అంచనా ఫ్రీక్వెన్సీని తిరిగి ఇస్తుంది
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: సాధారణ ప్రీఫిక్స్ పరిధిలోని హ్యాష్ ఫ్రీక్వెన్సీలను వెక్టరైజ్ చేసి బ్యాచ్‌గా అంచనా వేస్తుంది
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: `fearless_simd`ను ఉపయోగించి బకెట్ లెక్కలు మరియు Top-K లెక్కలను మొత్తం రెండు భాగాలకు కుదించి, శూన్యమైన ఎంట్రీలను తొలగిస్తుంది
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: పోలిక మరియు ధృవీకరణ కోసం స్కాలర్ రిఫరెన్స్ అమలులోని మొత్తం హాఫ్-లైఫ్ క్షయం
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: అంచనా ఫ్రీక్వెన్సీ ఆధారంగా అవరోహణ క్రమంలో వ్యవస్థీకరించిన హాట్-కీల స్లైస్‌ను మరియు లెక్కలను తిరిగి ఇస్తుంది
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: పూర్తిగా నిండిన కనిష్ఠ హీప్‌లోని కనిష్ఠ లెక్కను తిరిగి ఇస్తుంది; హీప్ పూర్తిగా నిండనప్పుడు లేదా పరిమితి శూన్యమైనప్పుడు శూన్యాన్ని తిరిగి ఇస్తుంది
+V_ubmReschXuWZVe1qKMBw `clear()`: బకెట్ టేబుల్, Top-K మరియు ర్యాండమ్ సోర్స్ స్థితులను ఖాళీ చేస్తుంది
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: బకెట్ టేబుల్ మరియు Top-K స్లాట్‌ల స్థిర బైట్ సామర్థ్యాన్ని తిరిగి ఇస్తుంది; ఇప్పటికే రిజర్వ్ చేసిన హాట్-కీల వేరియబుల్-లెంగ్త్ బైట్ కంటెంట్ ఇందులో చేరదు
+@bench.md/et/MjzpQxVGDH7RNJDsi2XOPQ
+hSPAURM6WzjoR7hZLeSyMA # Soorituse hindamine
+e_1dsQEp9exnUdqLSAN-EA Hindamiskeskkonnaks on Apple M2 Max; mõõtmiste tegemiseks kasutati `bench` konfiguratsioonifaili (optimeeritud täieliku linkimise lubamisel) ning kõik teed on läbinud deterministlike tulemuste sõrmejälje kontrolli.
+PYYh2E6a_hb0KtIxyuxGyA `record_hash`: 8,24 ns/op, p99 9,58 ns, läbilaskevõime 121,35 M op/s
+DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`: 4,70 ns/op, p99 4,77 ns, läbilaskevõime 212,62 M op/s
+5rvtTBzHCUJTo0FnxRBMxw `estimate_batch`: 2,47 ns/op, p99 2,60 ns, läbilaskevõime 404,99 M op/s
+n0Aml40LFP6EkSmNnh1OdQ `decay_all` vektorrada: 0,05 ns/slot, läbilaskevõime 19786,60 M op/s
+KedxQtPCj_Mssv9r7zbA3g `decay_all` skalaarrada: 0,05 ns/slot, läbilaskevõime 20125,91 M op/s (kompilaator vektoriseerib automaatselt; mõlemad on piiratud L1 vahemälu läbilaskevõimega)
+bC5wZNTdybfRtFZaISIppA Konstantne mälukasutus: 34816 B
+@README.md/sr/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw Тракер популарних кључева у меморији за `no_std` окружење који реализује алгоритам експоненцијалног опадања HeavyKeeper.
+Ef9-0XmFtgBJn229DH99Mw За чување отисака и бројања користи соковну табелу фиксне величине (SoA), уз ограничени минимални хип за одржавање Top-K; упис хладних кључева не захтева доделу из хипа.
+qbuDbHndIx7s5FmWlhoFaA Подржава убрзање групног опадања и групне процене преко [fearless_simd](https://crates.io/crates/fearless_simd), док се за израчунавање хеша користи [ihash](https://crates.io/crates/ihash).
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Карактеристике
+124f-9z7Wz-hRfnVGx4cyA Фиксна меморијска употреба: соковна табела одвојено чува `fp_li` и `count_li`; капацитет табеле и слотови Top-K одређују се приликом креирања
+3O_iMJ86Ov4IsP7SiV91tQ Експоненцијално опадање: вероватноће опадања израчунавају се при компајлирању преко табеле са фиксним зарезом; уграђен је детерминистички псеудослучајни извор `xorshift64*`, без плавајућег зареза у извршавању
+y7imxlPzu-JiGE9uE6TJoA Нулта додела за хладне кључеве: копија бајтова кључа додељује се само када кључ улази у ограничени минимални хип или га замењује
+Mq-tHg0yE2YI1-taZmIUag Преносива векторизација: помоћу `fearless_simd` извршава се групно опадање на пола времена и групна процена учесталости; када је `std` искључен, аутоматски се користи скаларна имплементација
+3xkZ1VWd2lOTZxPHjOUiHg Нема несигурног кода: написан искључиво у сигурном Rust-у; гранични параметри аутоматски се ограничавају и не изазивају панику
+d43qQInY_dId-WEfcYtS-g # Пример употребе
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Испиши фиксни капацитет табеле, праг хипа и процењену вредност за појединачни кључ
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Групно процени скуп унапред израчунатих хешева
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Испиши популарне кључеве по силазном редоследу бројања
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Примени глобално опадање на пола времена и обриши за поновну употребу
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Опис интерфејса
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: креира тракер са задатим горњим ограничењем Top-K, ширином сокова и бројем редова; ширина и број редова аутоматски се ограничавају, а ширина се округља навише на степен броја два
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: креира тракер са подразумеваном конфигурацијом L1 задржавања
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: израчунава хеш и бележи једну појаву кључа, враћајући тренутну процењену учесталост
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: бележи појаву кључа помоћу унапред израчунатог хеша; приступа минималном хипу само ако кључ може ући у Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: ажурира само бројања у соковној табели, без приступа Top-K хипу
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: враћа тренутну Процењену учесталост кључа
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: враћа Процењену учесталост на основу унапред израчунатог хеша
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`：векторизовано групно израчунавање учесталости хешева у опсегу заједничких префикса
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`：користећи `fearless_simd`, укупно помера бројаче кофа и Top-K бројаче удесно за један бит и уклања ставке чија је вредност нула
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`：укупно смањење на пола у скаларној референтној имплементацији, користи се за упоређивање и верификацију
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`：враћа сечу често коришћених кључева и њихових бројача, поређаних по опадајућој Процењеној учесталости
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`：враћа најмањи бројач у испуњеном минималном хипу; враћа нулу ако није испуњен или је горња граница нула
+V_ubmReschXuWZVe1qKMBw `clear()`：брише табелу кофа, Top-K и стање извора случајности
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`：враћа фиксни број бајтова табеле кофа и Top-K слотова, не укључујући променљиве дужине бајтова резервисане за често коришћене кључеве
+@bench.md/ka/MjzpQxVGDH7RNJDsi2XOPQ
+hSPAURM6WzjoR7hZLeSyMA # წარმადობის შეფასება
+e_1dsQEp9exnUdqLSAN-EA ტესტირების გარემოა Apple M2 Max; გამოყენებულია `bench` კონფიგურაციის ფაილი (ოპტიმიზაცია სრული ბმების ჩართვის რეჟიმში), ყველა გზაში დეტერმინისტული შედეგების ვერიფიკაცია შესაბამისი ჰეშით დადასტურებულია.
+PYYh2E6a_hb0KtIxyuxGyA `record_hash`: 8.24 ns/op, p99 9.58 ns, გამტარუნარიანობა 121.35 M op/s
+DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`: 4.70 ns/op, p99 4.77 ns, გამტარუნარიანობა 212.62 M op/s
+5rvtTBzHCUJTo0FnxRBMxw `estimate_batch`: 2.47 ns/op, p99 2.60 ns, გამტარუნარიანობა 404.99 M op/s
+n0Aml40LFP6EkSmNnh1OdQ `decay_all` ვექტორული გზა: 0.05 ns/slot, გამტარუნარიანობა 19786.60 M op/s
+KedxQtPCj_Mssv9r7zbA3g `decay_all` სკალარული გზა: 0.05 ns/slot, გამტარუნარიანობა 20125.91 M op/s (კომპილატორის ავტომატური ვექტორიზაცია; ორივე პირველი დონის კეშის გამტარუნარიანობითაა შეზღუდული)
+bC5wZNTdybfRtFZaISIppA მუდმივი მეხსიერების დაკავება: 34816 B
+@README.md/as/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` পৰিৱেশৰ বাবে নিৰন্তৰ মেমৰিত চলা হট-কী ট্ৰেকাৰ, HeavyKeeper এক্সপ'নেচিয়েল ডিকে অ' অলগৰিদম বাস্তৱায়ন কৰে।
+Ef9-0XmFtgBJn229DH99Mw স্থিৰ আকাৰৰ SoA বাকেট তালিকাত ফিঙাৰপ্ৰিণ্ট আৰু গণনা সংৰক্ষণ কৰা হয়; সীমিত ন্যূনতম হিপৰে Top-K বজাই ৰাখে, ঠাণ্ডা কী লিখাত শূন্য হিপ এল'কেশ্যন।
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd)-ৰ জৰিয়তে বাল্ক ডিকে অ' আৰু বাল্ক অনুমান ত্বৰান্বিত কৰাৰ সুবিধা আছে; হেছ গণনাৰ বাবে [ihash](https://crates.io/crates/ihash) ব্যৱহাৰ কৰা হয়।
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # বৈশিষ্ট্য
+124f-9z7Wz-hRfnVGx4cyA স্থিৰ মেমৰি ব্যৱহাৰ: বাকেট তালিকা `fp_li` আৰু `count_li` আৰ্হিত পৃথকভাৱে সংৰক্ষিত; তালিকাৰ ধাৰণক্ষমতা আৰু Top-K ছ্লট সৃষ্টিৰ সময়ত নিৰ্ধাৰিত
+3O_iMJ86Ov4IsP7SiV91tQ এক্সপ'নেচিয়েল ডিকে অ': কম্পাইল-টাইমত ফিক্সড-পইণ্ট লুক-আপ টেবুলেৰে ডিকে অ'ৰ সম্ভাৱনা গণনা কৰা হয়; নিৰ্ধাৰিত `xorshift64*` ছদ্ম-যাদৃচ্ছিক উৎস অন্তৰ্নিহত; ৰাণ-টাইমত কোনো ভাসমান-পইণ্ট অপাৰেচন নাই
+y7imxlPzu-JiGE9uE6TJoA ঠাণ্ডা কীৰ বাবে শূন্য এল'কেশ্যন: কী সীমিত ন্যূনতম হিপত প্ৰৱেশ কৰিলে বা কোনো কীক প্ৰতিস্থাপন কৰিলেহে কী-বাইটৰ প্ৰতিলিপি এল'কেশ্যন কৰা হয়
+Mq-tHg0yE2YI1-taZmIUag প'ৰ্টেবল ভেক্টৰাইজেচ্যন: `fearless_simd`-ৰ জৰিয়তে বাল্ক হাফ-লাইফ ডিকে অ' আৰু বাল্ক ফ্ৰিকুৱেঞ্চি অনুমান সম্পন্ন কৰা হয়; `std` নিষ্ক্ৰিয় কৰিলে স্বয়ংক্ৰিয়ভাৱে স্কেলাৰ বাস্তৱায়নলৈ ফিৰা যায়
+3xkZ1VWd2lOTZxPHjOUiHg শূন্য উন্মুক্ত কোড: সম্পূৰ্ণ স'ফা Rust-ত লিখা; চৰম সীমাই পেৰামিটাৰ স্বয়ংক্ৰিয়ভাৱে ক্লেম্প কৰা হয়, পেনিক নাঘটি
+d43qQInY_dId-WEfcYtS-g # ব্যৱহাৰৰ প্ৰদৰ্শন
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // স্থিৰ তালিকা-ধাৰণক্ষমতা, হিপ-সীমা আৰু প্ৰতি-কীৰ অনুমান মান প্ৰদৰ্শন কৰা হয়
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // পূৰ্ব-গণিত হেছৰ এটা গোটৰ বাবে বাল্ক অনুমান কৰা হয়
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // গণনাৰ মান অনুসৰি নামৰোহী ক্ৰমত হট কী প্ৰদৰ্শন কৰা হয়
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // সম্পূৰ্ণ হাফ-লাইফ ডিকে অ' আৰু খালী কৰি পুনৰ ব্যৱহাৰ
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ইণ্টাৰফেছৰ বৰ্ণনা
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: নিৰ্দিষ্ট Top-K সীমা, বাকেট প্ৰস্থ আৰু শাৰীৰ সংখ্যাৰে এটা ট্ৰেকাৰ সৃষ্টি কৰা হয়; প্ৰস্থ আৰু শাৰী স্বয়ংক্ৰিয়ভাৱে ক্লেম্প কৰা হয়, প্ৰস্থ ওপৰলৈ দুইৰ ঘাতলৈ পূৰণ কৰা হয়
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: ডিফল্ট L1 ৰিডেঞ্চি কনফিগাৰেশ্যনৰে ট্ৰেকাৰ সৃষ্টি কৰা হয়
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: হেছ গণনা কৰি কীৰ এবাৰ উপস্থিতি ৰেকৰ্ড কৰা হয়, বৰ্তমানৰ অনুমান ফ্ৰিকুৱেঞ্চি ঘূৰাই দিয়া হয়
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: পূৰ্ব-গণিত হেছৰে কীৰ উপস্থিতি ৰেকৰ্ড কৰা হয়; কী Top-K-ত সোমাব পৰিস্থিতিতহে ন্যূনতম হিপলৈ অ'গ্ৰহ কৰা হয়
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: কেৱল বাকেট তালিকাৰ গণনা আপডেট কৰা হয়, Top-K হিপত স্পৰ্ষা নকৰা হয়
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: কীৰ বৰ্তমানৰ অনুমান ফ্ৰিকুৱেঞ্চি ঘূৰাই দিয়া হয়
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: পূৰ্ব-গণিত হেছৰ ভিত্তিত অনুমান ফ্ৰিকুৱেঞ্চি ঘূৰাই দিয়া হয়
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: সাধাৰণ প্ৰিফিক্সৰ পৰিসৰত হেছৰ ফ্ৰিকুৱেঞ্চিৰ বাবে ভেক্টৰাইজড বাল্ক অনুমান কৰা হয়
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: `fearless_simd`-ৰে বাকেট গণনা আৰু Top-K গণনা সম্পূৰ্ণৰূপে সোঁফাললৈ এটা স্থান সলেৰে অৰ্ধেক কৰা হয়, শূন্য হোৱা এণ্ট্ৰি আঁতৰোৱা হয়
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: তুলনা-যাচাইকৰণৰ বাবে স্কেলাৰ ৰেফাৰেন্স বাস্তৱায়নৰ সম্পূৰ্ণ হাফ-লাইফ ডিকে অ'
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: অনুমান ফ্ৰিকুৱেঞ্চিৰ নামৰোহী ক্ৰমত সজোৱা হট কীৰ স্লাইচ আৰু গণনা ঘূৰাই দিয়া হয়
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: পূৰ্ণ ন্যূনতম হিপৰ সৰ্বনিম্ন গণনা ঘূৰাই দিয়া হয়; পূৰ্ণ নহ'লে বা সীমা শূন্য হ'লে শূন্য ঘূৰাই দিয়া হয়
+V_ubmReschXuWZVe1qKMBw `clear()`: বাকেট তালিকা, Top-K আৰু ছদ্ম-যাদৃচ্ছিক উৎসৰ অৱস্থা খালী কৰা হয়
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: বাকেট তালিকা আৰু Top-K ছ্লটৰ স্থিৰ বাইট ধাৰণক্ষমতা ঘূৰাই দিয়া হয়; সংৰক্ষিত হট কীৰ চল-দৈৰ্ঘ্য বাইট অন্তৰ্ভুক্ত নহয়
+@README.md/sk/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw Sledovač populárnych kľúčov v pamäti pre prostredie `no_std`, implementujúci algoritmus exponenciálneho úbytku HeavyKeeper.
+Ef9-0XmFtgBJn229DH99Mw Odtlačky a počty sa ukladajú do tabuľky SoA s pevnou veľkosťou; ohraničený minimálny hald udržiava Top-K; zápis chladných kľúčov nevyžaduje žiadnu alokáciu v halde.
+qbuDbHndIx7s5FmWlhoFaA Podporuje zrýchlenie hromadného úbytku a hromadného odhadu prostredníctvom [fearless_simd](https://crates.io/crates/fearless_simd); na výpočet hashov sa používa [ihash](https://crates.io/crates/ihash).
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Funkcionality
+124f-9z7Wz-hRfnVGx4cyA Pevná pamäťová záťaž: tabuľka kôšikov ukladá `fp_li` a `count_li` oddelene; kapacita tabuľky a počet slotov Top-K sa určujú pri vytvorení
+3O_iMJ86Ov4IsP7SiV91tQ Exponenciálny úbytok: pravdepodobnosť úbytku sa počas kompilácie vypočíta pomocou tabuľky pevných hodnôt; integrovaný deterministický pseudonáhodný zdroj `xorshift64*`; počas behu sa nepoužívajú operácie s pohyblivou rádovou čiarkou
+y7imxlPzu-JiGE9uE6TJoA Nulová alokácia chladných kľúčov: kópie bajtov kľúča sa alokujú iba vtedy, keď kľúč vstúpi do ohraničeného minimálneho haldu alebo niečo v ňom nahradí
+Mq-tHg0yE2YI1-taZmIUag Prenosná vektorizácia: hromadný úbytok s polovičnou životnosťou a hromadný odhad frekvencií sa vykonávajú prostredníctvom `fearless_simd`; pri vypnutom `std` sa automaticky prepne na skalárnu implementáciu
+3xkZ1VWd2lOTZxPHjOUiHg Žiadny nebezpečný kód: napísané výlučne v bezpečnom Ruste, parametre na hraniciach sa automaticky ohraničia, nevzniká panika
+d43qQInY_dId-WEfcYtS-g # Ukážka použitia
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Vypíše pevnú kapacitu tabuľky, prahovú hodnotu haldu a odhadovanú hodnotu jedného kľúča
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Hromadný odhad skupiny vopred vypočítaných hashov
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Vypíše populárne kľúče zostupne podľa počtu výskytov
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Globálny úbytok s polovičnou životnosťou, vyprázdnenie a opätovné použitie
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Popis rozhrania
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: vytvorí sledovač s určeným horným limitom Top-K, šírkou kôšika a počtom riadkov; šírka a počet riadkov sa automaticky ohraničia, šírka sa zaokrúhli nahor na mocninu dvojky
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`：Vytvorí sledovač s predvolenou konfiguráciou rezidenčnosti L1
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`：Vypočíta hash a zaznamená jeden výskyt kľúča, vráti aktuálnu odhadovanú frekvenciu
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`：Zaznamená výskyt kľúča pomocou vopred vypočítaného hasha; k minimálnej hromade pristúpi iba v prípade, že by mohol vstúpiť do Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`：Aktualizuje iba počty v tabuľke košov, bez zásahu do hromady Top-K
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`：Vráti aktuálnu odhadovanú frekvenciu kľúča
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`：Vráti odhadovanú frekvenciu na základe vopred vypočítaného hasha
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`：Vektorovo hromadne odhadne frekvencie hashov v rozsahu spoločných prefíkov
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`：Pomocou `fearless_simd` posunie počty košov aj počty Top-K o jednu pozíciu doprava, čím ich zníži na polovicu, a odstráni položky s nulovou hodnotou
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`：Celkové polčasové zníženie v skalárnej referenčnej implementácii, slúžiace na porovnávaciu validáciu
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`：Vráti rez populárnych kľúčov zoradených zostupne podľa odhadovanej frekvencie spolu s ich počtami
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`：Vráti najmenší počet v plnej minimálnej hromade; ak nie je plná alebo je horná hranica nulová, vráti nulu
+V_ubmReschXuWZVe1qKMBw `clear()`：Vymaže tabuľku košov, Top-K aj stav náhodného zdroja
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`：Vráti pevnú kapacitu v bajtoch tabuľky košov a slotov Top-K, neobsahuje obsah premennej dĺžky v bajtoch pre rezervované populárne kľúče
+@README.md/si/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` පරිසරය සඳහා නිරන්තර මතකයේ රඳවාගන්නා උණුසුම් යතුරු සහකරු, HeavyKeeper ඝාතීය ක්ෂයීකරණ ඇල්ගොරිතමය ක්‍රියාත්මක කරයි.
+Ef9-0XmFtgBJn229DH99Mw නියත ප්‍රමාණයේ SoA බකට් වගුවකින් ෆිංගර්ප්‍රින්ට් සහ ගණන් ගබඩා කරන අතර, සීමාබද්ධ අවම පදමකින් Top-K පවත්වාගෙන යයි; සීතල යතුරු ලියුම් සඳහා ශුන්‍ය පදම වෙන්කිරීමකි.
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) හරහා සමූහ ක්ෂයීකරණය සහ සමූහ ඇස්තමේන්තුකරණය වේගවත් කිරීමට සහාය දක්වයි; හැෂ් ගණනය සඳහා [ihash](https://crates.io/crates/ihash) භාවිත කරයි.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # විශේෂාංග
+124f-9z7Wz-hRfnVGx4cyA නියත මතක පරිභෝජනය: බකට් වගුව `fp_li` සහ `count_li` ලෙස වෙන්ව ගබඩා වන අතර, වගු ධාරිතාව සහ Top-K ස්ථාන නිර්මාණ වේලාවේදී නියත වේ
+3O_iMJ86Ov4IsP7SiV91tQ ඝාතීය ක්ෂයීකරණය: සංකලන කාලයේදී නියත-දශම වගුවකින් ක්ෂය සම්භාවිතාව ගණනය කරයි; තීරණාත්මක `xorshift64*` ව්‍යාජ අහඹු මූලාශ්‍රයක් ඇතුළත් වන අතර, ක්‍රියාකාරීත්වයේදී පාවෙන-දශම ගණනය කිරීම් නොමැත
+y7imxlPzu-JiGE9uE6TJoA සීතල යතුරු සඳහා ශුන්‍ය වෙන්කිරීම: යතුර සීමාබද්ධ අවම පදමට ඇතුළු වන විට හෝ එය ප්‍රතිස්ථාපනය වන විට පමණක් යතුරු බයට් පිටපතක් වෙන් කරයි
+Mq-tHg0yE2YI1-taZmIUag ප්‍රවාහනීය වෙක්ටරීකරණය: `fearless_simd` හරහා සමූහ අර්ධ-ජීව ක්ෂයීකරණය සහ සමූහ සංඛ්‍යාත ඇස්තමේන්තුකරණය සිදු කරයි; `std` අක්‍රීය කළ විට ස්වයංක්‍රීයව ස්කේලර් ක්‍රියාන්විතයකට ආපසු යයි
+3xkZ1VWd2lOTZxPHjOUiHg ශුන්‍ය අනාරක්ෂිත කේතය: පුර ප්‍රමාණයෙන් ආරක්ෂිත Rust භාවිතයෙන් ලියා ඇත; අසාමාන්‍ය සීමා පරාමිති ස්වයංක්‍රීයව සීමා කරන අතර, කිසිදු පැනික් වීමක් නොඇතිවේ
+d43qQInY_dId-WEfcYtS-g # භාවිතා ප්‍රදර්ශනය
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // නියත වගු ධාරිතාව, පදම සීමාව සහ එක් යතුරක ඇස්තමේන්තු අගය ප්‍රස්තුත කරයි
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // පූර්ව-ගණනය කළ හැෂ් කණ්ඩායමක් සමූහයෙන් ඇස්තමේන්තු කරයි
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // ගණන අගයන් අනුව අවරෝහීව උණුසුම් යතුරු ප්‍රස්තුත කරයි
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // සමස්ත අර්ධ-ජීව ක්‍රියාවලිය සිදු කර හිස් කර නැවත භාවිතා කිරීමට සකසයි
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # අතුරුමුහුණත් විස්තර
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: දක්වා ඇති Top-K උපරිමය, බකට් පළල සහ පේළි ගණන සහිත සහකරුවෙකු නිර්මාණය කරයි; පළල සහ පේළි ගණන ස්වයංක්‍රීයව සීමා කරන අතර, පළල ඉහළට දෙගුණ බලයකට (power of 2) ගැනුණු කරයි
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: පෙරනිමි L1 රැඳවුම් සැකසුමෙන් සහකරුවෙකු නිර්මාණය කරයි
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: හැෂ් ගණනය කර යතුරු දිස්වීමක් වාර්තා කරයි; වත්තේ ඇස්තමේන්තු සංඛ්‍යාතය ආපසු ලබා දෙයි
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: පූර්ව-ගණනය කළ හැෂ් භාවිතයෙන් යතුරු දිස්වීම වාර්තා කරයි; Top-K වෙත ඇතුළු විය හැකි විට පමණක් අවම පදමට ප්‍රවේශ වේ
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: බකට් වගු ගණන පමණක් යාවත්කාලීන කරයි; Top-K පදමට බලපෑමක් නොමැත
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: යතුරේ වත්තේ ඇස්තමේන්තු සංඛ්‍යාතය ආපසු ලබා දෙයි
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: පූර්ව-ගණනය කළ හැෂ් අනුව ඇස්තමේන්තු සංඛ්‍යාතය ආපසු ලබා දෙයි
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: පොදු පූර්වප්‍රාස්තාර පරාසය තුළ හැෂ් සංඛ්‍යාත වෙක්ටරීකරණය කර සමූහයෙන් ඇස්තමේන්තු කරයි
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: `fearless_simd` භාවිතයෙන් බකට් ගණන් සහ Top-K ගණන් සමස්තයක් ලෙස දකුණට මාරු කර ආර්ධ කළ විට භාගයක් කරයි; ශුන්‍ය වූ පරිච්ඡේද ඉවත් කරයි
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: ස්කේලර් යොමු ක්‍රියාන්විතයේ සමස්ත අර්ධ-ජීව ක්‍රියාවලිය, සංසන්දන සත්‍යාපනය සඳහා භාවිතා වේ
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: ඇස්තමේන්තු සංඛ්‍යාතය අනුව අවරෝහීව සකසල උණුසුම් යතුරු කැබලි සහ ගණන් ආපසු ලබා දෙයි
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: පිරුණු අවම පදමේ අවම ගණන ආපසු ලබා දෙයි; පදම පිරී නොමැති නම් හෝ උපරිමය ශුන්‍ය නම් ශුන්‍ය ආපසු ලබා දෙයි
+V_ubmReschXuWZVe1qKMBw `clear()`: බකට් වගුව, Top-K සහ අහඹු මූලාශ්‍ර තත්ත්වය හිස් කරයි
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: බකට් වගුව සහ Top-K ස්ථාන සඳහා වන නියත බයට් ධාරිතාව ආපසු ලබා දෙයි; දැනටමත් වෙන් කරගත් උණුසුම් යතුරුවල විචල්‍ය-දිග බයට් අන්තර්ගතයට මෙය ඇතුළත් නොවේ
+@README.md/or/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` ପରିବେଶ ପାଇଁ ସ୍ଥାୟୀ ମେମୋରି ହଟ୍-କି ଟ୍ରାକର୍, ଯାହା HeavyKeeper ଘାତୀୟ କ୍ଷୟ ଆଲଗୋରିଦମ୍ କାର୍ଯ୍ୟାନ୍ୱୟନ କରେ।
+Ef9-0XmFtgBJn229DH99Mw ସ୍ଥିର ଆକାରର SoA ବକେଟ୍ ଟେବୁଲ୍‌ରେ ଫିଙ୍ଗରପ୍ରିଣ୍ଟ ଓ ଗଣନା ସଂରକ୍ଷଣ କରାଯାଏ; ସୀମିତ ମିନିମମ୍ ହିପ୍ ସହ Top-K ବଜାୟ ରଖାଯାଏ, ଆଉ ଶୀତଳ କି ଲେଖାକୁ ଜିରୋ-ହିପ୍ ଆଲୋକନ କରାଯାଏ।
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) ମାଧ୍ୟମରେ ବ୍ୟାଚ୍ କ୍ଷୟ ଓ ବ୍ୟାଚ୍ ଆକଳନକୁ ତ୍ୱରାନ୍ୱିତ କରିବା ସମର୍ଥିତ; ହ୍ୟାଶ୍ ଗଣନା ପାଇଁ [ihash](https://crates.io/crates/ihash) ବ୍ୟବହୃତ ହୁଏ।
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # ବୈଶିଷ୍ଟ୍ୟ
+124f-9z7Wz-hRfnVGx4cyA ସ୍ଥିର ମେମୋରି ବ୍ୟବହାର: ବକେଟ୍ ଟେବୁଲ୍‌ରେ `fp_li` ଓ `count_li` ପୃଥକ୍ ଭାବେ ସଂରକ୍ଷିତ ହୁଏ; ଟେବୁଲ୍ କ୍ଷମତା ଓ Top-K ସ୍ଲଟ୍‌ଗୁଡ଼ିକ ସୃଷ୍ଟି ସମୟରେ ନିର୍ଦ୍ଧାରିତ ହୁଏ
+3O_iMJ86Ov4IsP7SiV91tQ ଘାତୀୟ କ୍ଷୟ: କମ୍ପାଇଲ୍ ସମୟରେ ଫିକ୍ସ୍ଡ-ପଏଣ୍ଟ ଲୁକ୍‌ଅପ୍ ଟେବୁଲ୍‌ରେ କ୍ଷୟ ସମ୍ଭାବନା ଗଣନା କରାଯାଏ; ଅନ୍ତର୍ନିହିତ ନିର୍ଦ୍ଧାରିତ `xorshift64*` ସ୍ୟୁଡୋ-ର୍ୟାଣ୍ଡମ୍ ଉତ୍ସ ରହିଛି, ରନ୍‌ଟାଇମ୍‌ରେ କୌଣସି ଫ୍ଲୋଟିଂ-ପଏଣ୍ଟ ଅପରେସନ୍ ହୁଏ ନାହିଁ
+y7imxlPzu-JiGE9uE6TJoA ଶୀତଳ କି ପାଇଁ ଜିରୋ ଆଲୋକନ: କିଟି ସୀମିତ ମିନିମମ୍ ହିପ୍‌ରେ ପ୍ରବେଶ କିମ୍ବା ତାହାକୁ ପ୍ରତିସ୍ଥାପନ କରିବା ବେଳେ ହିଁ କି-ବାଇଟ୍ କପି ଆଲୋକିତ ହୁଏ
+Mq-tHg0yE2YI1-taZmIUag ପୋର୍ଟେବଲ୍ ଭେକ୍ଟରାଇଜେସନ୍: `fearless_simd` ମାଧ୍ୟମରେ ବ୍ୟାଚ୍ ହାଫ୍-ଲାଇଫ୍ କ୍ଷୟ ଓ ବ୍ୟାଚ୍ ଫ୍ରିକ୍ୱେନ୍ସି ଆକଳନ କରାଯାଏ; `std` ବନ୍ଦ ଥିଲେ ସ୍ୱୟଂଚାଳିତ ଭାବେ ସ୍କାଲାର୍ କାର୍ଯ୍ୟାନ୍ୱୟନକୁ ଫେରିଯାଏ
+3xkZ1VWd2lOTZxPHjOUiHg ଜିରୋ ଅସୁରକ୍ଷିତ କୋଡ୍: ସମ୍ପୂର୍ଣ୍ଣ ସୁରକ୍ଷିତ Rustରେ ଲେଖାଯାଇଛି; ଏକ୍ସେପ୍ସନ୍ ସୀମାର ପାରାମିଟର୍‌ଗୁଡ଼ିକ ସ୍ୱୟଂଚାଳିତ ଭାବେ କ୍ଲିମ୍ପ୍ ହୁଏ ଏବଂ ପ୍ୟାନିକ୍ ଘଟେ ନାହିଁ
+d43qQInY_dId-WEfcYtS-g # ବ୍ୟବହାର ଉଦାହରଣ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // ସ୍ଥିର ଟେବୁଲ୍ କ୍ଷମତା, ହିପ୍ ଥ୍ରେଶୋଲ୍ଡ ଓ ପ୍ରତି କି ଆକଳିତ ମୂଲ୍ୟ ପ୍ରଦର୍ଶନ କରନ୍ତୁ
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // ପୂର୍ବଗଣିତ ହ୍ୟାଶ୍‌ଗୁଡ଼ିକର ଏକ ସେଟ୍‌କୁ ବ୍ୟାଚ୍‌ରେ ଆକଳନ କରନ୍ତୁ
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // ଗଣନା ମୂଲ୍ୟର ଅବରୋହୀ କ୍ରମରେ ହଟ୍ କିଗୁଡ଼ିକୁ ପ୍ରଦର୍ଶନ କରନ୍ତୁ
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // ସମଗ୍ର ହାଫ୍-ଲାଇଫ୍ କ୍ଷୟ କରି ଖାଲି କରି ପୁନଃବ୍ୟବହାର କରନ୍ତୁ
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ଇଣ୍ଟରଫେସ୍ ବିବରଣୀ
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: ନିର୍ଦ୍ଦିଷ୍ଟ Top-K ସୀମା, ବକେଟ୍ ଡେପ୍ଥ ଓ ରୋ କାଉଣ୍ଟ ସହ ଟ୍ରାକର୍ ସୃଷ୍ଟି କରେ; ଡେପ୍ଥ ଓ ରୋ କାଉଣ୍ଟ ସ୍ୱୟଂଚାଳିତ ଭାବେ କ୍ଲିମ୍ପ୍ ହୁଏ, ଡେପ୍ଥକୁ ଉପରକୁ ପରବର୍ତ୍ତୀ ଦୁଇର ଘାତକୁ ପୂରଣ କରାଯାଏ
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: ଡିଫଲ୍ଟ L1 ରେସିଡେନ୍ସ କନଫିଗରେସନ୍ ବ୍ୟବହାର କରି ଟ୍ରାକର୍ ସୃଷ୍ଟି କରେ
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: ହ୍ୟାଶ୍ ଗଣନା କରି କିର ଗୋଟିଏ ଉପସ୍ଥିତି ରେକର୍ଡ କରେ ଏବଂ ବର୍ତ୍ତମାନର ଆକଳିତ ଫ୍ରିକ୍ୱେନ୍ସି ଫେରାଇ ଦିଏ
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: ପୂର୍ବଗଣିତ ହ୍ୟାଶ୍ ବ୍ୟବହାର କରି କିର ଉପସ୍ଥିତି ରେକର୍ଡ କରେ; କେବଳ Top-Kରେ ପ୍ରବେଶ ସମ୍ଭାବ୍ୟ ହେଲେ ମିନିମମ୍ ହିପ୍‌କୁ ଆକ୍ସେସ୍ କରେ
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: କେବଳ ବକେଟ୍ ଟେବୁଲ୍ ଗଣନା ଅପଡେଟ୍ କରେ, Top-K ହିପ୍‌କୁ ସ୍ପର୍ଶ କରେ ନାହିଁ
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: କିର ବର୍ତ୍ତମାନର ଆକଳିତ ଫ୍ରିକ୍ୱେନ୍ସି ଫେରାଇ ଦିଏ
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: ପୂର୍ବଗଣିତ ହ୍ୟାଶ୍ ଅନୁସାରେ ଆକଳିତ ଫ୍ରିକ୍ୱେନ୍ସି ଫେରାଇ ଦିଏ
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: ସାଧାରଣ ପ୍ରିଫିକ୍ସ ପରିସରରେ ଥିବା ହ୍ୟାଶ୍‌ଗୁଡ଼ିକର ଫ୍ରିକ୍ୱେନ୍ସିକୁ ଭେକ୍ଟରାଇଜ୍ଡ ଭାବେ ବ୍ୟାଚ୍ ଆକଳନ କରେ
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: `fearless_simd` ବ୍ୟବହାର କରି ବକେଟ୍ ଗଣନା ଓ Top-K ଗଣନାକୁ ସମଗ୍ର ଭାବେ ଅଧା କରିବା ପାଇଁ ଡାହାଣକୁ ଶିଫ୍ଟ କରେ, ଏବଂ ଶୂନ୍ୟ ହୋଇଥିବା ଏଣ୍ଟ୍ରିଗୁଡ଼ିକୁ ହଟାଇଦିଏ
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: ତୁଳନାମୂଳକ ଯାଞ୍ଚ ପାଇଁ ସ୍କାଲାର୍ ରେଫରେନ୍ସ କାର୍ଯ୍ୟାନ୍ୱୟନର ସମଗ୍ର ହାଫ୍-ଲାଇଫ୍ କ୍ଷୟ
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: ଆକଳିତ ଫ୍ରିକ୍ୱେନ୍ସିର ଅବରୋହୀ କ୍ରମରେ ବ୍ୟବସ୍ଥିତ ହଟ୍ କି ସ୍ଲାଇସ୍ ଓ ଗଣନା ଫେରାଇ ଦିଏ
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: ପୂର୍ଣ୍ଣ ମିନିମମ୍ ହିପ୍‌ର ସର୍ବନିମ୍ନ ଗଣନା ଫେରାଇ ଦିଏ; ହିପ୍ ଅପୂର୍ଣ୍ଣ କିମ୍ବା ସୀମା ଶୂନ୍ୟ ହେଲେ ଶୂନ୍ୟ ଫେରାଇ ଦିଏ
+V_ubmReschXuWZVe1qKMBw `clear()`: ବକେଟ୍ ଟେବୁଲ୍, Top-K ଓ ର୍ୟାଣ୍ଡମ୍ ଉତ୍ସର ସ୍ଥିତିକୁ ଖାଲି କରେ
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: ବକେଟ୍ ଟେବୁଲ୍ ଓ Top-K ସ୍ଲଟ୍‌ଗୁଡ଼ିକର ସ୍ଥିର ବାଇଟ୍ କ୍ଷମତା ଫେରାଇ ଦିଏ; ସଂରକ୍ଷିତ ହଟ୍ କିଗୁଡ଼ିକର ପରିବର୍ତ୍ତନଶୀଳ-ଦୈର୍ଘ୍ୟ ବାଇଟ୍ ବିଷୟବସ୍ତୁ ଏଥିରେ ଅନ୍ତର୍ଭୁକ୍ତ ନୁହେଁ
+@bench.md/pa/MjzpQxVGDH7RNJDsi2XOPQ
+hSPAURM6WzjoR7hZLeSyMA # ਪ੍ਰਦਰਸ਼ਨ ਮੁਲਾਂਕਣ
+e_1dsQEp9exnUdqLSAN-EA ਮੁਲਾਂਕਣ ਵਾਤਾਵਰਣ Apple M2 Max ਹੈ, `bench` ਕੌਨਫਿਗ ਫਾਈਲ (ਪੂਰੇ ਲਿੰਕਿੰਗ 'ਤੇ ਅਨੁਕੂਲਿਤ) ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਵਾਸਤਵਿਕ ਟੈਸਟ ਕੀਤਾ ਗਿਆ, ਸਾਰੇ ਪਾਥਾਂ ਦੇ ਫਿੰਗਰਪ੍ਰਿੰਟ ਨਿਰਧਾਰਤ ਨਤੀਜਿਆਂ ਨਾਲ ਮੇਲ ਖਾਂਦੇ ਹਨ।
+PYYh2E6a_hb0KtIxyuxGyA `record_hash`: 8.24 ns/op, p99 9.58 ns, ਥਰੋਪੁੱਟ 121.35 M op/s
+DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`: 4.70 ns/op, p99 4.77 ns, ਥਰੋਪੁੱਟ 212.62 M op/s
+5rvtTBzHCUJTo0FnxRBMxw `estimate_batch`: 2.47 ns/op, p99 2.60 ns, ਥਰੋਪੁੱਟ 404.99 M op/s
+n0Aml40LFP6EkSmNnh1OdQ `decay_all` ਵੈਕਟਰ ਪਾਥ: 0.05 ns/slot, ਥਰੋਪੁੱਟ 19786.60 M op/s
+KedxQtPCj_Mssv9r7zbA3g `decay_all` ਸਕੇਲਰ ਪਾਥ: 0.05 ns/slot, ਥਰੋਪੁੱਟ 20125.91 M op/s (ਕੰਪਾਇਲਰ ਦੁਆਰਾ ਆਪਣੇ ਆਪ ਵੈਕਟਰਾਈਜ਼ੇਸ਼ਨ, ਦੋਵੇਂ L1 ਕੈਸ਼ ਬੈਂਡਵਿਡਥ ਦੁਆਰਾ ਸੀਮਿਤ ਹਨ)
+bC5wZNTdybfRtFZaISIppA ਸਥਿਰ ਮੈਮੋਰੀ ਵਰਤੋਂ: 34816 B
+@README.md/sq/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw Gjurmues i përhershëm në memorie për çelësat e nxehtë, i orientuar për mjediset `no_std`, që implementon algoritmin e zbehjes eksponenciale HeavyKeeper.
+Ef9-0XmFtgBJn229DH99Mw Ruajnë gjurmët dhe numërimet në një tabelë SoA me kovë me madhësi fikse; bashkë me një grumbull minimal me kufi, ruajnë Top-K-në, ndërsa shkrimet e çelësave të ftohtë bëhen me alokim zero në grumbull.
+qbuDbHndIx7s5FmWlhoFaA Mbështet përshpejtimin e zbehjes dhe vlerësimit në grupe përmes [fearless_simd](https://crates.io/crates/fearless_simd); llogaritja e hekshej përdor [ihash](https://crates.io/crates/ihash).
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Karakteristikat
+124f-9z7Wz-hRfnVGx4cyA Përdorim fikse i memories: tabela e kovave i ruan `fp_li` dhe `count_li` veçmas; kapaciteti i tabelës dhe vendet e Top-K-së përcaktohen gjatë krijimit
+3O_iMJ86Ov4IsP7SiV91tQ Zbehje eksponenciale: gjatë kompilimit llogaritet me tabelë pikë fikse probabiliteti i zbehjes; përdor burim deterministik të integruar pseudo-rastësor `xorshift64*` dhe, gjatë ekzekutimit, nuk përdor operacione me pikë lundruese
+y7imxlPzu-JiGE9uE6TJoA Zero alokime për çelësat e ftohtë: kopjet e baitëve të çelësave alokohen vetëm kur një çelës hyn ose zëvendëson një element në grumbullin minimal me kufi
+Mq-tHg0yE2YI1-taZmIUag Vektorizim i portueshëm: përmes `fearless_simd` kryen zbehje në grupe me gjysmëjetë dhe vlerësim në grupe të frekuencave; kur `std` është çaktivizuar, kthehet automatikisht te implementimi skalar
+3xkZ1VWd2lOTZxPHjOUiHg Zero kod i pasigurt: shkruar plotësisht me Rust të sigurt; parametrat në kufijtë e përjashtimeve kufizohen automatikisht dhe nuk shkaktojnë panik
+d43qQInY_dId-WEfcYtS-g # Shembull përdorimi
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Shfaq kapacitetin e tabelës fikse, pragun e grumbullit dhe vlerën e vlerësimit për një çelës
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Vlerëson në grup një bashkësi hekshej të parallogaritura
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Shfaq çelësat e nxehtë sipas numërimit, nga më i larti te më i ulëti
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Kryen gjysmëjetën e përgjithshme dhe i zbraz për ripërdorim
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Shpjegimi i ndërfaqes
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: krijon një gjurmues me kufirin e lartë Top-K, gjerësinë e kovës dhe numrin e rreshtave të përcaktuara; gjerësia dhe numri i rreshtave kufizohen automatikisht, ndërsa gjerësia rrumbullakoset lart drejt fuqisë së dytë
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: krijon një gjurmues me konfigurimin e paracaktuar të qëndrimit L1
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: llogarit hekshejn dhe regjistron një shfaqje të çelësit; kthen frekuencën e vlerësuar aktuale
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: regjistron shfaqjen e çelësit duke përdorur hekshejn e parallogaritur; e akseson grumbullin minimal vetëm kur çelësi mund të hyjë në Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: përditëson vetëm numërimin e tabelës së kovave, pa prekur grumbullin Top-K
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: kthen frekuencën e vlerësuar aktuale të çelësit
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: kthen frekuencën e vlerësuar duke përdorur hekshejn e parallogaritur
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: kryen vlerësim vektorial në grup të frekuencave të hekshejeve brenda intervalit të paraqetave të përbashkëta
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: Përdor `fearless_simd` për të zhvendosur numërimet e kubeve dhe numërimet Top-K drejt djathtas për t'i përgjysmuar ato, dhe për të hequr hyrjet që ridheshin në zero.
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: Gjysmëjeta totale e implementimit referues skalar, e përdorur për verifikim krahasues.
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: Kthen një feta me çelësa hotspot, të renditur zbritshëm sipas frekuencës së vlerësuar, së bashku me numërimet e tyre.
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: Kthen numërimin më të vogël të grumbullit minimal kur ai është i plotë; nëse grumbulli nuk është i plotë ose kufiri është zero, kthen zero.
+V_ubmReschXuWZVe1qKMBw `clear()`: E zbraz tabelën e kubeve, Top-K-në dhe gjendjen e burimit të rastësishëm.
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: Kthen kapacitetin e fiks në baitë të tabelës së kubeve dhe vendeve Top-K, pa përfshirë përmbajtjen me gjatësi të ndryshueshme në baitë të çelësave hotspot të rezervuar.
+@README.md/hy/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` միջավայրի համար նախատեսված մշտական հիշողության ջերմ բանալիների հետագծիչ, որը իրականացնում է HeavyKeeper-ի էքսպոնենցիալ մարման ալգորիթմը։
+Ef9-0XmFtgBJn229DH99Mw Փոփոխական չունեցող չափի SoA կաղապարային աղյուսակում պահվում են մատնագծերն ու հաշվարկները, Top-K-ը պահպանվում է սահմանափակված նվազագույն կույտի միջոցով, իսկ սառը բանալիների գրափու դեպքում կույտի հատկացում չկա։
+qbuDbHndIx7s5FmWlhoFaA Աջակցում է [fearless_simd](https://crates.io/crates/fearless_simd)-ի միջոցով զանգվածային մարման և զանգվածային գնահատման արագացմանը, իսկ հաշվարկների հաշվարկի համար օգտագործվում է [ihash](https://crates.io/crates/ihash)։
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Հատկություններ
+124f-9z7Wz-hRfnVGx4cyA Հիշողության հաստատուն զբաղվածություն. կաղապարային աղյուսակում `fp_li`-ն և `count_li`-ն պահվում են առանձին, իսկ աղյուսակի տարողունակությունն ու Top-K-ի տեղերը որոշվում են ստեղծման պահին
+3O_iMJ86Ov4IsP7SiV91tQ Էքսպոնենցիալ մարում. կոմպիլյացիայի ժամանակ հաստատուն կետով աղյուսակի միջոցով հաշվարկվում է մարման հավանականությունը, ներկառուցված է որոշակի `xorshift64*` կեղծ պատահականության աղբյուր, գործարկման ժամանակ լողացող կետի գործողություններ չեն կատարվում
+y7imxlPzu-JiGE9uE6TJoA Զրոյական հատկացում սառը բանալիների համար. բանալու բայթային պատճենը հատկացվում է միայն այն դեպքում, երբ բանալին մտնում է կամ փոխարինում սահմանափակված նվազագույն կույտում
+Mq-tHg0yE2YI1-taZmIUag Տեղափոխելի վեկտորացում. `fearless_simd`-ի միջոցով կատարվում է զանգվածային կիսամարում և զանգվածային հաճախականության գնահատում, իսկ `std`-ն անջատելիս ինքնաբերաբար անցնում է սկալյար իրականացման
+3xkZ1VWd2lOTZxPHjOUiHg Զրոյական անապահով կոդ. ամբողջությամբ գրված է անվտանգ Rust-ով, սահմանային անսովոր պարամետրերն ինքնաբերաբար սահմանափակվում են, պանիկ չի առաջանում
+d43qQInY_dId-WEfcYtS-g # Օգտագործման օրինակ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Դուրս բերել աղյուսակի հաստատուն տարողունակությունը, կույտի շեմը և մեկ բանալու գնահատված արժեքը
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Զանգվածային գնահատել նախապես հաշվարկված հաշվարկների խումբը
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Ըստ հաշվարկի արժեքի՝ վայելույթով դուրս բերել ջերմ բանալիները
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Կատարել ընդհանուր կիսամարում և մաքրել՝ վերօգտագործման համար
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Միջերեսի նկարագրություն
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`. ստեղծում է հետագծիչ՝ նշված Top-K-ի առավելագույն սահմանով, կաղապարային աղյուսակի լայնությամբ և տողերի քանակով. լայնությունն ու տողերի քանակը ինքնաբերաբար սահմանափակվում են, լայնությունը կլորացվում է դեպի վեր՝ դառնալով երկուսի աստիճան
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`. օգտագործելով L1-ի նստակացման լռելյայն կարգավորումը ստեղծում է հետագծիչ
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`. հաշվարկում է հաշվարկը և գրանցում բանալու մեկ հայտնվելը, վերադարձնում է հաճախականության ընթացիկ գնահատումը
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`. նախապես հաշվարկված հաշվարկի հիման վրա գրանցում է բանալու հայտնվելը, նվազագույն կույտին դիմում է միայն այն դեպքում, երբ բանալին կարող է մտնել Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`. թարմացնում է միայն կաղապարային աղյուսակի հաշվարկները, Top-K կույտին չի դիմում
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`. վերադարձնում է բանալու հաճախականության ընթացիկ գնահատումը
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`. նախապես հաշվարկված հաշվարկի հիման վրա վերադարձնում է հաճախականության գնահատումը
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`. վեկտորացված ձևով զանգվածային գնահատում է ընդհանուր նախածանցի տիրույթում գտնվող հաշվարկների հաճախականությունները
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`. `fearless_simd`-ի միջոցով կաղապարային աղյուսակի և Top-K-ի հաշվարկները զանգվածային կերպով տեղաշարժվում են մեկ դիրքով աջ՝ կիսելով դրանք, և հեռացվում են զրոյացված տարրերը
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`. ընդհանուր կիսամարման սկալյար հղման իրականացում, նախատեսված համեմատական ստուգման համար
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`. վերադարձնում է ջերմ բանալիների հատվածը և դրանց հաշվարկները՝ դասավորված գնահատված հաճախականության վայելույթով
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`. վերադարձնում է լրացված նվազագույն կույտի նվազագույն հաշվարկը, իսկ եթե կույտը լրացված չէ կամ առավելագույն սահմանը զրո է՝ վերադարձնում է զրո
+V_ubmReschXuWZVe1qKMBw `clear()`. մաքրում է կաղապարային աղյուսակը, Top-K-ն ու պատահականության աղբյուրի վիճակը
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`. վերադարձնում է կաղապարային աղյուսակի և Top-K տեղերի հաստատուն բայթային տարողունակությունը՝ չներառելով արդեն պահպանված ջերմ բանալիների փոփոխական երկարությամբ բայթային բովանդակությունը
+@bench.md/as/MjzpQxVGDH7RNJDsi2XOPQ
+hSPAURM6WzjoR7hZLeSyMA # কাৰ্যক্ষমতা পৰীক্ষা
+e_1dsQEp9exnUdqLSAN-EA মূল্যায়ন পৰিৱেশ Apple M2 Max; `bench` কনফিগাৰেচন ফাইল ব্যৱহাৰ কৰি (সম্পূৰ্ণ লিংকিং সক্ৰিয় কৰিলে অপ্টিমাইজ কৰি) বাস্তৱ পৰীক্ষা কৰা হৈছে, সকলো পাথৰত নিৰ্ধাৰিত ফলাফলৰ ছাপ পৰীক্ষাত একে ফলাফল পোৱা গৈছে।
+PYYh2E6a_hb0KtIxyuxGyA `record_hash`: 8.24 ns/op, p99 9.58 ns, থ্ৰুপুট 121.35 M op/s
+DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`: 4.70 ns/op, p99 4.77 ns, থ্ৰুপুট 212.62 M op/s
+5rvtTBzHCUJTo0FnxRBMxw `estimate_batch`: 2.47 ns/op, p99 2.60 ns, থ্ৰুপুট 404.99 M op/s
+n0Aml40LFP6EkSmNnh1OdQ `decay_all` ভেক্টৰ পথ: 0.05 ns/slot, থ্ৰুপুট 19786.60 M op/s
+KedxQtPCj_Mssv9r7zbA3g `decay_all` স্কেলাৰ পথ: 0.05 ns/slot, থ্ৰুপুট 20125.91 M op/s (কম্পাইলাৰে স্বয়ংক্ৰিয়ভাৱে ভেক্টৰাইজ কৰিছে, দুয়োটাই প্ৰথম স্তৰৰ ক'চৰ বেণ্ডউইথৰ দ্বাৰা সীমাবদ্ধ)
+bC5wZNTdybfRtFZaISIppA স্থিৰ মেমৰী ব্যৱহাৰ: 34816 B
+@bench.md/si/MjzpQxVGDH7RNJDsi2XOPQ
+hSPAURM6WzjoR7hZLeSyMA # කාර්යසාධන ඇගයීම
+e_1dsQEp9exnUdqLSAN-EA මිලාපරීක්ෂණ පරිසරය Apple M2 Max වන අතර, `bench` වින්යාස ගොනුව (සම්පූර්ණ සබැඳිකරණය සක්‍රිය කළ විට ප්‍රශස්තිකරණය කළ) භාවිතයෙන් සිදු කළ සැබෑ පරීක්ෂණවලදී, සියලුම මාර්ග නියතිත ප්‍රතිඵල පරීක්ෂණයෙන් ෆිංගර්ප්‍රින්ට් සරු බව තහවුරු විය.
+PYYh2E6a_hb0KtIxyuxGyA `record_hash`：8.24 ns/op, p99 9.58 ns, ප්‍රවාහ අනුපාතය 121.35 M op/s
+DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`：4.70 ns/op, p99 4.77 ns, ප්‍රවාහ අනුපාතය 212.62 M op/s
+5rvtTBzHCUJTo0FnxRBMxw `estimate_batch`：2.47 ns/op, p99 2.60 ns, ප්‍රවාහ අනුපාතය 404.99 M op/s
+n0Aml40LFP6EkSmNnh1OdQ `decay_all` වෙක්ටර් මාර්ගය: 0.05 ns/slot, ප්‍රවාහ අනුපාතය 19786.60 M op/s
+KedxQtPCj_Mssv9r7zbA3g `decay_all` ස්කේලර් මාර්ගය: 0.05 ns/slot, ප්‍රවාහ අනුපාතය 20125.91 M op/s (කම්පයිලරය ස්වයංක්‍රීයව වෙක්ටරීකරණය කරයි; දෙකම පළමු මට්ටමේ කැෂ් පළලෙන් සීමා වේ)
+bC5wZNTdybfRtFZaISIppA ස්ථිර මතක භාවිතය: 34816 B
+@README.md/ku/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw Şopandera mifteyên germ ên bîra herdemî ji bo jîngeha `no_std`, ku algorîtmaya kêmkirina eksponansiyel a HeavyKeeper pêk tîne.
+Ef9-0XmFtgBJn229DH99Mw Fingerprint û hejmaran di tabloya kovanan a SoA ya bi mezinahiya sabît de diparêze; bi komê herî biçûk ê bi sînor Top-K diparêze, nivîsandina mifteyên sar veqetandina komê ya sifir pêk tîne.
+qbuDbHndIx7s5FmWlhoFaA Bi [fearless_simd](https://crates.io/crates/fearless_simd) pêşxistina kêmkirina komî û texmînkirina komî piştgirî dike; hesabkirina hashê [ihash](https://crates.io/crates/ihash) bikar tîne.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Taybetmendî
+124f-9z7Wz-hRfnVGx4cyA Xerckirina bîrê ya sabît: tabloya kovanan `fp_li` û `count_li` bi awayekî veqetandî dihêle; kapasîteya tabloyê û cihên Top-K di dema afirandinê de tên diyarkirin
+3O_iMJ86Ov4IsP7SiV91tQ Kêmkirina eksponansiyel: di dema derbirînê de bi tabloya xal-sabît îhtîmala kêmkirinê tê hesabkirin; çavkaniya tesadufî ya diyarkirî ya `xorshift64*` di hundir de heye; di dema xebitandinê de hesabkirina bi xal-veqetandî nabe
+y7imxlPzu-JiGE9uE6TJoA Veqetandina sifir ji bo mifteyên sar: tenê dema mifteyek bikeve komê herî biçûk ê bi sînor an cihê wê biguherîne, kopiyek ji byteên mifteyê tê veqetandin
+Mq-tHg0yE2YI1-taZmIUag Vectorîzasyona portabil: bi `fearless_simd` kêmkirina nîv-jiyanê ya komî û texmînkirina frekansê ya komî pêk tîne; dema `std` tê girtin, bi awayekî xweber vedigere pêkanîna skaler
+3xkZ1VWd2lOTZxPHjOUiHg Sifir koda neewle: bi Rusta bi tevahî ewle hatiye nivîsandin; parametrên derveyî sînoran xweber tên sînordarkirin; panîk nayê kirin
+d43qQInY_dId-WEfcYtS-g # Nîşandana bikaranînê
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Kapasîteya sabît a tabloyê, sînorê komê û nirxa texmînî ya mifteyekê derxe
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Komek hashên pêş-hesabkirî bi komî texmîn bike
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Mifteyên germ li gorî hejmaran bi rêza daketî derxe
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Nîv-jiyana giştî pêk bîne, paşê vala bike ji bo bikaranîna ji nû ve
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Şîroveya navgînên API-yê
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`：Nûnerê bi sînorê jorînê Top-K-a diyarkirî, firehiya baldanê û hejmara rêzan diafirîne; firehî û hejmara rêzan bi xweber tên sînordarkirin, firehî jî bi jor ve tê nêzîkkirin heta hêza duyan
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`：Nûnerê bi konfigûrasyona xebitandina L1-a standard diafirîne
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`：Hashê hesab dike û carekê xuyabûna mifteyê tomar dike, frekansa texmînkirî ya niha vedigere
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`：Bi hashê pêş-hisabkirî xuyabûna mifteyê tomar dike; tenê dema ku dibe keveke Top-K-ê, gava herî biçûk tê têkiliyê
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`：Tenê jimartinên tabloya baldanê nû dike, Top-K-ê destnaxwe
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`：Frekansa texmînkirî ya niha ya mifteyê vedigere
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`：Li gorî hashê pêş-hisabkirî frekansa texmînkirî vedigere
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`：Bi awayê vektorî, frekansên hashan di qada pêşgirên hevpar de bi komî texmîn dike
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`：Bi `fearless_simd` jimartinên baldanê û Top-K-ê bi giştî nîv dike, û berhevokên bûyî sifir jî derdixe
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`：Pêkanîna referansê ya skaler ji bo nîv-temenê giştî, ji bo berawirdkirin û piştrastkirinê
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`：Parçeya mifteyên germ û jimartinên wan vedigere ku li gorî frekansa texmînkirî bi rêza daketî hatine rêzkirin
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`：Kêmasî jimartinê ya gava herî biçûk a tijî vedigere; heke tijî nebe an sînorê jorîn sifir be, sifir vedigere
+V_ubmReschXuWZVe1qKMBw `clear()`：Tabloya baldanê, Top-K-ê û rewşa çavkaniya tesadufî vala dike
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`：Mîqdarê sabît ê bajaranê tabloya baldanê û cihên Top-K-ê vedigere; bajaranê dirêjahiya guhêrbar a mifteyên germ ên veqetandî nîne
+@README.md/bn/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` পরিবেশের জন্য স্থায়ী-মেমোরি হট-কী ট্র্যাকার, যেখানে HeavyKeeper সূচকীয় ক্ষয় অ্যালগরিদম বাস্তবায়ন করা হয়েছে।
+Ef9-0XmFtgBJn229DH99Mw স্থির-আকারের SoA বাকেট টেবিলে ফিঙ্গারপ্রিন্ট ও গণনা সংরক্ষণ করা হয়; সীমাবদ্ধ ন্যূনতম-হিপের মাধ্যমে Top-K বজায় রাখা হয় এবং শীতল কী লেখার সময় শূন্য হিপ-অ্যালোকেশন থাকে।
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd)-এর মাধ্যমে ব্যাচ ক্ষয় ও ব্যাচ আনুমানিক গণনা ত্বরান্বিত করার সুবিধা রয়েছে; হ্যাশ গণনায় [ihash](https://crates.io/crates/ihash) ব্যবহৃত হয়।
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # বৈশিষ্ট্য
+124f-9z7Wz-hRfnVGx4cyA স্থির মেমোরি ব্যবহার: বাকেট টেবিলে `fp_li` ও `count_li` আলাদাভাবে সংরক্ষিত হয়; টেবিলের ধারণক্ষমতা ও Top-K স্লট সৃষ্টির সময়ই নির্ধারিত হয়
+3O_iMJ86Ov4IsP7SiV91tQ সূচকীয় ক্ষয়: কম্পাইল-সময়ে ফিক্সড-পয়েন্ট টেবিল-লুকআপ দিয়ে ক্ষয়ের সম্ভাবনা গণনা করা হয়; অন্তর্নির্মিত নির্ধারক `xorshift64*` স্যুডো-র‍্যান্ডম সোর্স ব্যবহৃত হয়; রানটাইমে কোনো ফ্লোটিং-পয়েন্ট গণনা নেই
+y7imxlPzu-JiGE9uE6TJoA শীতল কীর শূন্য অ্যালোকেশন: কীটি সীমাবদ্ধ ন্যূনতম-হিপে প্রবেশ করা বা প্রতিস্থাপন হলেই কেবল কী-বাইটের প্রতিলিপি অ্যালোকেট হয়
+Mq-tHg0yE2YI1-taZmIUag পোর্টেবল ভেক্টরাইজেশন: `fearless_simd`-এর মাধ্যমে ব্যাচভিত্তিক অর্ধ-আয়ুক্ষয় ও ব্যাচভিত্তিক ফ্রিকোয়েন্সি আনুমানিক গণনা করা হয়; `std` নিষ্ক্রিয় থাকলে স্বয়ংক্রিয়ভাবে স্কেলার বাস্তবায়নে ফিরে যায়
+3xkZ1VWd2lOTZxPHjOUiHg শূন্য অনিরাপদ কোড: সম্পূর্ণ নিরাপদ Rust-এ লেখা; সীমান্ত-প্যারামিটার স্বয়ংক্রিয়ভাবে ক্ল্যাম্প করা হয়; প্যানিক ট্রিগার হয় না
+d43qQInY_dId-WEfcYtS-g # ব্যবহারের উদাহরণ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // স্থির টেবিল-ধারণক্ষমতা, হিপ-থ্রেশহোল্ড ও একক কীর আনুমানিক মান প্রদর্শন করুন
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // পূর্ব-গণনাকৃত হ্যাশের একটি সেটের ব্যাচ আনুমানিক গণনা করুন
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // গণনার মান অনুযায়ী অধিমুখী ক্রমে হট-কী প্রদর্শন করুন
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // সামগ্রিক অর্ধ-আয়ুক্ষয় করে পরিষ্কার করে পুনর্ব্যবহার করুন
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ইন্টারফেস বিবরণ
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: নির্দিষ্ট Top-K সীমা, বাকেট-প্রস্থ ও সারি সংখ্যাসহ ট্র্যাকার তৈরি করে; প্রস্থ ও সারি স্বয়ংক্রিয়ভাবে ক্ল্যাম্প করা হয়, প্রস্থকে উপরমুখীভাবে ২-এর ঘাতে পূর্ণাঙ্ক করা হয়
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: ডিফল্ট L1 রেসিডেন্সি কনফিগ ব্যবহার করে ট্র্যাকার তৈরি করে
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: হ্যাশ গণনা করে কীটির একটি উপস্থিতি
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: পূর্ব-গণনা করা হ্যাশ ব্যবহার করে কী-এর উপস্থিতি নথিভুক্ত করে; শুধুমাত্র Top-K-তে প্রবেশের সম্ভাবনা থাকলেই ন্যূনতম-হিপে প্রবেশ করে
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: শুধুমাত্র বকেট-টেবিলের গণনা হালনাগাদ করে, Top-K হিপে কোনো পরিবর্তন করে না
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: কী-এর বর্তমান আনুমানিক তواتর ফিরিয়ে দেয়
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: পূর্ব-গণনা করা হ্যাশ অনুসারে আনুমানিক তواتর ফিরিয়ে দেয়
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: ভেক্টরকৃত ব্যাচ-ভিত্তিক পদ্ধতিতে সাধারণ পূর্বসূচি পরিসরে হ্যাশের তواتর আনুমানিক গণনা করে
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: `fearless_simd` ব্যবহার করে বকেট গণনা ও Top-K গণনাকে সামগ্রিকভাবে ডান দিকে সরিয়ে অর্ধেক করে দেয়, এবং শূন্যে পরিণত হওয়া এন্ট্রি অপসারণ করে
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: স্কেলার রেফারেন্স বাস্তবায়নের সামগ্রিক অর্ধ-ক্ষয়, তুলনামূলক যাচাইয়ের উদ্দেশ্যে ব্যবহৃত
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: আনুমানিক তواتর ক্রমহ্রাসমান ক্রমে সাজানো গরম-স্পট কীর স্লাইস ও গণনা ফিরিয়ে দেয়
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: সম্পূর্ণ ন্যূনতম-হিপের ন্যূনতম গণনা ফিরিয়ে দেয়; অসম্পূর্ণ অথবা সীমা শূন্য হলে শূন্য ফিরিয়ে দেয়
+V_ubmReschXuWZVe1qKMBw `clear()`: বকেট-টেবিল, Top-K ও র‍্যান্ডম উৎসের অবস্থা পরিষ্কার করে
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: বকেট-টেবিল ও Top-K স্লটের স্থির বাইট ধারণক্ষমতা ফিরিয়ে দেয়, সংরক্ষিত গরম-স্পট কীর পরিবর্তনশীল-দৈর্ঘ্যের বাইট বিষয়বস্তু অন্তর্ভুক্ত নয়
+@README.md/my/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` ပတ်ဝန်းကျင်အတွက် မက်မိုရီအတွင်း အမြဲတည်ရှိသော hot key tracker ဖြစ်ပြီး HeavyKeeper exponential decay algorithm ကို အကောင်အထည်ဖော်ထားသည်။
+Ef9-0XmFtgBJn229DH99Mw အရွယ်အစားသတ်မှတ်ထားသော SoA bucket table တွင် fingerprint နှင့် count ကို သိမ်းဆည်းပြီး bounded min-heap ဖြင့် Top-K ကို ထိန်းသိမ်းကာ cold key ရေးသွင်းချက်များအတွက် heap allocation သုညဖြစ်သည်။
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) မှတစ်ဆင့် batch decay နှင့် batch estimation များကို အရှိန်မြှင့်နိုင်ပြီး hash computation အတွက် [ihash](https://crates.io/crates/ihash) ကို အသုံးပြုသည်။
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # လက္ခဏာများ
+124f-9z7Wz-hRfnVGx4cyA မက်မိုရီသုံးစွဲမှုသတ်မှတ်ထားခြင်း: bucket table ကို `fp_li` နှင့် `count_li` အဖြစ် ခွဲခြားသိမ်းဆည်းထားပြီး table capacity နှင့် Top-K slots များကို ဖန်တီးချိန်တွင် သတ်မှတ်ထားသည်။
+3O_iMJ86Ov4IsP7SiV91tQ Exponential decay: compile-time fixed-point lookup table ဖြင့် decay probability ကို တွက်ချက်ပြီး deterministic `xorshift64*` PRNG ကို အတွင်းပိုင်းတွင် ထည့်သွင်းထားသဖြင့် runtime တွင် floating-point operation မရှိပေ။
+y7imxlPzu-JiGE9uE6TJoA Cold key allocation သုည: key သည် bounded min-heap ထဲသို့ ဝင်ရောက်သည့်အခါ သို့မဟုတ် အစားထိုးသည့်အခါသာ key byte copy ကို သတ်မှတ်သည်။
+Mq-tHg0yE2YI1-taZmIUag Portable vectorization: `fearless_simd` မှတစ်ဆင့် batch half-life decay နှင့် batch frequency estimation များကို ဆောင်ရွက်ပြီး `std` ကို ပိတ်ထားသည့်အခါ scalar implementation သို့ အလိုအလျောက် ပြန်လည်သွားသည်။
+3xkZ1VWd2lOTZxPHjOUiHg Unsafe code မည်သမျှမပါ: pure safe Rust ဖြင့် ရေးသားထားပြီး out-of-bounds parameter များကို အလိုအလျောက် clamp လုပ်ပြီး panic မဖြစ်ပေါ်စေပေ။
+d43qQInY_dId-WEfcYtS-g # အသုံးပြုမှုဥပမာ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Fixed table capacity, heap threshold နှင့် single-key estimate ကို ထုတ်ပြသည်။
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // ကြိုတင်တွက်ချက်ထားသော hash အစုတစ်ခုကို batch estimation လုပ်သည်။
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // count အရ ဆင်းသက်အစဉ်ဖြင့် hot key များကို ထုတ်ပြသည်။
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // အားလုံးကို half-life decay လုပ်ပြီး clear လုပ်ကာ ပြန်အသုံးပြုရန် နေရာဖွင့်သည်။
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # API ရှင်းလင်းချက်
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)` သတ်မှတ် Top-K limit၊ bucket width နှင့် depth ကိုသုံး၍ tracker တစ်ခုကို ဖန်တီးသည်။ width နှင့် depth ကို ကိုယ်တိုင် clamp လုပ်ပြီး၊ width ကို 2 ၏ power ဖြစ်အောင် အထက်မှတ်ဖြင့် ညှိသည်။
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)` default L1 resident setting ကိုသုံး၍ tracker ကို ဖန်တီးသည်။
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)` hash ကို တွက်ချက်ပြီး key မှာ တစ်ကြိမ် မှတ်တမ်းတင်ကာ၊ လက်ရှိ estimate ဖြစ်သော frequency ကို ပြန်ပေးသည်။
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)` တွက်ပြီးသော hash ကိုသုံး၍ key မှတ်တမ်းတင်သည်။ Top-K သို့ ဝင်နိုင်ခြေ ရှိမှသာ min-heap ကို access လုပ်သည်။
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)` bucket table ထဲရှိ count များကိုသာ update လုပ်ပြီး၊ Top-K heap ကို နှောင့်ရှောင်သည်။
+0iOSiW6J53sCbt121sp2xQ `estimate(key)` key ၏ လက်ရှိ estimate frequency ကို ပြန်ပေးသည်။
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)` တွက်ပြီးသော hash ကိုအခြေခံ၍ estimate frequency ကို ပြန်ပေးသည်။
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)` vectorized batch estimation ဖြင့် common prefix အပိုင်းအခြားအတွင်း hash frequency များကို တွက်ဆသည်။
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()` `fearless_simd` ကိုသုံး၍ bucket counts နှင့် Top-K counts အားလုံးကို right-shift လုပ်၍ နှစ်ပုံတစ်ပုံသို့ လျှော့ချပြီး၊ သုညဖြစ်သွားသော item များကို ဖယ်ရှားသည်။
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()` scalar reference implementation အဖြစ် overall halving ကို ပြုလုပ်ပြီး နှိုင်းယှဉ်စစ်ဆေးရန် သုံးသည်။
+suQ7wkQLwoDh6mWLP0QWNA `top_li()` estimate frequency အလိုက် descending စီ ရရှိသော hot key များ၏ slice နှင့် count များကို ပြန်ပေးသည်။
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()` ပြည့်ပြီးသော min-heap ၏ အနည်းဆုံး count ကို ပြန်ပေးသည်။ မပြည့်သေးပါက သို့မဟုတ် limit သုညဖြစ်ပါက သုည ပြန်ပေးသည်။
+V_ubmReschXuWZVe1qKMBw `clear()` bucket table၊ Top-K နှင့် random source state များအားလုံးကို ဖယ်ရှားသည်။
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()` bucket table နှင့် Top-K slot များ၏ fixed byte capacity ကို ပြန်ပေးသည်။ hot key များအတွက် reserve လုပ်ထားသော variable-length byte အကြောင်းအရာ မပါဝင်။
+@README.md/mn/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` орчинд зориулсан, тогтмол санах ойд ажилладаг халуун түлхүүр хяналтын систем бөгөөд HeavyKeeper-ийн экспоненциал бууралтын алгоритмыг хэрэгжүүлнэ.
+Ef9-0XmFtgBJn229DH99Mw Тогтмол хэмжээтэй SoA багцын хүснэгтээр хуулбар болон тоог хадгалж, хязгаарлагдмал хамгийн бага хурхтай хамтран Top-K-г хянах бөгөөд хүйтэн түлхүүр бичихэд хурхны хуваарилалтгүй.
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) ашиглан багцлан бууруулах болон багцлан үнэлэх үйлдлийг хурдасгах боломжтой; хеш тооцоололд [ihash](https://crates.io/crates/ihash)-ыг ашиглана.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Үзүүлэлтүүд
+124f-9z7Wz-hRfnVGx4cyA Тогтмол санах ойны хэрэглээ: багцын хүснэгтийг `fp_li` болон `count_li`-ээр тусгаарлан хадгална; хүснэгтийн багтаамж болон Top-K-ийн орон тоог үүсгэх үед тогтооно.
+3O_iMJ86Ov4IsP7SiV91tQ Экспоненциал бууралт: компиляцийн үед тогтмол цэгийн хүснэгтээр бууралтын магадлалыг тооцоолно; дотоодод детерминист `xorshift64*` хуурамч саналын эх үүсвэртэй бөгөөд ажиллах үед хөвөгч цэгтэй тооцоолол хийхгүй.
+y7imxlPzu-JiGE9uE6TJoA Хүйтэн түлхүүрийн тэг хуваарилалт: түлхүүр хязгаарлагдмал хамгийн бага хурханд орох эсвэл түүнийг орлуулах үед л түлхүүрийн байтын хуулбарыг хуваарилна.
+Mq-tHg0yE2YI1-taZmIUag Зөөврийн векторчлол: `fearless_simd`-аар багцлан хагас наст бууралт болон багцлан давтамж үнэлэх үйлдлийг гүйцэтгэнэ; `std`-ийг унтраахад автоматаар скаляр хэрэгжилт рүү шилжинэ.
+3xkZ1VWd2lOTZxPHjOUiHg Аюулгүй бус кодгүй: цэвэр аюулгүй Rust-аар бичсэн;
+d43qQInY_dId-WEfcYtS-g # Хэрэглээний жишээ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Тогтмол хүснэгтийн багтаамж, дамжны босго, нэг түлхүүрийн үнэлгээний утгыг гаргах
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Урьдчилан тооцоолсон хэшийн багцыг олноор үнэлэх
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Тооллын утгаар буурах дарааллаар идэвхтэй түлхүүрүүдийг гаргах
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Бүхэлдээ хагаслаж цэвэрлээд дахин ашиглах
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Интерфейсийн тайлбар
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: Top-K-ийн дээд хязгаар, багцын өргөн, мөрний тоог тодорхойлсон хянагч үүсгэнэ; өргөн болон мөрний тоог автоматаар хязгаарлаж, өргөнийг дээшлүүлэн 2-ийн зэрэг болгоно
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: L1-ийн суурь тохиргоог ашиглан хянагч үүсгэнэ
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: Хэшийг тооцоолж түлхүүрийн нэг удаа гарсныг бүртгэнэ, одоогийн үнэлгээтэй давтамжийг буцаана
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: Урьдчилан тооцоолсон хэшийг ашиглан түлхүүрийн гаралтыг бүртгэнэ, зөвхөн Top-K-д орох боломжтой үед хамгийн бага дамжид хандах болно
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: Зөвхөн багцын хүснэгтийн тооллыг шинэчилнэ, Top-K-ийн дамжийг хөндөхгүй
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: Түлхүүрийн одоогийн үнэлгээтэй давтамжийг буцаана
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: Урьдчилан тооцоолсон хэшийн хувьд үнэлгээтэй давтамжийг буцаана
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: Нийтлэг урд дэвсгэрийн хүрээнд орших хэшийн давтамжийг векторчилж олноор үнэлнэ
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: `fearless_simd`-ийг ашиглан багцын тооллоо болон Top-K-ийн тооллыг бүхэлдээ баруун тийш шилжүүлэн хооронд нь тасалж, тэг болсон элементүүдийг арилгана
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: Скаляр лавлагаа хэрэгжүүлэлтийн бүхэлдээ хагасжилт, харьцуулан шалгахад зориулагдсан
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: Үнэлгээтэй давтамжаар буурах дарааллаар эрэмбэлсэн идэвхтэй түлхүүрүүдийн хэсэг болон тооллыг буцаана
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: Дүүрсэн хамгийн бага дамжны хамгийн бага тооллыг буцаана; дүүрээгүй эсвэл дээд хязгаар нь тэг бол тэгийг буцаана
+V_ubmReschXuWZVe1qKMBw `clear()`: Багцын хүснэгт, Top-K болон санамсаргүй эх үүсвэрийн төлөвийг цэвэрлэнэ
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: Багцын хүснэгт болон Top-K-ийн сувагт шаардлагатай тогтмол байтын багтаамжийг буцаана; хадгалсан идэвхтэй түлхүүрүүдийн хувьсах урттай байтын агуулгыг багтаахгүй
+@bench.md/km/MjzpQxVGDH7RNJDsi2XOPQ
+hSPAURM6WzjoR7hZLeSyMA # ការវាយតម្លៃប្រសិទ្ធភាព
+e_1dsQEp9exnUdqLSAN-EA បរិយាកាសវាយតម្លៃគឺ Apple M2 Max ប្រើកំណត់ `bench` (ការបង្កើនប្រសិទ្ធភាពពេលបើកការតភ្ជាប់ពេញលេញ) ធ្វើតេស្តជាក់ស្តែង ផ្លូវទាំងអស់បានឆ្លងកាត់ការផ្ទៀងផ្ទាត់លទ្ធផលដែលអាចកំណត់បានដោយ fingerprint ដូចគ្នា។
+PYYh2E6a_hb0KtIxyuxGyA `record_hash`：8.24 ns/op，p99 9.58 ns，បរិមាណ 121.35 M op/s
+DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`：4.70 ns/op，p99 4.77 ns，បរិមាណ 212.62 M op/s
+5rvtTBzHCUJTo0FnxRBMxw `estimate_batch`：2.47 ns/op，p99 2.60 ns，បរិមាណ 404.99 M op/s
+n0Aml40LFP6EkSmNnh1OdQ `decay_all` ផ្លូវវ៉ិចទ័រ៖ 0.05 ns/slot បរិមាណធ្វើការ 19786.60 M op/s
+KedxQtPCj_Mssv9r7zbA3g `decay_all` ផ្លូវស្កាលែរ៖ 0.05 ns/slot បរិមាណធ្វើការ 20125.91 M op/s (កម្មវិធីបកប្រែធ្វើវ៉ិចទ័រដោយស្វ័យប្រវត្តិ ទាំងពីរត្រូវបានកំណត់ដោយទទឹងកាស្សេកម្រិតទី១)
+bC5wZNTdybfRtFZaISIppA ទំហំអង្គចងចាំថេរ៖ 34816 B
+@README.md/th/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw เครื่องติดตามคีย์ร้อนในหน่วยความจำถาวรสำหรับสภาพแวดล้อม `no_std` โดยใช้อัลกอริทึมการสลายตัวเชิงเอกซ์โพเนนเชียลของ HeavyKeeper
+Ef9-0XmFtgBJn229DH99Mw ใช้ตารางถัง SoA ขนาดคงที่จัดเก็บ fingerprint และค่า count พร้อม bounded min-heap สำหรับรักษา Top-K ทำให้คีย์เย็นเขียนข้อมูลได้โดยไม่เกิด heap allocation
+qbuDbHndIx7s5FmWlhoFaA รองรับการเร่งความเร็ว batch decay และ batch estimation ผ่าน [fearless_simd](https://crates.io/crates/fearless_simd) โดยคำนวณแฮชใช้ [ihash](https://crates.io/crates/ihash)
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # คุณสมบัติ
+124f-9z7Wz-hRfnVGx4cyA พื้นที่หน่วยความจำคงที่: ตารางถังจัดเก็บแยกตาม `fp_li` และ `count_li` ความจุของตารางและช่อง Top-K ถูกกำหนดเมื่อสร้าง
+3O_iMJ86Ov4IsP7SiV91tQ การสลายตัวเชิงเอกซ์โพเนนเชียล: คำนวณความน่าจะเป็นการสลายด้วยตาราง lookup แบบ fixed-point ที่ compile-time มีแหล่งสุ่มเทียมแบบ deterministic `xorshift64*` ในตัว โดยไม่มี floating-point operation ขณะ runtime
+y7imxlPzu-JiGE9uE6TJoA คีย์เย็น allocation ศูนย์: แบ่ง byte copy ของคีย์เฉพาะเมื่อคีย์เข้าหรือแทนที่ใน bounded min-heap
+Mq-tHg0yE2YI1-taZmIUag การเวกเตอร์ไลซ์ที่พอร์เตเบิล: ดำเนิน batch half-life decay และ batch frequency estimation ผ่าน `fearless_simd` และจะ fallback ไปยัง scalar implementation อัตโนมัติเมื่อปิด `std`
+3xkZ1VWd2lOTZxPHjOUiHg ไม่ใช้ unsafe code: เขียนด้วย safe Rust ล้วน พารามิเตอร์ที่เกินขอบเขตจะถูก clamp อัตโนมัติ ไม่เกิด panic
+d43qQInY_dId-WEfcYtS-g # ตัวอย่างการใช้งาน
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // แสดงค่าความจุตารางคงที่ เกณฑ์ของ heap และค่าประมาณสำหรับคีย์เดียว
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // ประมาณค่าความถี่แบบ batch สำหรับชุด hash ที่คำนวณไว้ล่วงหน้า
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // แสดงคีย์ร้อนเรียงตามค่า count จากมากไปน้อย
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // ดำเนิน half-life decay ทั้งหมดแล้วล้างให้พร้อมใช้ใหม่
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # คำอธิบาย API
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: สร้าง tracker พร้อมกำหนดขีดจำกัด Top-K ความกว้างถัง และจำนวนแถว; ความกว้างและจำนวนแถวจะถูก clamp อัตโนมัติ โดยความกว้างจะ roundup เป็นกำลังสอง
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: สร้าง tracker ด้วยค่ากำหนด default L1 residency
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: คำนวณ hash และบันทึกการปรากฏของคีย์หนึ่งครั้ง โดยคืนค่าความถี่ประมาณปัจจุบัน
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: ใช้ hash ที่คำนวณไว้ล่วงหน้างบันทึกการปรากฏของคีย์ โดยเข้าถึง min-heap เฉพาะเมื่ออาจเข้า Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: อัปเดตเฉพาะค่า count ในตารางถัง โดยไม่แตะต้อง Top-K heap
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: คืนค่าความถี่ประมาณปัจจุบันของคีย์
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: คืนค่าความถี่ประมาณจาก hash ที่คำนวณไว้ล่วงหน้า
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: คำนวณความถี่ batch แบบเวกเตอร์ไลซ์สำหรับ hash ในช่วง common prefix
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: ใช้ `fearless_simd` เพื่อ shift-right ลดค่า count ในตารางถังและ Top-K ทั้งหมดลงครึ่ง แล้วลบ entries ที่เป็นศูนย์
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: half-life แบบ scalar reference implementation สำหรับตรวจสอบเทียบ
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: คืนค่า slice ของคีย์ร้อนเรียงตามความถี่ประมาณจากมากไปน้อยพร้อมค่า count
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: คืนค่า count ต่ำสุดของ min-heap เมื่อ heap เต็ม ถ้ายังไม่เต็มหรือขีดจำกัดเป็นศูนย์ให้คืนค่าศูนย์
+V_ubmReschXuWZVe1qKMBw `clear()`: ล้างตารางถัง Top-K และสถานะของแหล่งสุ่มเทียม
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: คืนค่าความจุไบต์คงที่ของตารางถังและช่อง Top-K โดยไม่รวมเนื้อหาไบต์ความยาวผันแปรของคีย์ร้อนที่จัดเก็บไว้
+@README.md/et/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std`-keskkonna jaoks mõeldud püsiva mälu soojakontide võtmeseirur, mis rakendab HeavyKeeperi eksponentsiaalse lagunemise algoritmi.
+Ef9-0XmFtgBJn229DH99Mw Salvestab sõrmejäljed ja arvestid fikseeritud suurusega SoA-vahemiku tabelis ning haldab Top-K-d piiratud minimaalsel kuhjal; külmade võtmete kirjutamisel ei toimu kuhja eraldamist.
+qbuDbHndIx7s5FmWlhoFaA Toetab [fearless_simd](https://crates.io/crates/fearless_simd) kaudu partiihaaval lagunemise ja partiihaaval hindamise kiirendamist; hašiarvutuses kasutatakse [ihash](https://crates.io/crates/ihash).
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Omadused
+124f-9z7Wz-hRfnVGx4cyA Fikseeritud mälukasutus: vahemiku tabelis salvestatakse `fp_li` ja `count_li` eraldi; tabeli suurus ja Top-K pesad määratakse loomise ajal
+3O_iMJ86Ov4IsP7SiV91tQ Eksponentsiaalne lagunemine: kompilatsiooni ajal arvutatakse lagunemistõenäosus fikseeritud koma tabeli abil; sisaldab deterministlikku `xorshift64*` pseudajuhtmeallikat; käitamisel ei kasuta ujukomaarvutust
+y7imxlPzu-JiGE9uE6TJoA Külmade võtmete null-eraldus: võtme baitide koopia eraldatakse ainult siis, kui võti siseneb või asendab piiratud minimaalsel kuhjal
+Mq-tHg0yE2YI1-taZmIUag Portatiivne vektoriseerimine: `fearless_simd` abil täidetakse partiihaaval poolest lagunemist ja partiihaaval sageduse hindamist; `std` väljalülitamisel lülitatakse automaatselt ümber skalaarsele implementatsioonile
+3xkZ1VWd2lOTZxPHjOUiHg Null ohutut koodi: kirjutatud puhtalt ohutust Rusti; piirparameetrid piirduvad automaatselt, paanikat ei käivitata
+d43qQInY_dId-WEfcYtS-g # Kasutusnäide
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Väljastab fikseeritud tabeli suuruse, kuhja läve ja ühe võtme hinnangulise väärtuse
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Hindab partiihaaval eelarvutatud hašide hulka
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Väljastab soojakontid arvestite järgi kahanevas järjekorras
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Teostab üldise poolest lagunemise ja tühjendab struktuuri taaskasutamiseks
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Liidesed
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: loob seiruri määratud Top-K ülempiiri, vahemiku laiuse ja ridade arvuga; laius ja ridade arv piirduvad automaatselt ning laius ümardatakse üles kahe astmeks
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: loob seiruri vaikimisi L1 püsivas seadistuses
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: arvutab haši ja registreerib võtme esinemise; tagastab praeguse hinnangulise sageduse
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: registreerib võtme esinemise eelarvutatud hašiga; pääseb minimaalsele kuhjale juurde ainult siis, kui võti võib siseneda Top-K-sse
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: uuendab ainult vahemiku tabeli arvestit, puudutab Top-K kuhja
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: tagastab võtme praeguse hinnangulise sageduse
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: tagastab hinnangulise sageduse eelarvutatud haši põhjal
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: vektoriseeritud partiihaaval hašisageduste hindamine ühiste eesliidete vahemikus
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: kasutab `fearless_simd`-i, et nihutada vahemiku ja Top-K arvestid tervikuna poole võrra paremale ning eemaldada nullistunud kirjed
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`：skalaarse viideimplementatsiooni üldine poolestusaeg, mida kasutatakse võrdlus- ja kontrolliks
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`：tagastab hinnangulise sageduse järgi kahanevas järjekorras järjestatud kuumade võtmete lõiku ja arvu
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`：tagastab täielikult täidetud minimaalse hunniku vähima arvu; kui hunnik pole täielik või ülempiir on null, tagastab nulli
+V_ubmReschXuWZVe1qKMBw `clear()`：tühjendab ämbrite tabeli, Top-K ja juhusliku allika oleku
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`：tagastab ämbrite tabeli ja Top-K pesade fikseeritud baitmahtu, välja arvatud juba reserveeritud kuumade võtmete muutliku pikkusega baitide sisu
+@README.md/kn/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` ಪರಿಸರಕ್ಕಾಗಿ ಸ್ಥಿರ ಮೆಮೊರಿಯಲ್ಲಿ ಹಾಟ್ ಕೀಗಳನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡುವ ಟ್ರ್ಯಾಕರ್, HeavyKeeper ನ ಘಾತೀಯ ಕ್ಷಯ ಅಲ್ಗಾರಿದಮ್ ಅನ್ನು ಅನುಷ್ಠಾನಗೊಳಿಸುತ್ತದೆ.
+Ef9-0XmFtgBJn229DH99Mw ಸ್ಥಿರ ಗಾತ್ರದ SoA ಬಕೆಟ್ ಟೇಬಲ್‌ನಲ್ಲಿ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್‌ಗಳು ಮತ್ತು ಎಣಿಕೆಗಳನ್ನು ಸಂಗ್ರಹಿಸಿ, ಮಿತಪರಿಮಿತ ಕನಿಷ್ಠ-ಹೀಪ್‌ನೊಂದಿಗೆ Top-K ಅನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ; ಶೀತ ಕೀಗಳ ಬರವಣಿಗೆಯಲ್ಲಿ ಹೀಪ್ ಅಲೋಕೇಷನ್ ಇರುವುದಿಲ್ಲ.
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) ಮೂಲಕ ಸಮೂಹ ಕ್ಷಯ ಮತ್ತು ಸಮೂಹ ಅಂದಾಜನ್ನು ವೇಗಗೊಳಿಸುವುದನ್ನು ಬೆಂಬಲಿಸುತ್ತದೆ; ಹ್ಯಾಶ್ ಲೆಕ್ಕಾಚಾರಕ್ಕೆ [ihash](https://crates.io/crates/ihash) ಅನ್ನು ಬಳಸುತ್ತದೆ.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # ವೈಶಿಷ್ಟ್ಯಗಳು
+124f-9z7Wz-hRfnVGx4cyA ಸ್ಥಿರ ಮೆಮೊರಿ ಬಳಕೆ: ಬಕೆಟ್ ಟೇಬಲ್‌ನಲ್ಲಿ `fp_li` ಮತ್ತು `count_li` ಅನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಸಂಗ್ರಹಿಸಲಾಗುತ್ತದೆ; ಟೇಬಲ್ ಸಾಮರ್ಥ್ಯ ಮತ್ತು Top-K ಸ್ಲಾಟ್‌ಗಳು ರಚನೆಯ ಸಮಯದಲ್ಲೇ ನಿರ್ಧರಿಸಲ್ಪಡುತ್ತವೆ
+3O_iMJ86Ov4IsP7SiV91tQ ಘಾತೀಯ ಕ್ಷಯ: ಕಂಪೈಲ್ ಸಮಯದಲ್ಲಿ ಸ್ಥಿರ-ಬಿಂದು ಟೇಬಲ್ ನೋಡಿ ಕ್ಷಯ ಸಂಭವನೀಯತೆಯನ್ನು ಲೆಕ್ಕಹಾಕಲಾಗುತ್ತದೆ; ಒಳನಿರ್ಮಿತ ನಿರ್ಣಾಯಕ `xorshift64*` ಸುಳಿವು-ಯಾದೃಚ್ಛಿಕ ಮೂಲವಿದ್ದು, ರನ್‌ಟೈಮ್‌ನಲ್ಲಿ ಫ್ಲೋಟಿಂಗ್-ಪಾಯಿಂಟ್ ಕಾರ್ಯಾಚರಣೆಗಳು ಇರುವುದಿಲ್ಲ
+y7imxlPzu-JiGE9uE6TJoA ಶೀತ ಕೀಗಳಿಗೆ ಶೂನ್ಯ ಅಲೋಕೇಷನ್: ಕೀ ಮಿತಪರಿಮಿತ ಕನಿಷ್ಠ-ಹೀಪ್‌ಗೆ ಪ್ರವೇಶಿಸಿದಾಗ ಅಥವಾ ಅದನ್ನು ಬದಲಾಯಿಸಿದಾಗ ಮಾತ್ರ ಕೀ ಬೈಟ್‌ಗಳ ಪ್ರತಿಯನ್ನು ಅಲೋಕೇಟ್ ಮಾಡಲಾಗುತ್ತದೆ
+Mq-tHg0yE2YI1-taZmIUag ಪೋರ್ಟಬಲ್ ವೆಕ್ಟರೈಸೇಷನ್: `fearless_simd` ಮೂಲಕ ಸಮೂಹ ಅರ್ಧಾಯುಷ್ಯ ಕ್ಷಯ ಮತ್ತು ಸಮೂಹ ಆವರ್ತನ ಅಂದಾಜನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ; `std` ನಿಷ್ಕ್ರಿಯವಾಗಿದ್ದಾಗ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸ್ಕೇಲರ್ ಅನುಷ್ಠಾನಕ್ಕೆ ಹಿಂದಿರುಗುತ್ತದೆ
+3xkZ1VWd2lOTZxPHjOUiHg ಶೂನ್ಯ ಅಸುರಕ್ಷಿತ ಕೋಡ್: ಸಂಪೂರ್ಣವಾಗಿ ಸುರಕ್ಷಿತ Rust ನಲ್ಲಿ ಬರೆಯಲಾಗಿದೆ; ಅಸಾಮಾನ್ಯ ಗಡಿ ಪ್ಯಾರಾಮೀಟರ್‌ಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮಿತಿಗೊಳಿಸುತ್ತದೆ ಮತ್ತು ಪ್ಯಾನಿಕ್‌ಗೆ ಕಾರಣವಾಗುವುದಿಲ್ಲ
+d43qQInY_dId-WEfcYtS-g # ಬಳಕೆ ಪ್ರದರ್ಶನ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // ಸ್ಥಿರ ಟೇಬಲ್ ಸಾಮರ್ಥ್ಯ, ಹೀಪ್ ಥ್ರೆಶೋಲ್ಡ್ ಮತ್ತು ಒಂದು ಕೀಯ ಅಂದಾಜು ಮೌಲ್ಯವನ್ನು ಪ್ರದರ್ಶಿಸುತ್ತದೆ
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // ಪೂರ್ವ-ಲೆಕ್ಕಹಾಕಿದ ಹ್ಯಾಶ್‌ಗಳ ಗುಂಪನ್ನು ಸಮೂಹವಾಗಿ ಅಂದಾಜಿಸುತ್ತದೆ
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // ಎಣಿಕೆ ಮೌಲ್ಯದ ಇಳಿಮುಖ ಕ್ರಮದಲ್ಲಿ ಹಾಟ್ ಕೀಗಳನ್ನು ಪ್ರದರ್ಶಿಸುತ್ತದೆ
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // ಸಂಪೂರ್ಣ ಅರ್ಧಾಯುಷ್ಯ ಕ್ಷಯ ನಡೆಸಿ, ಖಾಲಿಗೊಳಿಸಿ ಮರುಬಳಕೆ ಮಾಡುತ್ತದೆ
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ಇಂಟರ್‌ಫೇಸ್ ವಿವರಣೆ
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: ನಿರ್ದಿಷ್ಟ Top-K ಮಿತಿ, ಬಕೆಟ್ ಅಗಲ ಮತ್ತು ಸಾಲುಗಳ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಟ್ರ್ಯಾಕರ್ ಅನ್ನು ರಚಿಸುತ್ತದೆ; ಅಗಲ ಮತ್ತು ಸಾಲುಗಳ ಸಂಖ್ಯೆಯನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮಿತಿಗೊಳಿಸಲಾಗುತ್ತದೆ, ಅಗಲವನ್ನು ಮೇಲಕ್ಕೆ ಎರಡರ ಘಾತವಾಗಿ ಪೂರ್ಣಾಂಕಗೊಳಿಸಲಾಗುತ್ತದೆ
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: ಡೀಫಾಲ್ಟ್ L1 ರೆಸಿಡೆನ್ಸ್ ಕಾನ್ಫಿಗರೇಷನ್ ಬಳಸಿ ಟ್ರ್ಯಾಕರ್ ಅನ್ನು ರಚಿಸುತ್ತದೆ
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: ಹ್ಯಾಶ್ ಅನ್ನು ಲೆಕ್ಕಹಾಕಿ ಕೀಯ ಒಂದು ಪ್ರಕಟಣೆಯನ್ನು ದಾಖಲಿಸುತ್ತದೆ; ಪ್ರಸ್ತುತ ಅಂದಾಜು ಆವರ್ತನವನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತದೆ
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: ಪೂರ್ವ-ಲೆಕ್ಕಹಾಕಿದ ಹ್ಯಾಶ್ ಬಳಸಿ ಕೀಯ ಪ್ರಕಟಣೆಯನ್ನು ದಾಖಲಿಸುತ್ತದೆ; Top-K ಗೆ ಪ್ರವೇಶಿಸುವ ಸಾಧ್ಯತೆ ಇದ್ದಾಗ ಮಾತ್ರ ಕನಿಷ್ಠ-ಹೀಪ್ ಅನ್ನು ಪ್ರವೇಶಿಸುತ್ತದೆ
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: ಬಕೆಟ್ ಟೇಬಲ್‌ನ ಎಣಿಕೆಯನ್ನು ಮಾತ್ರ ನವೀಕರಿಸುತ್ತದೆ; Top-K ಹೀಪ್ ಅನ್ನು ಮುಟ್ಟುವುದಿಲ್ಲ
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: ಕೀಯ ಪ್ರಸ್ತುತ ಅಂದಾಜು ಆವರ್ತನವನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತದೆ
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: ಪೂರ್ವ-ಲೆಕ್ಕಹಾಕಿದ ಹ್ಯಾಶ್ ಆಧಾರಿತವಾಗಿ ಅಂದಾಜು ಆವರ್ತನವನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತದೆ
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: ಸಾಮಾನ್ಯ ಪೂರ್ವಪ್ರತಿಗಳ ವ್ಯಾಪ್ತಿಯಲ್ಲಿರುವ ಹ್ಯಾಶ್ ಆವರ್ತನಗಳನ್ನು ವೆಕ್ಟರೈಸ್ ಮಾಡಿ ಸಮೂಹವಾಗಿ ಅಂದಾಜಿಸುತ್ತದೆ
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: `fearless_simd` ಬಳಸಿ ಬಕೆಟ್ ಎಣಿಕೆಗಳು ಮತ್ತು Top-K ಎಣಿಕೆಗಳನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ಬಲಕ್ಕೆ ಸರಿಸಿ ಅರ್ಧಕ್ಕೆ ಇಳಿಸುತ್ತದೆ; ಶೂನ್ಯವಾದ ಎಂಟ್ರಿಗಳನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: ಹೋಲಿಕೆ ಮತ್ತು ಸತ್ಯಾಪನೆಗಾಗಿ ಸ್ಕೇಲರ್ ಉಲ್ಲೇಖ ಅನುಷ್ಠಾನದ ಸಂಪೂರ್ಣ ಅರ್ಧಾಯುಷ್ಯ ಕ್ಷಯ
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: ಅಂದಾಜು ಆವರ್ತನದ ಇಳಿಮುಖ ಕ್ರಮದಲ್ಲಿ ಹಾಟ್ ಕೀಗಳ ಸ್ಲೈಸ್ ಮತ್ತು ಅವುಗಳ ಎಣಿಕೆಗಳನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತದೆ
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: ಪೂರ್ಣಗೊಂಡ ಕನಿಷ್ಠ-ಹೀಪ್‌ನ ಕನಿಷ್ಠ ಎಣಿಕೆಯನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತದೆ; ಹೀಪ್ ಪೂರ್ಣವಾಗಿಲ್ಲದಿದ್ದರೆ ಅಥವಾ ಮಿತಿ ಶೂನ್ಯವಾಗಿದ್ದರೆ ಶೂನ್ಯವನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತದೆ
+V_ubmReschXuWZVe1qKMBw `clear()`: ಬಕೆಟ್ ಟೇಬಲ್, Top-K ಮತ್ತು ಯಾದೃಚ್ಛಿಕ ಮೂಲದ ಸ್ಥಿತಿಯನ್ನು ಖಾಲಿಗೊಳಿಸುತ್ತದೆ
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: ಬಕೆಟ್ ಟೇಬಲ್ ಮತ್ತು Top-K ಸ್ಲಾಟ್‌ಗಳ ಸ್ಥಿರ ಬೈಟ್ ಸಾಮರ್ಥ್ಯವನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತದೆ; ಈಗಾಗಲೇ ಮೀಸಲಿಡಲಾದ ಹಾಟ್ ಕೀಗಳ ಬದಲಾಗುವ ದೈರ್ಘ್ಯದ ಬೈಟ್‌ಗಳನ್ನು ಒಳಗೊಂಡಿರುವುದಿಲ್ಲ
+@README.md/el/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw Παρακολούθηση θεσμών υψηλής συχνότητας σε μόνιμη μνήμη για περιβάλλον `no_std`, υλοποιώντας τον αλγόριθμο εκθετικής απόσβεσης HeavyKeeper.
+Ef9-0XmFtgBJn229DH99Mw Αποθήκευση αποτυπωμάτων και μετρητών σε πίνακα δοχείων SoA σταθερού μεγέθους, συνδυασμένη με φραγμένο ελάχιστο σωρό για διαχείριση Top-K. Γραφή ψυχρών θεσμών χωρίς κατανομή μνήμης από σωρό.
+qbuDbHndIx7s5FmWlhoFaA Υποστήριξη επιτάχυνσης μαζικής απόσβεσης και μαζικής εκτίμησης μέσω [fearless_simd](https://crates.io/crates/fearless_simd), με υπολογισμό hash μέσω [ihash](https://crates.io/crates/ihash).
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Χαρακτηριστικά
+124f-9z7Wz-hRfnVGx4cyA Σταθερή κατανάλωση μνήμης: ο πίνακας δοχείων αποθηκεύει τα `fp_li` και τα `count_li` χωριστά, η χωρητικότητα του πίνακα και οι θέσεις Top-K ορίζονται κατά τη δημιουργία
+3O_iMJ86Ov4IsP7SiV91tQ Εκθετική απόσβεση: υπολογισμός πιθανότητας απόσβεσης μέσω σταθερού ακέραιου τύπου αναζήτησης πίνακα σε χρόνο μεταγλώττισης, ενσωματωμένη επιβεβαιωμένη πηγή ψευδοτυχαίου `xorshift64*`, χωρίς πράξεις μεταβλητού αριθμού κατά την εκτέλεση
+y7imxlPzu-JiGE9uE6TJoA Ψυχροί θεσμοί χωρίς κατανομή: κατανομή αντίγραφου byte θεσμού μόνο όταν ο θεσμός εισέρχεται ή αντικαθιστά στο φραγμένο ελάχιστο σωρό
+Mq-tHg0yE2YI1-taZmIUag Φορητή εκμετάλλευση SIMD: εκτέλεση μαζικής μισοαπόσβεσης και μαζικής εκτίμησης συχνότητας μέσω `fearless_simd`, αυτόματη επιστροφή σε scalar υλοποίηση όταν το `std` είναι απενεργοποιημένο
+3xkZ1VWd2lOTZxPHjOUiHg Μηδέν άσφαλτος κώδικας: καθαρός safe Rust, αυτόματος περιορισμός παραμετρών στα όρια, χωρίς προκλήσεις panic
+d43qQInY_dId-WEfcYtS-g # Παράδειγμα χρήσης
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Εκτύπωση σταθερής χωρητικότητας πίνακα, καθοριστικού ορίου σωρού και τιμής εκτίμησης μονού θεσμού
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Μαζική εκτίμηση μιας ομάδας προυπολογισμένων hash
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Εκτύπωση θεσμών υψηλής συχνότητας με φθίνουσα σειρά τιμών μετρητών
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Συνολική μισοαπόσβεση και καθαρισμός για επαναχρησιμοποίηση
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Περιγραφή διεπαφής
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: Δημιουργία παρακολούθησης με καθορισμένο όριο Top-K, πλάτος δοχείου και αριθμό γραμμών. Πλάτος και γραμμές περιορίζονται αυτόματα, το πλάτος στρογγυλοποιείται προς τα πάνω σε δύναμη του δύο
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: Δημιουργία παρακολούθησης με προεπιλεγμένη διαμόρφωση L1 μόνιμης μνήμης
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: Υπολογισμός hash και καταγραφή μιας εμφάνισης θεσμού, επιστροφή της τρέχουσας εκτιμώμενης συχνότητας
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: Καταγραφή εμφάνισης θεσμού με προυπολογισμένο hash, πρόσβαση στον ελάχιστο σωρό μόνο όταν υπάρχει πιθανότητα εισόδου στο Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: Μόνο ενημέρωση μετρητών πίνακα δοχείων, χωρίς πρόσβαση στον σωρό Top-K
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: Επιστροφή της τρέχουσας εκτιμώμενης συχνότητας του θεσμού
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: Επιστροφή εκτιμώμενης συχνότητας βάσει προυπολογισμένου hash
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: Vectorized μαζική εκτίμηση συχνοτήτων hash εντός κοινού προτύπου
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: Χρήση `fearless_simd` για συνολική δεξιά μετατόπιση (μείωση στο μισό) των μετρητών δοχείων και Top-K, με αφαίρεση στοιχείων που έγιναν μηδέν
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: Scalar αναφορά συνολικής μισοαπόσβεσης, χρήσιμη για επαλήθευση
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: Επιστροφή τομέα θεσμών υψηλής συχνότητας ταξινομημένων με φθίνουσα εκτιμώμενη συχνότητα, με τους αντίστοιχους μετρητές
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: Επιστροφή του ελάχιστου μετρητή του πλήρως γεμαμένου ελάχιστου σωρού. Επιστροφή μηδέν όταν ο σωρός δεν είναι πλήρης ή το όριο είναι μηδέν
+V_ubmReschXuWZVe1qKMBw `clear()`: Διαγραφή πίνακα δοχείων, Top-K και κατάστασης πηγής ψευδοτυχαίων
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: Επιστροφή σταθερής χωρητικότητας (σε byte) του πίνακα δοχείων και των θέσεων Top-K, χωρίς να περιλαμβάνει τη μεταβαλλόμενης μήκους byte περιεχόμενο των διατηρημένων θεσμών υψηλής συχνότητας
+@README.md/gd/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw Lorgaire eanchaichean teth le cuimhne cunbhalach airson àite-obrach `no_std`, a cur an gnìomh algairim dì-ghluasad easpantail HeavyKeeper.
+Ef9-0XmFtgBJn229DH99Mw A stòradh fingerphrinte is àireamhachdan ann an clàr slighean SoA de mheud seasmhach, a' cleachdadh còighear as lugha crìochail air Top-K a chumail, sgrìobhadh eanchaichean fuara le neoni sònrachadh còighear.
+qbuDbHndIx7s5FmWlhoFaA Taic le luadh sgeulachaidh le [fearless_simd](https://crates.io/crates/fearless_simd) airson dì-ghluasad buaidh is tuairmseachadh buaidh, a' cleachdadh [ihash](https://crates.io/crates/ihash) airson àireamhachadh haise.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Feartan
+124f-9z7Wz-hRfnVGx4cyA Tomhas cuimhne seasmhach: a stòradh sgarraichte clàr-slighean a rèir `fp_li` is `count_li`, comas a' chlàir is slocan Top-K air an dearbhadh aig cruthachadh
+3O_iMJ86Ov4IsP7SiV91tQ Dì-ghluasad easpantail: coltas dì-ghluasad air a àireamhachadh le clàr-lèirmhinn puing-seamhaidh aig ùine cruinneachaidh, stòr mì-rèidh ghoibhreannach `xorshift64*` deimhinneach a-staigh, gun obrachadh float aig ùine ruith
+y7imxlPzu-JiGE9uE6TJoA Eanchaich fuara gun sònrachadh: a sònrachadh eadar-dhealaichte eanchaich a-mhàin nuair a thig an eanchaich a-steach no a dh'ath-luaidheas fear eile san chòighear as lugha crìochail
+Mq-tHg0yE2YI1-taZmIUag Beactachadh aotrom: dì-ghluasad leth-bheatha buaidh is tuairmseachadh tricead buaidh le `fearless_simd`, tilleadh gu cruth sgalar gu fèin-ghluasad nuair a tha `std` air a dhùnadh
+3xkZ1VWd2lOTZxPHjOUiHg Gun chòd neo-shàbhailte: Rust sàbhailt pur, paramadair còrn-àbhaisteach air an cur fo smachd gu fèin-ghluasad, gun phànic
+d43qQInY_dId-WEfcYtS-g # Dànachd chleachdaidh
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // A sgeulachd comas slighe seasmhach, ìre còighear is luach tuairmseachaidh aon-eanchaich
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Tuairmseachadh buaidh air seata haisean ro-àireamhach
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // A sgeulachd eanchaichean teth a' dol sìos a rèir luach àireamhachaidh
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Dì-ghluasad leth-bheatha iomlan agus glanadh airson ath-chleachdadh
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Mìneachadh eanchaich
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: a chruthachadh lorgaire le crìch Top-K, leud slighe is àireamh sreathan sònraichte; leud is àireamh sreathan air an cur fo smachd gu fèin-ghluasad, leud air a chruinneachadh suas gu cumhachd de dhà
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: a chruthachadh lorgaire le suidheachadh cunbhalach L1 àbhaisteach
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: àireamhachadh haise is a stòradh aon eanchaich a' nochdadh, a tilleadh tricead tuairmseachaidh làithreach
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: a stòradh eanchaich a' nochdadh le haise ro-àireamhach, a' cur a-steach don chòighear as lugha a-mhàin nuair 's e Top-K a ghabhail e
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: a nuadhachadh àireamhachd clàir-slighean a-mhàin, gun bhuaidh a chur air còighear Top-K
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: a tilleadh tricead tuairmseachaidh làithreach an eanchaich
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: a tilleadh tricead tuairmseachaidh a rèir haise ro-àireamhach
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: tuairmseachadh tricead haisean buaidh beactaichte taobh a-staigh raon ro-mhìneachaidh coitcheann
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: a chur àireamhachdan slighean is àireamhachdan Top-K a' gluasad dheas le leth, agus a toirt air falbh earrannan a' dol gu neoni, le `fearless_simd`
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: dì-ghluasad leth-bheatha iomlan cruth iomraidh sgalar, airson dearbhadh an aghaidh
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: a tilleadh slise eanchaichean teth air an càradh sìos a rèir tricead tuairmseachaidh is àireamhachdan
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: a tilleadh ìre as ìsle a' chòighear as lugha nuair 's e làn a th' ann, neoni ma chan e làn no ma tha a' chrìch neoni
+V_ubmReschXuWZVe1qKMBw `clear()`: a ghlanadh clàr-slighean, Top-K is staid stòr-fhiosrachaidh
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: a tilleadh comas bytes seasmhach clàr-slighean is slocan Top-K, gun a bhith a' gabhail a-steach susbaint bytes-eadar-dhealaichte nan eanchaichean teth air an glèidheadh
+@README.md/sv/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw Minnesresiderande spårare för varma nycklar i `no_std`-miljöer, implementerar HeavyKeepers exponentiella dämpningsalgoritm.
+Ef9-0XmFtgBJn229DH99Mw Lagrar fingeravtryck och räknare i en SoA-buckettabell med fast storlek, i kombination med en begränsad minnhög för att underhålla Top-K; kalla nyckelskrivningar ger noll högtilldelningar.
+qbuDbHndIx7s5FmWlhoFaA Stödjer accelerering av batch-dämpning och batch-uppskattning via [fearless_simd](https://crates.io/crates/fearless_simd); hashberäkning använder [ihash](https://crates.io/crates/ihash).
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Funktioner
+124f-9z7Wz-hRfnVGx4cyA Fast minnesanvändning: buckettabellen lagrar `fp_li` och `count_li` åtskilt; tabellkapacitet och Top-K-platser bestäms vid skapandet
+3O_iMJ86Ov4IsP7SiV91tQ Exponentiell dämpning: fixpunkt-tabellslag vid kompilationstid beräknar dämpningssannolikhet; inbyggd deterministisk `xorshift64*`-pseudotillfällighetskälla; inga flyttalsoperationer vid körning
+y7imxlPzu-JiGE9uE6TJoA Nolltilldelning för kalla nycklar: nyckelbyteskopian tilldelas enbart när en nyckel går in i eller ersätter i den begränsade minnhögen
+Mq-tHg0yE2YI1-taZmIUag Portabel vektorisering: utför batch halvlivsdämpning och batch frekvensuppskattning via `fearless_simd`; backar automatiskt av till skalarimplementation när `std` är inaktiverad
+3xkZ1VWd2lOTZxPHjOUiHg Noll osäker kod: skriven i ren säker Rust; parameter utanför gränsen kläms automatiskt in; ingen panic utlöses
+d43qQInY_dId-WEfcYtS-g # Användningsexempel
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Skriv ut fast tabellkapacitet, högsöbel och uppskattat värde för enskild nyckel
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Batch-uppskatta en uppsättning förberäknade hashes
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Skriv ut varma nycklar i avtagande ordning efter räknarvärde
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Utför global halvlivsdämpning och rensa för återanvändning
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Gränssnittsbeskrivning
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: Skapar en spårare med angiven Top-K-gräns, bucketbredd och radantal; bredd och radantal kläms automatiskt in, bredd avrundas uppåt till en potens av två
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: Skapar en spårare med standard L1-residerande konfiguration
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: Beräknar hash och registrerar en nyckelförekomst, returnerar aktuell uppskattad frekvens
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: Registrerar nyckelförekomst med förberäknad hash; minnhögen åtkommes enbart om nyckeln kan hamna i Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: Uppdaterar enbart buckettabellens räknare, rör inte Top-K-högen
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: Returnerar nyckelns aktuella uppskattade frekvens
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: Returnerar uppskattad frekvens baserad på förberäknad hash
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: Vektoriserad batch-uppskattning av hashfrekvenser inom gemensamt prefixområde
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: Använder `fearless_simd` för att halva alla bucket- och Top-K-räknare genom högerskift, tar bort nollställda poster
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: Skalarreferensimplementation av global halvlivsdämpning, används för jämförande verifiering
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: Returnerar en skiva av varma nycklar med räknare, sorterade efter uppskattad frekvens i avtagande ordning
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: Returnerar den minsta räknaren i den fyllda minnhögen; returnerar noll om högen inte är full eller om gränsen är noll
+V_ubmReschXuWZVe1qKMBw `clear()`: Rensar buckettabellen, Top-K och pseudotillfällighetskällans tillstånd
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: Returnerar den fasta bytekapaciteten för buckettabellen och Top-K-platser, exklusive de variabellängds bytesinnehåll för bevarade varma nycklar
+@README.md/is/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw Fasthlykkjufylgjandi í fastri minni fyrir `no_std`-umhverfi, innleiðir veldisföllunaraðferð HeavyKeeper.
+Ef9-0XmFtgBJn229DH99Mw Geymir fingurmerki og teljingar í SoA-hólfatalu með föstu stærð; heldur Top-K með takmörkuðu lágmarkshöggi; köld lykkil skrifuð með núllúthlutun í höggi.
+qbuDbHndIx7s5FmWlhoFaA Styður hraðun á hópfallsni og hópáætlan með [fearless_simd](https://crates.io/crates/fearless_simd); háshtaliting notar [ihash](https://crates.io/crates/ihash).
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Eiginleikar
+124f-9z7Wz-hRfnVGx4cyA Föst minnisnotkun: Hólfatalan geymir `fp_li` og `count_li` aðskilin; stærð töflunnar og Top-K-ræsum eru ákvarðaðar við stofnun
+3O_iMJ86Ov4IsP7SiV91tQ Veldisföllun: Föllunarlíkindi reiknuð með fasta-punkta leitarborði á þýðitíma; innbyggð ákveðin `xorshift64*`-gervihandah
+y7imxlPzu-JiGE9uE6TJoA Kaldir lyklar – engin útháttun: Bytufjarni lyklans er aðeins úthætt þegar lykill kemur inn í takmarkaðan lágmarkshóf eða skiptir út í hann
+Mq-tHg0yE2YI1-taZmIUag Flytjanleg vektorvæðing: Batch halflífsörnæmka og batch tíðniútreikning með `fearless_simd`; ef `std` er slökkt sjálfvirkt fallbót í skalarágreiðslu
+3xkZ1VWd2lOTZxPHjOUiHg Enginn óöruggur kóði: Hreint öruggt Rust, óvenjuleg mörkargildi sjálfvirk skorðað, engin ofbrot
+d43qQInY_dId-WEfcYtS-g # Notendadæmi
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // Útskrifar fastu borðgetu, hófþröskulð og einlyklaáætlan
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // Batch-útreikna tíðni hóps fyrirhandreiknaðra heimsókna
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // Útskrifa hitalykla í minnka röð eftir telgjáða
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // Örnæmka allt með halflífi og hreinsa til endurnotkunar
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Gímlýsing
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: Búa til talsgæju með skilgreindri Top-K hámarki, bollbreidd og línumfjölda; bollbreidd og línumfjöldi sjálfvirk skorðað, bollbreidd skoruð upp í tvinntölu
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: Búa til talsgæju með sjálfgefinni L1-dvelskipan
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: Reikna heimsókn og skrá lyklaútgáfu, skila núverandi tíðniáætlan
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: Nota fyrirhandreiknaða heimsókn til að skrá lyklaútgáfu, aðeins aðgögn að lágmarkshófi ef lykillinn gæti komið inn í Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: Aðeins uppfæra bollatalgjáða, snerti ekki Top-K hóf
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: Skila núverandi tíðniáætlan lyklans
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: Skila tíðniáætlan með fyrirhandreiknaðri heimsókn
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: Vektorvæð batch-tíðniútreikninga fyrir heimsóknir innan sameiginlegs frumstafns
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: Nota `fearless_simd` til að hliðskruna bollatalgjáða og Top-K talgjáða niður (halflíf) og fjarlægja núllgjáða
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: Skalarágreiðsla heildarhalflífsörnæmkunnar, notuð til skilgreiningarstaðfestingar
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: Skila hitalyklasniði og telgjáðum raðaðri í minnka tíðniáætlunaröð
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: Skila lægsta talgjáða í fullu lágmarkshófi, skila núlli ef hófið er ófullt eða hámarkið er núll
+V_ubmReschXuWZVe1qKMBw `clear()`: Hreina bollatöflu, Top-K og tilviljunargeniskilyrði
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: Skila fastu bytugetu bollatöflunnar og Top-K slóðanna, án breytanlegrar langra bytufjarna hitalykla
+@README.md/pa/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` ਵਾਤਾਵਰਣ ਲਈ ਰਿਜ਼ਿਡੈਂਟ ਮੈਮੋਰੀ ਹੌਟ-ਕੀ ਟ੍ਰੈਕਰ, ਜੋ HeavyKeeper ਘਾਤਕ ਡੇਕੇਅਰ ਐਲਗੋਰਿਦਮ ਲਾਗੂ ਕਰਦਾ ਹੈ।
+Ef9-0XmFtgBJn229DH99Mw ਨਿਰਧਾਰਤ ਆਕਾਰ ਦੇ SoA ਬਕੈਟ ਟੇਬਲ ਵਿੱਚ ਫਿੰਗਰਪ੍ਰਿੰਟ ਅਤੇ ਕਾਊਂਟ ਸੰਭਾਲੇ ਜਾਂਦੇ ਹਨ, ਬਾਧਿਤ ਮਿਨ-ਹੀਪ ਨਾਲ Top-K ਸੰਭਾਲਿਆ ਜਾਂਦਾ ਹੈ, ਕੋਲਡ-ਕੀ ਲਿਖਾਈ ਉੱਤੇ ਜ਼ੀਰੋ ਹੀਪ ਐਲੋਕੇਸ਼ਨ।
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) ਰਾਹੀਂ ਬੈਚ ਡੇਕੇਅਰ ਅਤੇ ਬੈਚ ਐਸਟੀਮੇਸ਼ਨ 'ਤੇ ਤੇਜ਼ੀ ਮਿਲਦੀ ਹੈ, ਹੈਸ਼ ਕੈਲਕੁਲੇਸ਼ਨ [ihash](https://crates.io/crates/ihash) ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ।
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ
+124f-9z7Wz-hRfnVGx4cyA ਨਿਰਧਾਰਤ ਮੈਮੋਰੀ ਵਰਤੋਂ: ਬਕੈਟ ਟੇਬਲ `fp_li` ਅਤੇ `count_li` ਨੂੰ ਵੱਖ-ਵੱਖ ਸੰਭਾਲਦਾ ਹੈ, ਟੇਬਲ ਕੈਪੈਸਿਟੀ ਅਤੇ Top-K ਸਲਾਟ ਸਿਰਜਣਾ ਸਮੇਂ ਨਿਰਧਾਰਤ ਹੁੰਦੇ ਹਨ
+3O_iMJ86Ov4IsP7SiV91tQ ਘਾਤਕ ਡੇਕੇਅਰ: ਕੰਪਾਈਲ-ਟਾਈਮ ਫਿਕਸਡ-ਪੁਆਇੰਟ ਲੁੱਕਅੱਪ ਟੇਬਲ ਨਾਲ ਡੇਕੇਅਰ ਸੰਭਾਵਨਾ ਗਿਣੀ ਜਾਂਦੀ ਹੈ, ਅੰਦਰੂਨੀ ਨਿਰਧਾਰਕ `xorshift64*` ਪੀਊਡੋ-ਰੈਂਡਮ ਸੋਰ, ਰਨ-ਟਾਈਮ ਉੱਤੇ ਫਲੋਟਿੰਗ-ਪੁਆਇੰਟ ਗਣਨਾ ਨਹੀਂ
+y7imxlPzu-JiGE9uE6TJoA ਕੋਲਡ-ਕੀ ਜ਼ੀਰੋ ਐਲੋਕੇਸ਼ਨ: ਸਿਰਫ਼ ਕੀ ਦੇ ਬਾਧਿਤ ਮਿਨ-ਹੀਪ ਵਿੱਚ ਪ੍ਰਵੇਸ਼ ਜਾਂ ਬਦਲਾਅ ਦੀ ਸਥਿਤੀ ਉੱਤੇ ਕੀ ਬਾਈਟ ਕਾਪੀ ਐਲੋਕੇਟ ਹੁੰਦੀ ਹੈ
+Mq-tHg0yE2YI1-taZmIUag ਪੋਰਟੇਬਲ ਵੈਕਟਰਾਈਜ਼ੇਸ਼ਨ: `fearless_simd` ਰਾਹੀਂ ਬੈਚ ਹਾਫ਼-ਲਾਈਫ਼ ਡੇਕੇਅਰ ਅਤੇ ਬੈਚ ਫ੍ਰੀਕੁਐਂਸੀ ਐਸਟੀਮੇਸ਼ਨ ਚਲਾਈ ਜਾਂਦੀ ਹੈ, `std` ਬੰਦ ਹੋਣ ਤੇ ਆਪ-ਚਾਲਤ ਤੌਰ 'ਤੇ ਸਕੇਲਰ ਅਦਾਇਆਕਾਰ ਉੱਤੇ ਵਾਪਸੀ
+3xkZ1VWd2lOTZxPHjOUiHg ਜ਼ੀਰੋ ਅਸੁਰੱਖਿਅਤ ਕੋਡ: ਪੂਰੀ ਤਰ੍ਹਾਂ ਸੇਫ਼ Rust ਵਿੱਚ ਲਿਖਿਆ, ਬਾਊਂਡਰੀ-ਵਿਹਾਰਕ ਪੈਰਾਮੀਟਰ ਆਪ-ਚਾਲਤ ਕਲੈਂਪ, ਪੈਨਿਕ ਟਰਿੱਗਰ ਨਹੀਂ
+d43qQInY_dId-WEfcYtS-g # ਵਰਤੋਂ ਦੀ ਉਦਾਹਰਣ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // ਨਿਰਧਾਰਤ ਟੇਬਲ ਕੈਪੈਸਿਟੀ, ਹੀਪ ਥ੍ਰੈਸ਼ਹੋਲ ਅਤੇ ਸਿੰਗਲ-ਕੀ ਐਸਟੀਮੇਟ ਮੁੱਲ ਪ੍ਰਿੰਟ ਕਰੋ
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // ਇੱਕ ਸੈੱਟ ਪ੍ਰੀ-ਕੰਪਿਊਟ ਕੀਤੇ ਹੈਸ਼ ਦਾ ਬੈਚ ਐਸਟੀਮੇਸ਼ਨ ਕਰੋ
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // ਕਾਊਂਟ ਮੁੱਲ ਦੇ ਉਤਰਦੇ ਕ੍ਰਮ ਵਿੱਚ ਹੌਟ-ਕੀ ਪ੍ਰਿੰਟ ਕਰੋ
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // ਸਾਰਿਆਂ ਦਾ ਹਾਫ਼-ਲਾਈਫ਼ ਡੇਕੇਅਰ ਕਰੋ ਅਤੇ ਮੁੜ-ਵਰਤੋਂ ਲਈ ਕਲੀਅਰ ਕਰੋ
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ਇੰਟਰਫੇਸ ਵੇਰਵਾ
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: ਨਿਰਧਾਰਤ Top-K ਵੱਧ ਤੋਂ ਵੱਧ, ਬਕੈਟ ਚੌੜਾਈ ਅਤੇ ਰਾਈਨਾਂ ਦੇ ਨਾਲ ਟ੍ਰੈਕਰ ਬਣਾਉਂਦਾ ਹੈ; ਚੌੜਾਈ ਅਤੇ ਰਾਈਨਾਂ ਆਪ-ਚਾਲਤ ਕਲੈਂਪ, ਚੌੜਾਈ ਦੋ ਦੀ ਘਾਤ ਵੱਲ ਉੱਪਰ-ਤੱਕ ਗੋਲ ਕੀਤੀ ਜਾਂਦੀ ਹੈ
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: ਡੀਫ਼ਾਲਟ L1 ਰਿਜ਼ਿਡੈਂਟ ਕਨਫਿਗਰੇਸ਼ਨ ਨਾਲ ਟ੍ਰੈਕਰ ਬਣਾਉਂਦਾ ਹੈ
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: ਹੈਸ਼ ਗਿਣਾਉਂਦਾ ਹੈ ਅਤੇ ਕੀ ਦੀ ਇੱਕ ਦਿੱਖ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ, ਵਰਤਮਾਨ ਐਸਟੀਮੇਟਡ ਫ੍ਰੀਕੁਐਂਸੀ ਵਾਪਸ ਕਰਦਾ ਹੈ
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: ਪ੍ਰੀ-ਕੰਪਿਊਟ ਕੀਤੇ ਹੈਸ਼ ਨਾਲ ਕੀ ਦੀ ਦਿੱਖ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ, ਸਿਰਫ਼ Top-K ਵਿੱਚ ਪ੍ਰਵੇਸ਼ ਦੀ ਸੰਭਾਵਨਾ ਹੋਣ ਤੇ ਮਿਨ-ਹੀਪ ਦਾ ਅਵਾਹ ਬਣਾਉਂਦਾ ਹੈ
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: ਸਿਰਫ਼ ਬਕੈਟ ਟੇਬਲ ਕਾਊਂਟ ਅੱਪਡੇਟ ਕਰਦਾ ਹੈ, Top-K ਹੀਪ ਨੂੰ ਨਹੀਂ ਛੂੰਦਾ
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: ਕੀ ਦੀ ਵਰਤਮਾਨ ਐਸਟੀਮੇਟਡ ਫ੍ਰੀਕੁਐਂਸੀ ਵਾਪਸ ਕਰਦਾ ਹੈ
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: ਪ੍ਰੀ-ਕੰਪਿਊਟ ਕੀਤੇ ਹੈਸ਼ ਅਨੁਸਾਰ ਐਸਟੀਮੇਟਡ ਫ੍ਰੀਕੁਐਂਸੀ ਵਾਪਸ ਕਰਦਾ ਹੈ
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: ਕਮਿਊਨ ਪ੍ਰੀਫਿਕਸ ਰੇਂਜ ਵਿੱਚ ਹੈਸ਼ ਫ੍ਰੀਕੁਐਂਸੀ ਦਾ ਵੈਕਟਰਾਈਜ਼ਡ ਬੈਚ ਐਸਟੀਮੇਸ਼ਨ ਕਰਦਾ ਹੈ
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: `fearless_simd` ਨਾਲ ਬਕੈਟ ਕਾਊਂਟ ਅਤੇ Top-K ਕਾਊਂਟ ਨੂੰ ਕੁੱਲ ਸੱਜੇ-ਪਾਸ਼ ਐਂਡ-ਸ਼ਿਫ਼ਟ ਕਰਕੇ ਅੱਧਾ ਕਰਦਾ ਹੈ, ਅਤੇ ਜ਼ੀਰੋ ਹੋਏ ਐਂਟਰੀ ਹਟਾਉਂਦਾ ਹੈ
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: ਸਕੇਲਰ ਰਿਫਰੈਂਸ ਇੰਪਲੀਮੈਂਟੇਸ਼ਨ ਦਾ ਕੁੱਲ ਹਾਫ਼-ਲਾਈਫ਼ ਡੇਕੇਅਰ, ਤੁਲਨਾਤਮਕ ਪ੍ਰਮਾਣਨ ਲਈ
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: ਐਸਟੀਮੇਟਡ ਫ੍ਰੀਕੁਐਂਸੀ ਦੇ ਉਤਰਦੇ ਕ੍ਰਮ ਵਿੱਚ ਵਿਅਵਸ਼ਥਿਤ ਹੌਟ-ਕੀ ਸਲਾਈਸ ਅਤੇ ਕਾਊਂਟ ਵਾਪਸ ਕਰਦਾ ਹੈ
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: ਭਰਿਆ ਹੋਇਆ ਮਿਨ-ਹੀਪ ਦਾ ਘੱਟੋ-ਘੱਟ ਕਾਊਂਟ ਵਾਪਸ ਕਰਦਾ ਹੈ, ਅਧੂਰਾ ਜਾਂ ਅੱਧ-ਤੋਂ-ਵੱਧ ਜ਼ੀਰੋ ਹੋਣ ਤੇ ਜ਼ੀਰੋ ਵਾਪਸ ਕਰਦਾ ਹੈ
+V_ubmReschXuWZVe1qKMBw `clear()`: ਬਕੈਟ ਟੇਬਲ, Top-K ਅਤੇ ਰੈਂਡਮ ਸੋਰਸ ਸਟੇਟ ਸਾਫ਼ ਕਰਦਾ ਹੈ
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: ਬਕੈਟ ਟੇਬਲ ਅਤੇ Top-K ਸਲਾਟਸ ਦੀ ਨਿਰਧਾਰਤ ਬਾਈਟ ਕੈਪੈਸਿਟੀ ਵਾਪਸ ਕਰਦਾ ਹੈ, ਸੰਭਾਲੀਆਂ ਹੋਈਆਂ ਹੌਟ-ਕੀ ਦੀ ਵੇਰੀਏਬਲ-ਲੰਘਾਈ ਬਾਈਟ ਸਮੱਗਰੀ ਸ਼ਾਮਲ ਨਹੀਂ
+@README.md/lo/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw ເຄື່ອງຕິດຕາມກີ່ຮ້ອນໃນພິມເຄີຍຄົງທີ່ສຳລັບສະພາບແວດລ້ອມ `no_std` ທີ່ຈັດຕັ້ງອຳນວຍການການສຸກຫຼຸດແບບເອັກໂປເນັນຊຽນ HeavyKeeper.
+Ef9-0XmFtgBJn229DH99Mw ບັນທຶກລາຍອີກກັບຄຳນຳນັບໃນຕາຕະລາງບວກ SoA ຂະໜາດແກ້ວ ພ້ອມເຢັດນ້ອຍສຸດມີຂອບສຳລັບການດູແລ Top-K, ກີ່ເຢັນຂຽນເຂົ້າບໍ່ຕ້ອງຈັດສະໜາມ heap.
+qbuDbHndIx7s5FmWlhoFaA ສະໜັບສະໜູນການເສີມຄວາມໄວການສຸກຫຼຸດແບບຖັງໆ ແລະ ການຄາດຄະຍະແບບຖັງໆ ຜ່ານ [fearless_simd](https://crates.io/crates/fearless_simd), ການຄຳນວນຫາຊໃຊ້ [ihash](https://crates.io/crates/ihash).
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # ລັກສະນະ
+124f-9z7Wz-hRfnVGx4cyA ຄວາມຕ້ອງການພິມເຄີຍແກ້ວ: ຕາຕະລາງບວກບັນທຶກແຍກກັນຕາມ `fp_li` ກັບ `count_li`, ອາດສະໜາມຕາຕະລາງກັບຕຳແໜ່ງ Top-K ຖືກກຳນົດໄວ້ໃນເວລາສ້າງ
+3O_iMJ86Ov4IsP7SiV91tQ ການສຸກຫຼຸດແບບເອັກໂປເນັນຊຽນ: ຄຳນວນຄວາມເປັນໄປໄດ້ຂອງການສຸກຫຼຸດດ້ວຍຕາຕະລາງເລກກຳນົດເຄີມໃນຊ່ວງ compile-time, ແຫຼ່ງສຸ່ມເລືອກແບບຈຳລອງ `xorshift64*` ທີ່ແທ້ຊ້ຳໄດ້, ບໍ່ມີການຄຳນວນເລກຫາງລອຍໃນຊ່ວງ runtime
+y7imxlPzu-JiGE9uE6TJoA ກີ່ເຢັນຈັດສະໜາມສູນ: ຈັດສະໜາມສຶດທະພັນ byte ຂອງກີ່ພຽງເມື່ອກີ່ເຂົ້າມາ ຫຼື ແທນທີ່ໃນເຢັດນ້ອຍສຸດມີຂອບ
+Mq-tHg0yE2YI1-taZmIUag ເວັກເຕີທີ່ຍ້າຍໄດ້: ດຳເນີນການສຸກຫຼຸດເຄິ່ງຊີວິດແບບຖັງໆ ແລະ ການຄາດຄະຍະຄວາມຖີ່ແບບຖັງໆ ຜ່ານ `fearless_simd`, ເມື່ອປິດ `std` ຈະກັບຄືນສູ່ການປະຕິບັດແບບຕົວເລກດຽວອັດຕະໂນມັດ
+3xkZ1VWd2lOTZxPHjOUiHg ບໍ່ມີໂຄດບໍ່ປອດໄພ: ຂຽນດ້ວຍ Rust ປອດໄພດຽວ, ຕົວປ່ຽນຂອບເຂດຜິດພາດຫັກອັດຕະໂນມັດ, ບໍ່ເກີດ panic
+d43qQInY_dId-WEfcYtS-g # ຕຽມການໃຊ້
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // ອອກຂະໜາດຕາຕະລາງແກ້ວ, ຂອບເຂດເຢັດ ແລະ ຄ່າຄາດຄະຍະຕໍ່ກີ່ດຽວ
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // ຄາດຄະຍະຄວາມຖີ່ຂອງກຸ່ມຫາຊທີ່ຄຳນວນໄວ້ແລ້ວ
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // ອອກກີ່ຮ້ອນຕາມຄຳນຳນັບຈາກຫຼາຍສູ່ໜ້ອຍ
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // ສຸກຫຼຸດເຄິ່ງຊີວິດທັງໝົດ ແລ້ວລ້າງໃຊ້ໃໝ່
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ຄຳອະທິບາຍ interface
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`: ສ້າງເຄື່ອງຕິດຕາມເມື່ອກຳນົດຂອບເຂດຂາເທິງ Top-K, ຄວາມກວ້າງບວກ ແລະ ຈຳນວນແຖບ; ຄວາມກວ້າງ ແລະ ຈຳນວນແຖບຫັກອັດຕະໂນມັດ, ຄວາມກວ້າງປັບຂຶ້ນເປັນກຳລັງຂອງສີ່
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`: ສ້າງເຄື່ອງຕິດຕາມດ້ວຍການປັບໃຈ L1 ທີ່ຄົງ
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`: ຄຳນວນຫາຊ ແລ້ວບັນທຶກການປາກົດຕົວຂອງກີ່ໜຶ່ງຄັ້ງ, ກັບຄ່າຄາດຄະຍະຄວາມຖີ່ປັດຈຸບັນ
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`: ໃຊ້ຫາຊທີ່ຄຳນວນໄວ້ແລ້ວບັນທຶກການປາກົດຕົວຂອງກີ່, ປະກອບເຢັດນ້ອຍສຸດພຽງເມື່ອອາດເຂົ້າ Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`: ປັບປຸງຄຳນຳນັບຕາຕະລາງບວກເທົ່ານັ້ນ, ບໍ່ຊຸມເຢັດ Top-K
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`: ກັບຄ່າຄາດຄະຍະຄວາມຖີ່ປັດຈຸບັນຂອງກີ່
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`: ກັບຄ່າຄາດຄະຍະຄວາມຖີ່ຕາມຫາຊທີ່ຄຳນວນໄວ້
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`: ຄາດຄະຍະຄວາມຖີ່ຫາຊແບບເວັກເຕີໃນຊ່ວງ prefix ຮ່ວມ
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`: ໃຊ້ `fearless_simd` ສຸກຫຼຸດຄຳນຳນັບຕາຕະລາງບວກ ແລະ ຄຳນຳນັບ Top-K ເທັດຂວາຫາງໜຶ່ງ, ແລ້ວລຶກປັດໄພທີ່ຫາຍ
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`: ການສຸກຫຼຸດເຄິ່ງຊີວິດທັງໝົດແບບຕົວເລກດຽວ, ໃຊ້ສຳລັບກວດກາ
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`: ກັບແຖບກີ່ຮ້ອນຈັດຕາມຄ່າຄາດຄະຍະຄວາມຖີ່ຈາກຫຼາຍສູ່ໜ້ອຍ ພ້ອມຄຳນຳນັບ
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`: ກັບຄຳນຳນັບນ້ອຍສຸດຂອງເຢັດເຕັມ, ກັບສູນເມື່ອບໍ່ເຕັມ ຫຼື ຂອບເຂດຂາເທິງເປັນສູນ
+V_ubmReschXuWZVe1qKMBw `clear()`: ລ້າງຕາຕະລາງບວກ, Top-K ແລະ ສະຖານະແຫຼ່ງສຸ່ມ
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`: ກັບອາດສະໜາມ byte ແກ້ວຂອງຕາຕະລາງບວກ ແລະ ຕຳແໜ່ງ Top-K, ບໍ່ລວມເນື້ອຫາ byte ຄວາມຍາວປ່ຽນທີ່ເກັບຮັກສາ
+@README.md/am/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw `no_std` አካባቢ ለሆነ resident memory ሙቅ ቁልፍ መከታተኛ፣ HeavyKeeper ኤክስፖንሜንታል decay ፌገር ይገጥማል።
+Ef9-0XmFtgBJn229DH99Mw SoA bucket table በቋሚ መጠን fingerprint እና count ያቆይባል፣ bounded min-heap በመጠቀም Top-K ይጠብቃል፣ cold key ግብያቸው zero heap allocation ነው።
+qbuDbHndIx7s5FmWlhoFaA [fearless_simd](https://crates.io/crates/fearless_simd) በመጠቀም batch decay እና batch estimation ያፋጠናል፣ hash ስሌት [ihash](https://crates.io/crates/ihash) ይጠቀማል።
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # ባህሪያት
+124f-9z7Wz-hRfnVGx4cyA ቋሚ memory ግዕደ፦ bucket table `fp_li` እና `count_li` በተለየ መልኩ ይቀመጣል፣ table capacity እና Top-K slot በፍጠር ጊዜ ይወሰናሉ
+3O_iMJ86Ov4IsP7SiV91tQ ኤክስፖንሜንታል decay፦ compile-time fixed-point lookup table ለ decay probability ስሌት፣ ውስጣዊ deterministic `xorshift64*` pseudo-random source፣ runtime ውስጥ floating-point operation የለም
+y7imxlPzu-JiGE9uE6TJoA Cold key zero allocation፦ key bounded min-heap ውስጥ ሲገባ ወይም ሲተካ key byte copy ብቻ ይዋጣል
+Mq-tHg0yE2YI1-taZmIUag Portable SIMD፦ `fearless_simd` በመጠቀም batch half-life decay እና batch frequency estimation ይፈጸማል፣ `std` ሲጥፋ በራስ-ራስ scalar implementation ወደፊት ይመለሳል
+3xkZ1VWd2lOTZxPHjOUiHg Zero unsafe code፦ pure safe Rust ብቻ ገጽቷል፣ boundary parameter በራስ-ራስ clamps፣ panic አይፍጠርም
+d43qQInY_dId-WEfcYtS-g # መጠቀም አሳሪ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // ቋሚ table capacity፣ heap threshold እና single key estimate value ያመነጫል
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // pre-computed hash ስብስብን batch estimate ያደርጋል
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // hot key ዎችን በ count value ቅናሽ ቅደም ተከተል ያመነጫል
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // ንቁ half-life decay አድርጎ clear for reuse
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Interface መግለጫ
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`፦ የተወሰነ Top-K ceiling፣ bucket width እና row count ያለው tracker ይፈጠራል፤ width እና row count በራስ-ራስ clamps፣ width ከፍተኛ 2ፎ power ወደፊት ይወሰዳል
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`፦ default L1 resident configuration በመጠቀም tracker ይፈጠራል
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`፦ hash ያሰላል እና key ግብያቸውን ይመዘገባል፣ በአሁኑኛ estimate frequency ይመልሳል
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`፦ pre-computed hash በመጠቀም key ግብያቸውን ይመዘገባል፣ Top-K ውስጥ ሊገባ የሚችለው ጊዜ ብቻ min-heap ይደረሰዋል
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`፦ bucket table count ብቻ ያዘምናል፣ Top-K heap አይነካም
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`፦ key ን በአሁኑኛ estimate frequency ይመልሳል
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`፦ pre-computed hash ላይ የተመሰረተ estimate frequency ይመልሳል
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`፦ SIMD batch estimate ለ common prefix range ውስጥ ያለው hash frequency
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`፦ `fearless_simd` በመጠቀም bucket count እና Top-K count ንቁ right-shift halving ያደርጋል፣ zero ወደ ደረሱት entries ያስወግዳል
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`፦ scalar reference implementation ሙሉ half-life፣ cross-check verification ለጥቀም
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`፦ በ estimate frequency ቅናሽ ቅደም ተከተል የተቀመጡ hot key slice እና count ይመልሳል
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`፦ ሙሉ min-heap ውስጥ ያለውን ዝቅተኛ count ይመልሳል፣ ያልተሞላ ወይም ceiling በዜሮ ሲሆን ዜሮ ይመልሳል
+V_ubmReschXuWZVe1qKMBw `clear()`፦ bucket table፣ Top-K እና random source state ንቁ ይታጥሳል
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`፦ bucket table እና Top-K slot ቋሚ byte capacity ይመልሳል፣ የተጠበቁ hot key ተለዋዋጭ-ቁመት byte contents አያካትትም
+@bench.md/lo/MjzpQxVGDH7RNJDsi2XOPQ
+hSPAURM6WzjoR7hZLeSyMA # ການປະເມີນອນຸພາບ
+e_1dsQEp9exnUdqLSAN-EA ວິນຍາສະໜາມການທົດສອບແມ່ນ Apple M2 Max, ໃຊ້ໄຟລ໌ການຕັ້ງຄ່າ `bench` (ວາງອຸດຕິພັນເມື່ອເປີດການເຊື່ອມຕໍ່ເຕັມ) ວັດແທກຈິງ, ຖ້ຽວທັງໝົດຜ່ານການກວດສອບຮູບເງົາຜົນແບບນິຍາມ.
+PYYh2E6a_hb0KtIxyuxGyA `record_hash`: 8.24 ns/op, p99 9.58 ns, ອັດຕາການຜ່ານ 121.35 M op/s
+DTcWWGkFkDsaWPBdkOHmcw `estimate_hash`: 4.70 ns/op, p99 4.77 ns, ອັດຕາການຜ່ານ 212.62 M op/s
+5rvtTBzHCUJTo0FnxRBMxw `estimate_batch`: 2.47 ns/op, p99 2.60 ns, ອັດຕາການຜ່ານ 404.99 M op/s
+n0Aml40LFP6EkSmNnh1OdQ `decay_all` ຖ້ຽວແບບເວັກເຕີ: 0.05 ns/slot, ອັດຕາການຜ່ານ 19786.60 M op/s
+KedxQtPCj_Mssv9r7zbA3g `decay_all` ຖ້ຽວແບບສະກາລາ: 0.05 ns/slot, ອັດຕາການຜ່ານ 20125.91 M op/s (ກໍມໄລເຣເຮັດການເວັກເຕີໂດຍອັດຕະໂນມັດ, ທັງສອງຖືກຈຳກັດດ້ວຍແບວທວຽງຂອງຄາສເລ L1)
+bC5wZNTdybfRtFZaISIppA ປະລິມານແຕ່ງຄອມພິວເຕີຄົງທີ່: 34816 B
+@README.md/km/PftPhxoEenMCf4xsCSjRgw
+K-K8YUVUh1MlIeMWRIvK2w # heavy_keeper
+YE9ikN4QMLaN0M3QdoDvFw កម្មវិធីតាមដានគន្លឹះក្តៅក្នុងអង្គចងចាំរស់នៅ សម្រាប់បរិយាកាស `no_std` អនុវត្តក្បួនដោះស្រាយបន្ថយអិចស្ប៉ូណង់ស្យែលរបស់ HeavyKeeper។
+Ef9-0XmFtgBJn229DH99Mw ផ្ទុកអត្តសញ្ញាណ និងចំនួនក្នុងតារាងថង SoA ទំហំថេរ រួមជាមួយហ៊ីបអប្បបរមាមានដែនកំណត់ ដើម្បីរក្សា Top-K ការសរសេរគន្លឹះត្រជាក់មិនតម្រូវឱ្យមានការចែកចាយហ៊ីបទេ។
+qbuDbHndIx7s5FmWlhoFaA គាំទ្រការបង្កើនល្បឿនការបន្ថយ និងការប៉ាន់ប្រមាណតាមបណ្តុំ តាមរយៈ [fearless_simd](https://crates.io/crates/fearless_simd) ការគណនាហាសប្រើ [ihash](https://crates.io/crates/ihash)។
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # លក្ខណៈពិសេស
+124f-9z7Wz-hRfnVGx4cyA ការប្រើប្រាស់មាតិកាថេរ៖ តារាងប្រអប់ផ្ទុក `fp_li` និង `count_li` ដាច់ដោយឡែក បរិមាណតារាង និងខ្នង Top-K ត្រូវបានកំណត់រួចនៅពេលបង្កើត
+3O_iMJ86Ov4IsP7SiV91tQ ការរលត់អិចស្បូណង់ស្យែល៖ គណនាប្រូបាបរលត់ដោយក្រឡាស្តារចំណុចថេរនៅពេលកក់មុខ មានប្រភពកម្មវិធីបោគច្នៃ `xorshift64*` កំណត់ជាមុនក្នុងខ្លួន គ្មានការគណនាចំណុចរើសនៅពេលរត់
+y7imxlPzu-JiGE9uE6TJoA គន្លឹះត្រជាក់គ្មានការផ្ទុក៖ ផ្ទុកបន្ទំប៉្យាទឹកកាត់របស់គន្លឹះតែក្នុងករណីគន្លឹះចូល ឬជំនួសក្នុងកុំផ្លាទាបបំផុតដែលមានព្រំដែន
+Mq-tHg0yE2YI1-taZmIUag វ៉ិចទ័រអាចផ្ទេរ៖ ប្រើ `fearless_simd` ដើម្បីប្រតិបត្តិការរលត់ពាក់កណ្តាលជីវិតជាច្បាប់ និងការប៉ាន់ស្មានប្រេកង់ជាច្បាប់ ពេលបិទ `std` នឹងថយក្រោយទៅការអនុវត្តស្គាលាសស្វ័យប្រវេន្ត
+3xkZ1VWd2lOTZxPHjOUiHg គ្មានកូដមិនសុវត្ថិភាព៖ សរសេរដោយ Rust សុវត្ថិភាពសុទ្ធ ប៉ារ៉ាម៉ែត្រព្រំដែនលើសត្រូវបានក្រាប់បត់ស្វ័យប្រវេន្ត មិនជំរុញ panic
+d43qQInY_dId-WEfcYtS-g # ការបង្ហាញការប្រើប្រាស់
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+Nvzf1QFZ8rElbC1aNQQ3_Q use heavy_keeper::HeavyKeeper;
+53yoarXKcgMFjPUtlkeeYw fn main() {
+2Q7MN1sOLU8Yl3GhS98rZw let mut tracker = HeavyKeeper::with_k(3);
+L2tWdBXe3x0PXuyqvmfEIw for _ in 0..50 {
+p0XBlDw5M8tD8-LK5BqYWg tracker.record(b"hot:home");
+dqDdmfLQNNX75cFOgI5OzA for _ in 0..30 {
+4eyS_a--fzsJQxyS7cv4vw tracker.record(b"hot:search");
+jBpVPbmon9_FOcxKmr95PA for _ in 0..15 {
+PdRCGuOdIwF8THwMEurlmQ tracker.record(b"hot:profile");
+Ah7quMp3TflcbgPLQ-4vuA for i in 0..200u32 {
+737we9Yr5kmi6jSf-4rFHw let key = format!("cold:{i}");
+2XW5ylNoObW7xsprSgKrDw tracker.record(key.as_bytes());
+QSr59sSioyeYPbqrJ7z_Og // បង្ហាញបរិមាណតារាងថេរ កម្រិតកុំផ្លា និងតម្លៃប៉ាន់ស្មានគន្លឹះតែមួយ
+5dqYt3649xDtjpW820zKwQ println!("memory_bytes  : {}", tracker.memory_bytes());
+tMUHgDMviLjYCkfMz6D6pA println!("min_top_count : {}", tracker.min_top_count());
+QCiSmfwo4Z1Qqiltg3TVIg println!("est(hot:home) : {}", tracker.estimate(b"hot:home"));
+mEp-m3mP42Id7X9GloQfEg // ប៉ាន់ស្មានជាច្បាប់សំណុំហាសដែលបានគណនាជាមុន
+rLEO6lFmi6bSB_9BAUqX-Q let hash_li = [
+soPoUccrm8EZ_ZbFV-pSxw ihash::hash64(b"hot:home"),
+ihLP2rO4LSWluUal8OloRw ihash::hash64(b"hot:search"),
+YVwxdCE08qR0d318nSoi6Q ihash::hash64(b"cold:0"),
+COgwilCmzaTJrYbK7QnQkg let mut out_li = [0u32; 3];
+jRYJ7adjkAyIMlMw2ChFcg tracker.estimate_batch(&hash_li, &mut out_li);
+n25PIIWx5_6_UZGa7n9jjg println!("batch_est     : {out_li:?}");
+aJydMPfsfg-NWkjUb3ebRA // បង្ហាញគន្លឹះក្តៅតាមលំដាប់ថយចុះតាមតម្លៃរាប់
+HvbC6a97pE9QwGd9RlsFUw println!("top_li        : {:?}", tracker.top_li());
+w2ciCozPpjTs0CaB7PhvsQ // ធ្វើការរលត់ពាក់កណ្តាលជីវិតទាំងមូល រួចសម្អាតដើម្បីប្រើឡើងវិញ
+Lf8yTpW4-RKlEw3kJuTqkg tracker.decay_all();
+dkQNL6hmGcFQX8cEzEt7Pg println!("after_decay   : {:?}", tracker.top_li());
+LnzlXVOKOv9BULf9fzWI4Q tracker.clear();
+wNaln9bGcVA40AGxjH1crA println!("after_clear   : {:?}", tracker.top_li());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ការពណ៌នាអ៊ីនធឺហ្វេស
+BiBbn08WWU20ZGWMEhG7xg `HeavyKeeper::new(k, width, depth)`：បង្កើត tracker ដែលមាន Top-K អតិបរមា ទទឹង bucket និងជម្នាន់ ដែលបានកំណត់; ទទឹង និងជម្នាន់ ត្រូវបាន clamp ដោយស្វ័យប្រវត្តិ ទទឹង ត្រូវបានបង្គត់ឡើងទៅជាគ្រាដនៃ ២
+YEmyDn2QALNoPeYaSQFWyg `HeavyKeeper::with_k(k)`：បង្កើត tracker ដោយប្រើការកំណត់ L1 resident លំនាំដើម
+GFEUEd27MVYRrDSk1Rw9Ng `record(key)`：គណនា hash ហើយកត្តាសង់ពិពណ៌នា key លេចធ្លេចម្តង ទិញមកអត្រាប៉ាន់ស្មានបច្ចុប្បន្ន
+XhqrciWK_pHoi6_kh_YTkQ `record_with_hash(hash, key)`：ប្រើ hash ដែលបានគណនាមុនក្នុងការកត្តាសង់ពិពណ៌នា key លេចធ្លេច គ្រាន់តែ access min-heap ពេល key អាចចូល Top-K
+hZLsSYRHjsz8U2-q89Re7A `record_hash(hash)`：គ្រាន់តែ update បរិមាណរាប់ bucket table មិនប៉ះ Top-K heap
+0iOSiW6J53sCbt121sp2xQ `estimate(key)`：ទិញមកអត្រាប៉ាន់ស្មានបច្ចុប្បន្ននៃ key
+5SVbSDHSqv_O41vC0MJPZA `estimate_hash(hash)`：ទិញមកអត្រាប៉ាន់ស្មានតាម hash ដែលបានគណនាមុន
+uzJkRX-vuk2CyLgiihogAg `estimate_batch(hash_li, out)`：ប៉ាន់ស្មានបរិមាណ hash ជាច្រើន ដោយប្រើ vectorization នៅក្នុងកម្រិត prefix រួម
+dO2PMk5GQIV_LHB8nCcK8w `decay_all()`：ប្រើ `fearless_simd` ដើម្បី shift right បរិមាណ bucket និង Top-K ទាំងអស់ ហើយ delete ធាតុដែលត្រឡប់ទៅសូរ
+FKGQ0shG8Ae72CXwoHGQvg `decay_all_scalar()`：ការបន្ថាពាក់ព័ន្ធការដាក់ឆ្លង scalar សម្រាប់ reference ប្រើសម្រាប់ verify ពាក់ព័ន្ធ
+suQ7wkQLwoDh6mWLP0QWNA `top_li()`：ទិញមក slice នៃ hot keys និង count ដែលត្រូវបាន sort ពីខ្ពស់ទៅទាបតាមអត្រាប៉ាន់ស្មាន
+HGrdIVd4CFrtEAv04mTvwA `min_top_count()`：ទិញមក count ទាបបំផុតនៃ min-heap ដែលពេញ ទិញមកសូរនៅពេលមិនពេញ ឬអតិបរមាជាសូរ
+V_ubmReschXuWZVe1qKMBw `clear()`：បំបាត់ bucket table Top-K និងស្ថានភាព random source
+9B4wxsLJSyNzD4BAhMlAHw `memory_bytes()`：ទិញមក capacity byte ថេរនៃ bucket table និង Top-K slot មិនរាប់បញ្ចូល byte ដែលមានអត្តបទ នៃ hot keys ដែលបានរក្សាទុក

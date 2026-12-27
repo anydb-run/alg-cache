@@ -6,7 +6,7 @@ Object storage can use it to cache metadata or hot shards. Cache keys should inc
 
 ## Usage
 
-For complete runnable code, see [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+See [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) for the complete runnable code.
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

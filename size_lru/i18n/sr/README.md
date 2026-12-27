@@ -6,7 +6,7 @@
 
 ## Korišćenje
 
-Kompletan, ispun kod nalazi se u [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Kompletan pokretan kod nalazi se u [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

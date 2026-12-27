@@ -6,7 +6,7 @@ Objekttallennus voi käyttää sitä metatietojen tai kuumien sirpaleiden välim
 
 ## Käyttö
 
-Täydellinen, ajokelpoinen koodi löytyy osoitteesta [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Kokonainen suoritettava koodi, ks. [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

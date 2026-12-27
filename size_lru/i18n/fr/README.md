@@ -6,7 +6,7 @@ Un stockage d'objets peut l'utiliser pour mettre en cache des métadonnées ou d
 
 ## Utilisation
 
-Le code complet et exécutable se trouve dans [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Le code complet et exécutable est disponible dans [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

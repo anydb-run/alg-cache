@@ -93,6 +93,6 @@ Atkarīgs no [fastrand](https://crates.io/crates/fastrand) paraugu ņemšanai un
 
 ## Vēsture
 
-1966. gadā László Bélády piedzima optimālo kešatmi izgrūšanas stratēģiju MIN/OPT: izgrūst ierakstu, kurš tiktu apmeklēts vēlākajā nākotnē. Šai stratēģijai ir nepieciešama nākotnes pieprasījumu zināšana, un to nav iespējams tieši realizēt.
+gadā László Bélády piedzima optimālo kešatmi izgrūšanas stratēģiju MIN/OPT: izgrūst ierakstu, kurš tiktu apmeklēts vēlākajā nākotnē. Šai stratēģijai ir nepieciešama nākotnes pieprasījumu zināšana, un to nav iespējams tieši realizēt.
 
-2018. gadā Natienss Bekmens u.c. NSDI publicēja [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann), modelējot kešatmi izgrūšanu kā optimizācijas problēmu ar fiksētu atmiņu, maksimizējot trāpījumu skaitu, izmantojot iepriekšējo piekļuvi gaidāmo trāpījumu skaita novērtēšanai, pēc tam dalot ar ieraksta izmēru, lai iegūtu trāpījumu blīvumu, pēc kura izvēlas izgrūšanas objektu.
+gadā Natienss Bekmens u.c. NSDI publicēja [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann), modelējot kešatmi izgrūšanu kā optimizācijas problēmu ar fiksētu atmiņu, maksimizējot trāpījumu skaitu, izmantojot iepriekšējo piekļuvi gaidāmo trāpījumu skaita novērtēšanai, pēc tam dalot ar ieraksta izmēru, lai iegūtu trāpījumu blīvumu, pēc kura izvēlas izgrūšanas objektu.

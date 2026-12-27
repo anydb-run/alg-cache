@@ -6,7 +6,7 @@ Hifadhi ya vitu inaweza kutumiwa kuhifadhi metadeta au vipande vinavyotumiwa san
 
 ## Matumizi
 
-Kwa msimbo kamili unaoweza kutekelezwa, tazama [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Kodi kamili inayoweza kutekelezwa: [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs)。
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

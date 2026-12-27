@@ -6,7 +6,7 @@
 
 ## الاستخدام
 
-الكود الكامل القابل للتشغيل متوفر في [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+يمكن الاطلاع على الكود الكامل القابل للتشغيل في [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

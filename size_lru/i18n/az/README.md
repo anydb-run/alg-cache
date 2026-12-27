@@ -6,7 +6,7 @@ Obyekt anbarı ondan metadataları və ya aktiv hissələri keşdə saxlamaq ü�
 
 ## İstifadə
 
-Tam işləyən kod [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) faylındadır.
+Tam işləyən kod üçün [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) faylına baxın.
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

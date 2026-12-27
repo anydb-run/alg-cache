@@ -6,7 +6,7 @@
 
 ## Usage
 
-સંપૂર્ણ ચલાવી શકાય તેવો કોડ [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs)માં જુઓ.
+સંપૂર્ણ ચલાવી શકાય તેવા કોડ માટે [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) જુઓ.
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

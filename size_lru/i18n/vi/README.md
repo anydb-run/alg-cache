@@ -6,7 +6,7 @@ Lưu trữ đối tượng có thể dùng nó để đệm siêu dữ liệu ho
 
 ## Sử dụng
 
-Mã nguồn đầy đủ có thể chạy được xem tại [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Xem mã nguồn đầy đủ có thể chạy tại [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

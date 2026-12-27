@@ -6,7 +6,7 @@ Penyimpanan objek dapat menggunakan cache ini untuk menyimpan metadata atau shar
 
 ## Penggunaan
 
-Kode lengkap yang dapat dijalankan tersedia di [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Kode lengkap yang dapat dijalankan ada di [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

@@ -6,7 +6,7 @@ Objektgemme kan bruge den til at buffre metadata eller populære shards. Cachen�
 
 ## Brug
 
-Se den fuldt fungerende kode i [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Se den fuldstændige, kørbare kode i [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

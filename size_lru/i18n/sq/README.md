@@ -6,7 +6,7 @@ Ruajtja e objekteve mund ta përdorë atë për të kahorruar metadatat ose frag
 
 ## Përdorimi
 
-Kodi i plotë i ekzekutueshëm gjendet në [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Kodi i plotë i ekzekutueshëm mund të shihet te [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

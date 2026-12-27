@@ -6,7 +6,7 @@ Objekberging kan gebruik word om metadata of gewilde skyfies te kasheer. Die kas
 
 ## Gebruik
 
-Vir volledige, uitvoerbare kode, kyk na [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Vir volledige, hardlopende kode, sien [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

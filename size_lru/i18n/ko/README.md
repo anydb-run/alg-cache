@@ -6,7 +6,7 @@
 
 ## 사용
 
-전체 실행 가능 코드는 [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs)에서 확인할 수 있습니다.
+전체 실행 가능 코드는 [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs)를 참조하세요.
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

@@ -6,7 +6,7 @@
 
 ## Ашиглалт
 
-Бүрэн ажиллаж буй кодоор [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) хаягаар үзнэ.
+Бүрэн ажиллаж болох кодыг [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) дээр хараарай.
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

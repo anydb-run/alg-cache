@@ -6,7 +6,7 @@
 
 ## Қолдану
 
-Толық іске қосылатын кодты [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) файлынан қараңыз.
+Толық жұмыс істейтін код [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) файлында.
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

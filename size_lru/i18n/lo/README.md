@@ -6,7 +6,7 @@
 
 ## ການໃຊ້
 
-ຄໍເດ໌ໂທດສົບໄດ້ສົມບູນ ເບິ່ງໄດ້ຢ່າງ [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+ເຄົ້ນສາມາດດຳເນີນໄດ້ເຄັດໝົດ ເບິ່ງ [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

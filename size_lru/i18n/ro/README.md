@@ -6,7 +6,7 @@ Stocarea de obiecte poate utiliza acest cache pentru metadate sau fragmente popu
 
 ## Utilizare
 
-Codul complet, gata de rulare, este disponibil în [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Vezi codul complet și executabil în [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs)。
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

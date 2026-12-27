@@ -6,7 +6,7 @@ O armazenamento de objetos pode usá-lo para armazenar em cache metadados ou fra
 
 ## Uso
 
-O código completo e executável está disponível em [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+O código completo e executável está em [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

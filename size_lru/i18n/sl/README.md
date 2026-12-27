@@ -6,7 +6,7 @@ Shramba objektov ga lahko uporabi za predpomnjenje metapodatkov ali vročih frag
 
 ## Uporaba
 
-Celotna delujoča koda je na voljo v [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Celotno delujočo kodo si oglejte v [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

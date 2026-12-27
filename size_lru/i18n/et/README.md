@@ -93,6 +93,6 @@ Sõltub proovivõtmiseks [fastrand](https://crates.io/crates/fastrand) -ist ja h
 
 ## Taust
 
-1966. aastal pakkus László Bélády välja optimaalse vahemälu eemaldamise strateegia MIN/OPT: eemaldada kirje, mida külastatakse tulevikus kõige hiljem. See strateegia eeldab tulevaste päringute teadmist ja pole seetõttu vahetult rakendatav.
+aastal pakkus László Bélády välja optimaalse vahemälu eemaldamise strateegia MIN/OPT: eemaldada kirje, mida külastatakse tulevikus kõige hiljem. See strateegia eeldab tulevaste päringute teadmist ja pole seetõttu vahetult rakendatav.
 
-2018. aastal avaldasid Nathan Beckmann ja teised NSDI konverentsil artikli [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann), milles modelleeriti vahemälu eemaldamist optimeerimisülesandena, mille eesmärk on fikseeritud mälu korral maksimeerida tabamuste arv. Oodatavat tabamuste arvu hinnati ajalooliste juurdepääsude põhjal ning seejärel jagati see kirje suurusega, et saada tabamustihedus, mille alusel valiti eemaldatav objekt.
+aastal avaldasid Nathan Beckmann ja teised NSDI konverentsil artikli [LHD: Improving Cache Hit Rate by Maximizing Hit Density](https://www.usenix.org/conference/nsdi18/presentation/beckmann), milles modelleeriti vahemälu eemaldamist optimeerimisülesandena, mille eesmärk on fikseeritud mälu korral maksimeerida tabamuste arv. Oodatavat tabamuste arvu hinnati ajalooliste juurdepääsude põhjal ning seejärel jagati see kirje suurusega, et saada tabamustihedus, mille alusel valiti eemaldatav objekt.

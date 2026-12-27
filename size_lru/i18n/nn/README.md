@@ -6,7 +6,7 @@ Objektlagring kan bruke det til å bufre metadata eller populære fragment. Nøk
 
 ## Bruk
 
-Fullstendig køyrbar kode finst i [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+For fullt køyrbart kode, sjå [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

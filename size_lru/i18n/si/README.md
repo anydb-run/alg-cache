@@ -6,7 +6,7 @@ object storage මඟින් metadata හෝ hotspot shards cache කිරී
 
 ## භාවිතය
 
-සම්පූර්ණයෙන් ක්‍රියාත්මක කළ හැකි කේතය [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) හි ඇත.
+සම්පූර්ණව ධාවනය කළ හැකි කේතය සඳහා [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) බලන්න.
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

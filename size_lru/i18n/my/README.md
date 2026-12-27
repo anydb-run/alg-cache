@@ -6,7 +6,7 @@ Object storage သည် metadata များ သို့မဟုတ် hotsp
 
 ## အသုံးပြုခြင်း
 
-အပြည့်အစုံ လည်ပတ်နိုင်သော ကုဒ်ကို [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) တွင် ကြည့်ပါ။
+အပြည့်အစုံ အလုပ်လုပ်နိုင်သော code ကို [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) တွင် ကြည့်ပါ။
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

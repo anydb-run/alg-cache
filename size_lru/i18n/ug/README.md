@@ -6,7 +6,7 @@
 
 ## ئىشلىتىش
 
-تولۇق ئىشلەيدىغان كودنى [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) دا كۆرۈڭ.
+تولۇق ئىجرا قىلىدىغان كود [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs) دا كۆرۈلىدۇ.
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

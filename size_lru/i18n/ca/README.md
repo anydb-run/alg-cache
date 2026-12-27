@@ -6,7 +6,7 @@ L'emmagatzematge d'objectes pot utilitzar-lo per emmagatzemar en memòria cau me
 
 ## Ús
 
-El codi complet i executable es troba a [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+El codi complet executable es troba a [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

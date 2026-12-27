@@ -6,7 +6,7 @@ Lo storage di oggetti può utilizzarla per memorizzare in cache metadati o shard
 
 ## Utilizzo
 
-Per il codice completo ed eseguibile, consultare [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Per il codice completo ed eseguibile, si veda [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

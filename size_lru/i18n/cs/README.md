@@ -6,7 +6,7 @@ Kachíruje proměnně dlouhé objekty podle bytového rozpočtu. LHD na základ�
 
 ## Použití
 
-Úplný spustitelný kód najdete v [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Kompletní funkční kód naleznete v [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

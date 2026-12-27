@@ -6,7 +6,7 @@ O almacenamento de obxectos pode empregar a caché para gardar metadatos ou frag
 
 ## Uso
 
-O código completo e executábel está en [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+O código completo e executábel está dispoñible en [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

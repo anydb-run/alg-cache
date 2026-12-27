@@ -6,7 +6,7 @@ Der Objektspeicher kann zum Cachen von Metadaten oder häufig genutzten Shards v
 
 ## Verwendung
 
-Den vollständigen, lauffähigen Code finden Sie unter [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
+Den vollständigen, lauffähigen Code finden Sie in [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs).
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};

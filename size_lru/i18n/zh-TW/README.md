@@ -6,7 +6,7 @@
 
 ## 使用
 
-完整可執行程式碼請見 [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs)。
+完整可運行程式碼請見 [basic.rs](https://atomgit.com/anydb/alg-cache/blob/main/size_lru/examples/basic.rs)。
 
 ```rust
 use size_lru::{ENTRY_OVERHEAD, Lhd, OnRm};
