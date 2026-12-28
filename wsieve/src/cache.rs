@@ -324,6 +324,40 @@ where
     })
   }
 
+  /// Builds an entry-bounded cache with `max_weight = usize::MAX`.
+  fn with_entry_cap(max_entry: usize) -> Self {
+    let initial = max_entry.min(INITIAL_CAP);
+    Self {
+      max_entry,
+      max_weight: usize::MAX,
+      weight: 0,
+      slot_li: Vec::with_capacity(initial),
+      index: HashTable::with_capacity(initial),
+      head: NIL,
+      tail: NIL,
+      hand: NIL,
+      free: NIL,
+    }
+  }
+
+  /// Creates an entry-bounded cache whose capacity is validated at compile time.
+  #[must_use]
+  pub fn with_const_cap<const CAP: usize>() -> Self {
+    const {
+      assert!(
+        CAP > 0 && CAP <= NIL as usize,
+        "WSieve capacity out of range"
+      );
+    }
+    Self::with_entry_cap(CAP)
+  }
+
+  /// Creates an entry-bounded cache clamping `cap` into `[1, u32::MAX - 1]`.
+  #[must_use]
+  pub fn with_capacity_clamped(cap: usize) -> Self {
+    Self::with_entry_cap(cap.clamp(1, NIL as usize))
+  }
+
   #[inline]
   fn find<Q>(&self, key: &Q) -> Option<u32>
   where
@@ -452,6 +486,20 @@ where
   {
     let idx = self.find(key)?;
     self.slot_li.get(idx as usize).and_then(Slot::value)
+  }
+
+  /// Borrows a resident value mutably without marking it visited.
+  #[inline]
+  pub fn peek_mut<Q>(&mut self, key: &Q) -> Option<&mut V>
+  where
+    K: Borrow<Q>,
+    Q: Hash + Eq + ?Sized,
+  {
+    let idx = self.find(key)?;
+    match self.slot_li.get_mut(idx as usize)? {
+      Slot::Occupied { value, .. } => Some(value),
+      Slot::Vacant { .. } => None,
+    }
   }
 
   /// Returns `true` if `key` is resident without modifying its visited flag.

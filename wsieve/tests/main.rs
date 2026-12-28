@@ -328,3 +328,42 @@ fn hashed_probe_touch_and_remove_where_keep_second_chance() {
     Some(11)
   );
 }
+
+#[test]
+fn const_and_clamped_constructors_bound_entries() {
+  let mut fixed = WSieve::<u64, u64>::with_const_cap::<2>();
+  assert_eq!(fixed.max_entry(), 2);
+  assert_eq!(fixed.max_weight(), usize::MAX);
+  let mut evicted = Vec::new();
+  fixed
+    .insert_on_evict(1, 10, 0, |k, v, _| evicted.push((k, v)))
+    .unwrap();
+  fixed
+    .insert_on_evict(2, 20, 0, |k, v, _| evicted.push((k, v)))
+    .unwrap();
+  fixed
+    .insert_on_evict(3, 30, 0, |k, v, _| evicted.push((k, v)))
+    .unwrap();
+  assert_eq!(evicted, vec![(1, 10)]);
+  assert_eq!(fixed.len(), 2);
+
+  let mut clamped = WSieve::<u64, u64>::with_capacity_clamped(0);
+  assert_eq!(clamped.max_entry(), 1);
+  assert_eq!(clamped.max_weight(), usize::MAX);
+  clamped.insert(1, 10, 0).unwrap();
+  let out = clamped.insert(2, 20, 0).unwrap();
+  assert_eq!(out.evicted_li, vec![(1, 10, 0)]);
+  assert_eq!(clamped.len(), 1);
+}
+
+#[test]
+fn peek_mut_updates_value_without_marking_visited() {
+  let mut cache = WSieve::<u64, u64>::with_const_cap::<2>();
+  cache.insert(1, 10, 0).unwrap();
+  cache.insert(2, 20, 0).unwrap();
+  *cache.peek_mut(&1).unwrap() = 11;
+  assert_eq!(cache.peek(&1), Some(&11));
+  // Because `peek_mut` leaves `visited` false, key 1 is still evicted first.
+  let out = cache.insert(3, 30, 0).unwrap();
+  assert_eq!(out.evicted_li, vec![(1, 11, 0)]);
+}
