@@ -173,6 +173,12 @@ impl<K, V> WSieve<K, V> {
     self.weight
   }
 
+  /// Allocated slot arena length (resident plus vacant slots).
+  #[inline]
+  pub fn slot_cnt(&self) -> usize {
+    self.slot_li.len()
+  }
+
   /// Iterates over resident `(key, value, weight)` entries from newest to oldest.
   #[inline]
   pub fn iter(&self) -> Iter<'_, K, V> {
@@ -456,6 +462,99 @@ where
     Q: Hash + Eq + ?Sized,
   {
     self.find(key).is_some()
+  }
+
+  /// Hashes `key` using the cache's internal hasher for borrowed probing via [`Self::probe_hashed`]
+  /// or [`Self::touch_hashed`].
+  #[inline]
+  pub fn hash_key<Q: Hash + ?Sized>(key: &Q) -> u64 {
+    hash_of(key)
+  }
+
+  /// Probes one resident entry by a precomputed `hash` and key predicate without updating
+  /// `visited`, then passes its value to `visit`.
+  pub fn probe_hashed<R>(
+    &self,
+    hash: u64,
+    mut eq: impl FnMut(&K) -> bool,
+    visit: impl FnOnce(&V) -> R,
+  ) -> Option<R> {
+    let idx = self
+      .index
+      .find(hash, |&idx| self.key_at(idx).is_some_and(&mut eq))
+      .copied()?;
+    self
+      .slot_li
+      .get(idx as usize)
+      .and_then(Slot::value)
+      .map(visit)
+  }
+
+  /// Probes one resident entry by a precomputed `hash` and key predicate, marks it visited on hit,
+  /// and passes its value to `visit`.
+  pub fn touch_hashed<R>(
+    &mut self,
+    hash: u64,
+    mut eq: impl FnMut(&K) -> bool,
+    visit: impl FnOnce(&V) -> R,
+  ) -> Option<R> {
+    let idx = self
+      .index
+      .find(hash, |&idx| self.key_at(idx).is_some_and(&mut eq))
+      .copied()?;
+    match self.slot_li.get_mut(idx as usize)? {
+      Slot::Occupied { value, visited, .. } => {
+        *visited = true;
+        Some(visit(value))
+      }
+      Slot::Vacant { .. } => None,
+    }
+  }
+
+  /// Probes one resident entry by a precomputed `hash` and key predicate, marks it visited on hit,
+  /// and passes a mutable reference to its value to `visit`.
+  pub fn touch_hashed_mut<R>(
+    &mut self,
+    hash: u64,
+    mut eq: impl FnMut(&K) -> bool,
+    visit: impl FnOnce(&mut V) -> R,
+  ) -> Option<R> {
+    let idx = self
+      .index
+      .find(hash, |&idx| self.key_at(idx).is_some_and(&mut eq))
+      .copied()?;
+    match self.slot_li.get_mut(idx as usize)? {
+      Slot::Occupied { value, visited, .. } => {
+        *visited = true;
+        Some(visit(value))
+      }
+      Slot::Vacant { .. } => None,
+    }
+  }
+
+  /// Removes every entry matching `pred` in FIFO order and returns `(key, value, weight)` pairs.
+  pub fn remove_where<F: FnMut(&K, &V) -> bool>(&mut self, mut pred: F) -> Vec<(K, V, usize)> {
+    let mut matched = Vec::new();
+    let mut cur = self.head;
+    while cur != NIL {
+      let Some(Slot::Occupied {
+        key, value, next, ..
+      }) = self.slot_li.get(cur as usize)
+      else {
+        break;
+      };
+      if pred(key, value) {
+        matched.push(cur);
+      }
+      cur = *next;
+    }
+    let mut out = Vec::with_capacity(matched.len());
+    for idx in matched {
+      if let Some(entry) = self.remove_at(idx) {
+        out.push(entry);
+      }
+    }
+    out
   }
 
   /// Removes `key` from the cache and returns its `(key, value, weight)` if present.

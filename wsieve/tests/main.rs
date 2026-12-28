@@ -283,3 +283,48 @@ fn fuzz_dual_limit_invariants_against_model() {
     }
   }
 }
+
+#[test]
+fn hashed_probe_touch_and_remove_where_keep_second_chance() {
+  let mut cache = WSieve::<(u32, String), u64>::try_new(3, 3).unwrap();
+  cache.insert((1, String::from("alpha")), 10, 1).unwrap();
+  cache.insert((2, String::from("beta")), 20, 1).unwrap();
+  cache.insert((3, String::from("gamma")), 30, 1).unwrap();
+  assert_eq!(cache.slot_cnt(), 3);
+
+  // `probe_hashed` reads without marking visited; `touch_hashed` refreshes visited.
+  let h_beta = WSieve::<(u32, String), u64>::hash_key(&(2, String::from("beta")));
+  let h_alpha = WSieve::<(u32, String), u64>::hash_key(&(1, String::from("alpha")));
+  assert_eq!(
+    cache.probe_hashed(h_beta, |k| k.0 == 2 && k.1 == "beta", |&v| v),
+    Some(20)
+  );
+  assert_eq!(
+    cache.touch_hashed_mut(
+      h_alpha,
+      |k| k.0 == 1 && k.1 == "alpha",
+      |v| {
+        *v = 11;
+        *v
+      }
+    ),
+    Some(11)
+  );
+
+  // Inserting a 4th item skips visited (1, "alpha") and evicts unvisited (2, "beta") first.
+  let out = cache.insert((4, String::from("delta")), 40, 1).unwrap();
+  assert_eq!(out.evicted_li, vec![((2, String::from("beta")), 20, 1)]);
+  assert_eq!(
+    cache.touch_hashed(h_alpha, |k| k.0 == 1 && k.1 == "alpha", |&v| v),
+    Some(11)
+  );
+
+  let removed = cache.remove_where(|(id, _), _| *id != 1);
+  assert_eq!(removed.len(), 2);
+  assert_eq!(cache.len(), 1);
+  assert_eq!(cache.weight(), 1);
+  assert_eq!(
+    cache.probe_hashed(h_alpha, |k| k.0 == 1 && k.1 == "alpha", |&v| v),
+    Some(11)
+  );
+}
